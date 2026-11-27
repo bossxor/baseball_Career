@@ -75,13 +75,13 @@ export function closeKboClubNpcMilitaryDay(game:KboClubGame,day:number):void {
  if(npc.freeAgents)game.freeAgents=npc.freeAgents;
  if(npc.aiAssessments)game.aiAssessments=npc.aiAssessments;
 }
-/** In-season injury safety for an AI Futures game: if healthy depth cannot field a legal nine, sign required replacements with the existing preseason rule (minimum contract, free-agent pool first). Deterministic; no change when the squad is already legal. */
+/** In-season injury safety for a Futures game (AI and protagonist clubs): if healthy depth cannot field a legal nine or has no healthy pitcher, sign required replacements with the existing preseason rule (minimum contract, free-agent pool first). Deterministic; no change when the squad is already legal. */
 export function repairKboFuturesGameDepth(c:Pick<KboCareer,'world'|'sangmu'|'health'|'difficulty'|'freeAgents'>,clubId:string):void {
  const club=c.world.clubs.find(t=>t.id===clubId);if(!club||!c.freeAgents)return;
  const future=()=>club.roster.filter(k=>!club.firstTeam.includes(k) && !c.sangmu?.loaned?.includes(k) && !kboContractSuspended(c.world.contracts[k]!)).map(k=>({player:c.world.players[k]!,available:!c.health.injuries[k],temporary:false}));
  for(let i=0;i<60;i++){
-  const plan=planEmergencyRoster(future());if(plan.requiredHitters===0)return;
-  signKboRequiredReplacement(c.world,c.freeAgents,club.id,plan.requiredRightThrowingHitters?'C':'CF',c.difficulty);
+  const plan=planEmergencyRoster(future());if(plan.requiredHitters===0 && plan.requiredPitchers===0)return;
+  signKboRequiredReplacement(c.world,c.freeAgents,club.id,plan.requiredPitchers?'SP':plan.requiredRightThrowingHitters?'C':'CF',c.difficulty);
  }
  throw new RangeError('KBO_FUTURES_DEPTH_REPAIR_LIMIT');
 }
