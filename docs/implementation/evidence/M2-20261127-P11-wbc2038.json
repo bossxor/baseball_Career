@@ -1,0 +1,97 @@
+{
+ "generatedAt": "2026-11-27",
+ "path": "P11",
+ "result": "NOT_SELECTED_WBC_2038",
+ "note": "CP role slot cut; role competition, player strength. Cut rule and generation untouched.",
+ "checkpoint": {
+  "rows": 348,
+  "chainHash": "6b85806991f6845d6c14feb3de87aed3c5be19eb8b778a4e4684f864667a4dae",
+  "sha256": "ae6cdc0f2e2e2d01572732c26f1fb50e1c285dc1e5c2cc49a009eb4e4c611308"
+ },
+ "fixCommits": [
+  "25faf45",
+  "a5543c1"
+ ],
+ "selections": [
+  {
+   "tournament": "WBC",
+   "season": "2034",
+   "selected": false,
+   "score": 55.63437935294118,
+   "roleOVR": 56.547495,
+   "performanceIndex": 54.26470588235294,
+   "overallCut": 57.70478
+  },
+  {
+   "tournament": "AG",
+   "season": "2034",
+   "selected": false,
+   "score": 58.63437935294118,
+   "roleOVR": 56.547495,
+   "performanceIndex": 54.26470588235294,
+   "overallCut": 60.70478
+  },
+  {
+   "tournament": "P12",
+   "season": "2035",
+   "selected": false,
+   "score": null,
+   "roleOVR": null,
+   "performanceIndex": null,
+   "overallCut": 58.21691
+  },
+  {
+   "tournament": "OLY",
+   "season": "2036",
+   "selected": false,
+   "score": null,
+   "roleOVR": null,
+   "performanceIndex": null,
+   "overallCut": 58.69211
+  },
+  {
+   "tournament": "WBC",
+   "season": "2038",
+   "selected": false,
+   "score": 65.83558500000001,
+   "roleOVR": 65.725975,
+   "performanceIndex": 66,
+   "overallCut": 61.51274021997301
+  }
+ ],
+ "wbc2038": {
+  "position": "CP",
+  "cpSlots": [
+   {
+    "k": "[\"kbo\",\"HH\",\"P\",21]",
+    "score": 78.0192
+   }
+  ],
+  "cpSlotMinScore": 78.0192,
+  "ownScore": 65.83558500000001,
+  "ownRoleOVR": 65.725975,
+  "ownPerformanceLeague": "FUTURES",
+  "roles": [
+   "C",
+   "1B",
+   "2B",
+   "3B",
+   "SS",
+   "LF",
+   "CF",
+   "RF",
+   "DH",
+   "UTIL",
+   "SP",
+   "CP",
+   "RP"
+  ]
+ },
+ "newBlocker": {
+  "error": "NO_HEALTHY_KBO_PITCHER",
+  "where": "kbo-progress.ts buildKboGameContext (world.schools loop), 2038 ADVANCE_KBO after day 142",
+  "ageOfSave": "command 350 not saved; checkpoint at 348 (2038 day ~134)",
+  "class": "rule-decision-needed (pitcher analog of Futures depth repair)",
+  "ag2038": "not reached"
+ }
+}

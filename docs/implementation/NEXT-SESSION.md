@@ -1,5 +1,13 @@
 # 2026-11-27 KBO 2군 라인업 수정(A안)과 P11 재개 중단
 
+## P11 재개 결과 2026-11-27 (주인공 구단 2군 보충 A' 적용 후)
+
+- 엔진 : 주인공 구단 2군도  적용(회귀 테스트 AI/주인공 2건, 관련 엔진 81/81, tsc 0). 2037 75일차 SS 2군 중단 해소, 2037·2038 시즌 개막까지 진행(348명령).
+- WBC 2038 미선발: 주인공 CP, 점수 65.84. 슬롯은 역할별이라 CP 슬롯 점수 78.02에 못 미침(전체 컷 61.51은 역할 무관 최저). 선수 강도 문제. 컷 규칙·선수 생성 조건 변경 없음. 증거 .
+- 새 차단: 2038 약 142일차 (kbo-progress.ts buildKboGameContext, world.schools 순회). 2군 건강 투수 0명. 타자 라인업 버그의 투수 쌍둥이. 규칙 결정 필요: 동일 보충(투수용 signKboRequiredReplacement) 적용 여부. 멈춤. AG 2038 미도달.
+- P11 미증명. 누적 9/24 유지.
+
+
 AI 구단 2군 건강 타자 미달을 기존 `signKboRequiredReplacement`로 보충하도록 수정했다(`25faf45`, 회귀 `kbo-futures-depth.test.ts`, 관련 엔진 88건 통과). 저장에서 재개해 2036 224일차를 통과하고 2037시즌 75일차까지 진행(246명령). 같은 오류가 주인공 구단 2군(SS, 타자 10명 중 부상 2명)에서 다시 나 중단했다. 주인공 구단 적용 여부는 규칙 결정 대기(격차표 참조). P11 미증명, 누적 9/24. 재개: `node --max-old-space-size=8192 --import tsx scripts/verify-native-kbo-p11.mjs <WBC state.gz> <AG checkpoint.gz> <P11 checkpoint.gz> --last-season=2038`
 
 # 2026-11-27 P11 실제 선발 시도와 KBO 2군 라인업 오류 확인

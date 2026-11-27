@@ -1,5 +1,13 @@
 # M2 closure gap table — 2026-11-06
 
+## P11 재개 결과 2026-11-27 (주인공 구단 2군 보충 A' 적용 후)
+
+- 엔진 : 주인공 구단 2군도  적용(회귀 테스트 AI/주인공 2건, 관련 엔진 81/81, tsc 0). 2037 75일차 SS 2군 중단 해소, 2037·2038 시즌 개막까지 진행(348명령).
+- WBC 2038 미선발: 주인공 CP, 점수 65.84. 슬롯은 역할별이라 CP 슬롯 점수 78.02에 못 미침(전체 컷 61.51은 역할 무관 최저). 선수 강도 문제. 컷 규칙·선수 생성 조건 변경 없음. 증거 .
+- 새 차단: 2038 약 142일차 (kbo-progress.ts buildKboGameContext, world.schools 순회). 2군 건강 투수 0명. 타자 라인업 버그의 투수 쌍둥이. 규칙 결정 필요: 동일 보충(투수용 signKboRequiredReplacement) 적용 여부. 멈춤. AG 2038 미도달.
+- P11 미증명. 누적 9/24 유지.
+
+
 M2 is **not complete**. This table says, per design path (`docs/design/end-to-end-design-paths.json`, read-only), which genuinely native chain (real engine commands from player creation, no controlled prefix) exists, and what blocks the rest. A path is `ENGINE_NATIVE_PATH_PROVEN` only when `scripts/verify-m2-closure.mjs` re-verifies a native slice from its receipts (`nativeSliceVerdict` in `scripts/m2-native-paths.mjs`: rebuilt creation state hash, receipt hash linkage, command-chain hash, required commands in order). Statuses are never hand-edited. Proven here = **engine command chain only**; S-screens (M4/M5), persistence/idempotency (M3), club (M6), chronicle/export (M7) and device (M8) remain external, and no "completion" is claimed.
 
 Cost unit: measured single-pass wall time on the shared machine — HS216 season ≈ 4 min (227 s), one college year (216 league games + cup + review) ≈ 6.5 min; the runner executes every command twice (JSON replay), so double it.
