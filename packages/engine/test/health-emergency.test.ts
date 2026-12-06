@@ -48,6 +48,9 @@ test('health batch retains exact results, duplicate semantics and atomic rejecti
  assert.throws(()=>settleTeamGamesHealth(source,[first,{...first,teamKey:'H03'}]),/NON_CHRONOLOGICAL_PLAYER_TEAM_GAME/);
  assert.equal(JSON.stringify(source),snapshot);
  assert.throws(()=>settleTeamGamesHealth({...source,schemaVersion:2 as 1},steps),/INVALID_HEALTH_LEDGER/);
+ const later=settleTeamGameHealth(source,{...game(9),appearances:[]}).ledger;
+ assert.throws(()=>settleTeamGamesHealth(later,[{...game(2),appearances:[]},{...game(),day:NaN}]),/NON_CHRONOLOGICAL_TEAM_GAME/);
+ assert.throws(()=>settleTeamGamesHealth(later,[{...game(9),seasonKey:'2033',appearances:[]}]),/CHANGED_HEALTH_EVIDENCE/);
 });
 test('major persists through team games, closes only at season end; repeated closure no return event',()=>{
  let ledger=settleTeamGameHealth(createHealthLedger(injurySeed(.98,1)),game()).ledger;
