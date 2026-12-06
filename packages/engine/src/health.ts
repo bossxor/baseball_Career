@@ -37,8 +37,26 @@ function canonicalGame(input:HealthGame):HealthGame {
 }
 /** Caller supplies FINAL game evidence and the once-per-day post-appearance fatigue snapshot. */
 export function settleTeamGameHealth(source:HealthLedger,input:HealthGame):{ledger:HealthLedger;result:HealthResult;duplicate:boolean} {
+  return settleHealthGame(source,input,false);
+}
+
+/** Subsequent games in this batch only read ledgers produced by the same reducer. */
+export function settleTeamGamesHealth(source:HealthLedger,inputs:readonly HealthGame[]):{ledger:HealthLedger;result:HealthResult} {
+  let ledger=source,validated=false;
+  const result:HealthResult={injured:[],recovered:[]};
+  for(const input of inputs){
+    const settled=settleHealthGame(ledger,input,validated);
+    ledger=settled.ledger;
+    validated=true;
+    result.injured.push(...settled.result.injured);
+    result.recovered.push(...settled.result.recovered);
+  }
+  return {ledger,result};
+}
+
+function settleHealthGame(source:HealthLedger,input:HealthGame,validated:boolean):{ledger:HealthLedger;result:HealthResult;duplicate:boolean} {
   const evidence=canonicalGame(input);
-  validateHealthLedger(source);
+  if(!validated)validateHealthLedger(source);
   const old=source.games.find(g=>g.evidence.gameKey===input.gameKey && g.evidence.teamKey===input.teamKey);
   if(old){if(JSON.stringify(old.evidence)!==JSON.stringify(evidence))throw new RangeError('CHANGED_HEALTH_EVIDENCE');return {ledger:source,result:structuredClone(old.result),duplicate:true};}
   if(source.closedSeasons.includes(input.seasonKey))throw new RangeError('SEASON_HEALTH_CLOSED');

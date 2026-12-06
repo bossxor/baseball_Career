@@ -2,8 +2,8 @@ import { measureEngineClone } from './engine-timing.js';
 import {kboActiveContractSuspended} from './kbo-service-payroll.js';
 import {canonicalJson} from './game.js';
 import type {RecordLedger} from './records.js';
-import type {HealthLedger} from './health.js';
-import {settleTeamGameHealth} from './health.js';
+import type {HealthGame,HealthLedger} from './health.js';
+import {settleTeamGamesHealth} from './health.js';
 import {appearanceFatigue} from './lineup.js';
 import type {ScheduledGame} from './schedule.js';
 import type {ActiveKboRosterWorld} from './kbo-career-entry.js';
@@ -46,14 +46,14 @@ export function closeKboCompetitionDay(world:ActiveKboRosterWorld,schedules:KboS
  const unit=sangmu?structuredClone(sangmu):undefined,fatigued=(key:string)=>unit?.members[key]?.player??unit?.emergency?.entries[key]?.player??updated.players[key]!;
  for(const key of [...registered].sort()){const next=appearanceFatigue(fatigued(key),appearances.get(key)??'NONE');if(unit?.members[key])unit.members[key]!.player=next;else if(unit?.emergency?.entries[key])unit.emergency.entries[key]!.player=next;else updated.players[key]=next;}
  for(const key of Object.keys(updated.players).filter(k=>kboActiveContractSuspended(updated.contracts[k]!))){if(registered.has(key))throw new RangeError('ACTIVE_SERVICE_REGISTERED');updated.players[key]=appearanceFatigue(updated.players[key]!,'NONE');}
- let nextHealth=health;const result:SchoolDayResult={injured:[],recovered:[]};
+ const healthGames:HealthGame[]=[];
  for(const {leagueKey,game} of scheduled){for(const teamKey of [game.awayTeamKey,game.homeTeamKey].sort()){
   // Legacy in-progress seasons keep their original health draw order; new seasons opt in before their first game.
   if(teamKey===SANGMU_TEAM_KEY && !sangmu?.emergency)continue;
   const roster=worlds[leagueKey].schools.find(s=>s.id===teamKey)!.roster;
-  const settled=settleTeamGameHealth(nextHealth,{gameKey:game.simulationKey,teamKey:leagueKey+":"+teamKey,seasonKey:world.seasonKey,day,roster,appearances:roster.filter(key=>appearances.has(key)).map(playerKey=>({playerKey,riskFatigue:fatigued(playerKey).fatigue}))});
-  nextHealth=settled.ledger;result.injured.push(...settled.result.injured);result.recovered.push(...settled.result.recovered);
+  healthGames.push({gameKey:game.simulationKey,teamKey:leagueKey+":"+teamKey,seasonKey:world.seasonKey,day,roster,appearances:roster.filter(key=>appearances.has(key)).map(playerKey=>({playerKey,riskFatigue:fatigued(playerKey).fatigue}))});
  }}
+ const {ledger:nextHealth,result}=settleTeamGamesHealth(health,healthGames);
  result.injured.sort();result.recovered.sort();
  return {world:updated,health:nextHealth,days:{...source,days:[...source.days,{day,evidence,result:structuredClone(result)}]},result,duplicate:false,...(unit?{sangmu:unit}:{})};
 }

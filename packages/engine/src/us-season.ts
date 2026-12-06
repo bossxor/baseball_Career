@@ -35,7 +35,8 @@ import {canonicalJson} from './game.js';
 import {canonicalSeal} from './canonical-seal.js';
 import {appearanceFatigue} from './lineup.js';
 import {planEmergencyRoster} from './emergency-roster.js';
-import {settleTeamGameHealth} from './health.js';
+import {settleTeamGamesHealth} from './health.js';
+import type {HealthGame} from './health.js';
 import {refreshCareerTraits,settleStarterSeasonTraits} from './high-school-traits.js';
 import type {BattingLine} from './types.js';
 
@@ -124,8 +125,17 @@ function closeDay(c:UsCareer,day:number,military=false){
  const season=c.season!,schedule=allGames(c),scheduled=schedule.filter(g=>g.worldDay===day),games=scheduled.map(g=>{const r=c.records.games[g.simulationKey];if(!r || r.scope.seasonKey!==c.world.seasonKey || r.scope.leagueKey!==g.leagueKey || r.scope.phase!=='REGULAR' || r.worldDay!==day || !Object.hasOwn(r.teams,g.homeTeamKey) || !Object.hasOwn(r.teams,g.awayTeamKey))throw new RangeError('US_DAY_GAMES_NOT_FINAL');return r;}),played=new Map<string,'HITTER'|'STARTER'|'RELIEF'>();
  for(const g of games){for(const k of Object.keys(g.batting)){if(played.has(k))throw new RangeError('DOUBLE_BOOKED_US_PLAYER');played.set(k,'HITTER');}for(const [k,p]of Object.entries(g.pitching)){if(played.has(k))throw new RangeError('DOUBLE_BOOKED_US_PLAYER');played.set(k,p.starts?'STARTER':'RELIEF');}}
  const rehabilitating=Object.hasOwn(c.health.injuries,c.protagonistKey),level=c.registration.level,key=c.protagonistKey,mine=games.filter(g=>Object.hasOwn(g.batting,key)||Object.hasOwn(g.pitching,key));if(mine.length>1)throw new RangeError('DOUBLE_BOOKED_US_PLAYER');
- for(const k of Object.keys(c.world.players))c.world.players[k]=appearanceFatigue(c.world.players[k]!,played.get(k)??'NONE');const injured:string[]=[],recovered:string[]=[];
- for(const g of scheduled)for(const id of [g.awayTeamKey,g.homeTeamKey].sort()){const active=c.world.organizations.find(o=>o.id===id)!.levels[g.leagueKey as UsLevel],reserve=Object.values(season.emergency?.entries??{}).filter(e=>e.clubId===id&&e.level===g.leagueKey&&e.releasedDay===null).map(e=>e.replacedKey),roster=[...active,...reserve],r=settleTeamGameHealth(c.health,{gameKey:g.simulationKey,teamKey:g.leagueKey+':'+id,seasonKey:c.world.seasonKey,day,roster,appearances:roster.filter(k=>played.has(k)).map(playerKey=>({playerKey,riskFatigue:c.world.players[playerKey]!.fatigue}))});c.health=r.ledger;injured.push(...r.result.injured);recovered.push(...r.result.recovered);}
+ for(const k of Object.keys(c.world.players))c.world.players[k]=appearanceFatigue(c.world.players[k]!,played.get(k)??'NONE');
+ const healthGames:HealthGame[]=[];
+ for(const g of scheduled)for(const id of [g.awayTeamKey,g.homeTeamKey].sort()){
+  const active=c.world.organizations.find(o=>o.id===id)!.levels[g.leagueKey as UsLevel];
+  const reserve=Object.values(season.emergency?.entries??{}).filter(e=>e.clubId===id&&e.level===g.leagueKey&&e.releasedDay===null).map(e=>e.replacedKey);
+  const roster=[...active,...reserve];
+  healthGames.push({gameKey:g.simulationKey,teamKey:g.leagueKey+':'+id,seasonKey:c.world.seasonKey,day,roster,
+   appearances:roster.filter(k=>played.has(k)).map(playerKey=>({playerKey,riskFatigue:c.world.players[playerKey]!.fatigue}))});
+ }
+ const {ledger,result:{injured,recovered}}=settleTeamGamesHealth(c.health,healthGames);
+ c.health=ledger;
  const appearances=mine.reduce((n,g)=>n+(c.world.players[key]!.kind==='HITTER'?(g.batting[key]?.PA??0):(g.pitching[key]?.outs??0)),0);
  /* ponytail: service days keep game keys only; the rows already live in records. Full-row commitment doubled a service year past V8 string limits. */
  season.days.push({day,evidence:military?canonicalJson(games.map(g=>g.gameKey)):canonicalSeal(games),level,appearances,rehabilitating,injured:injured.sort(),recovered:recovered.sort()});
