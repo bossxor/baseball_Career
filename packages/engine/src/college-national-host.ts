@@ -56,9 +56,10 @@ export function createNpcLeagueHost(owner:NpcLeagueOwner,startYear:number,calend
  return {kind:'COLLEGE_NPC_KBO',revision:game.revision,ownerPlayerKey:owner.playerKey,game,national:{invitations:[],competitions:[],benefits:[]}};
 }
 /** One bounded engine step; a save commits every partial game/day and each year transition. */
-export function advanceCollegeLeagueHost(c:HighSchoolCareer,revision:number,host:CollegeLeagueHost,hostRevision:number,stopDay:number):{host:CollegeLeagueHost;stopReason:string} {
+export function advanceCollegeLeagueHost(c:HighSchoolCareer,revision:number,host:CollegeLeagueHost,hostRevision:number,stopDay:number,shouldContinue?:()=>boolean):{host:CollegeLeagueHost;stopReason:string} {
  assertCollegeCareerRevision(c,revision);
- return advanceNpcLeagueHost(host,hostRevision,collegeOwner(c),{seasonKey:c.world.seasonKey,stopDay});
+ const owner=collegeOwner(c),target={seasonKey:c.world.seasonKey,stopDay};
+ return shouldContinue?advanceNpcLeagueHostRun(host,hostRevision,owner,target,shouldContinue):advanceNpcLeagueHost(host,hostRevision,owner,target);
 }
 export function advanceNpcLeagueHost(host:CollegeLeagueHost,hostRevision:number,owner:NpcLeagueOwner,target:{seasonKey:string;stopDay:number|null|'POSTSEASON_COMPLETE'}):{host:CollegeLeagueHost;stopReason:string} {
  return advanceNpcLeagueHostStep(host,hostRevision,owner,target,false);

@@ -70,12 +70,10 @@ export function applyCollege(state:SaveState,command:CommandBody):AppliedCommand
    if(!engine.isCollegeLeagueHost(host)||host.revision!==hostRevision)fail('STALE_NATIONAL_CAREER_SOURCE');
    const slot=collegeNationalWindow(c);if(!slot)fail('NATIONAL_CALENDAR_NOT_READY');
    const selected=c.national?.selections?.some(s=>s.seasonKey===c.world.seasonKey&&s.tournament==='AG');
-   const stopDay=selected?slot.startDay:slot.startDay-6,deadline=spanDeadline();let current=host;
-   for(let i=0;i<20_000;i++){
-    const result=engine.advanceCollegeLeagueHost(c,rev,current,current.revision,stopDay);current=result.host;stopReason=result.stopReason;
-    if(stopReason==='TARGET_REACHED'||!['STARTED','NEXT_YEAR','YEAR_CLOSED','DAY_CLOSED','CHUNK_LIMIT','HEALTH_CHANGE','SEASON_REVIEW','POSTSEASON_STARTED','POSTSEASON_COMPLETE','GAME_FINAL'].includes(stopReason)||Date.now()>=deadline)break;
-   }
-   updatedHost=current;next=c;
+   const stopDay=selected?slot.startDay:slot.startDay-6,deadline=spanDeadline();
+   let steps=1;
+   const result=engine.advanceCollegeLeagueHost(c,rev,host,hostRevision,stopDay,()=>steps++<20_000&&Date.now()<deadline);
+   updatedHost=result.host;stopReason=result.stopReason;next=c;
   }
   else if(name==='NATIONAL_SELECT'||name==='NATIONAL_START'||name==='NATIONAL_RETURN'){
    const host=state.collegeNationalHost as engine.KboCareer|engine.CollegeLeagueHost|undefined,hostRevision=int(p,'hostRevision');
