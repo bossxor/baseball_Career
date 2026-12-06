@@ -176,7 +176,7 @@ function advanceUsCareerOwned(c:UsCareer,revision:number,maxDays:number,military
  const initialAdviceNotices=c.advice?.notices.length??0;let plateAppearances=0,completedInnings=0,daysClosed=0;const finish=(stopReason:UsProgressStop,rosterIssue?:UsProgressResult['rosterIssue'])=>{next.revision++;return {career:refreshProCareerResultEvents(refreshCareerRepertoireEvents(refreshCareerSeasonGoals(next))),stopReason,plateAppearances,completedInnings,daysClosed,...(rosterIssue?{rosterIssue}:{})};};
  const interruptHidden=(day:number)=>{if(military)return false;const notice=raiseProHiddenTraitNotice(next,day,phase);if(!notice)return false;Object.assign(next,notice);return true;};
  const review=()=>{if(military){next.phaseContext={phase:'SEASON_REVIEW'};return finish('SEASON_REVIEW');}next.traits=settleStarterSeasonTraits(next,s.lastDay);if(interruptHidden(s.lastDay))return finish('MAJOR_EVENT');next.phaseContext={phase:'SEASON_REVIEW'};return finish('SEASON_REVIEW');};
- let dateRecords:RecordLedger|undefined, dateGames:ReturnType<typeof gamesOnDate>|undefined;
+ let dateRecords:RecordLedger|undefined, dateGames:ReturnType<typeof gamesOnDate>|undefined,recordGames:RecordLedger['games']|undefined;
  const unplayed=({game}:{game:ScheduledGame})=>!Object.hasOwn(next.records.games,game.simulationKey);
  while(plateAppearances<1000 && completedInnings<20 && daysClosed<maxDays){const day=phase.nextWorldDay;if(!phase.pendingGame&&interruptHidden(day-1))return finish('MAJOR_EVENT');if(day>s.lastDay){return review();}
  dateGames??=gamesOnDate(next,day);
@@ -195,7 +195,12 @@ function advanceUsCareerOwned(c:UsCareer,revision:number,maxDays:number,military
   const done=commitSchoolCompetitionGame(world,dateRecords,job,game,true);
   dateRecords=done.records;
   for(const k of Object.keys(job.game.pitchDevelopment!.players))next.world.repertoires[k]=done.world.repertoires[k]!;
-  next.records=measureEngine('clone',()=>({revision:done.records.revision,games:{...next.records.games,...done.records.games}}));
+  next.records=measureEngine('clone',()=>{
+   // The date ledger has already checked collisions across leagues. Publish only its new row.
+   recordGames??={...next.records.games};
+   Object.defineProperty(recordGames,game.simulationKey,{value:done.records.games[game.simulationKey]!,writable:true,enumerable:true,configurable:true});
+   return {revision:done.records.revision,games:recordGames};
+  });
   Object.assign(next,observeProCareerAwardGame(next,job.game));
   Object.assign(next,observeProCareerPositionAppearance(next,game.simulationKey,job.game.input));
   if(pending.restProof)Object.assign(next,settleCareerAdviceRest(next,game.simulationKey,pending.restProof.ordinaryStarter,pending.restProof.actualStarter));

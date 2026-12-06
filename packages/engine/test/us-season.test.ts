@@ -33,6 +33,43 @@ test('legacy calendar1 first date keeps all75 real games, salary and original pr
 test('US partial-game JSON resume equals continuous chunks, rejects stale revisions and corrupted pending provenance',()=>{
  const c=startUsRegularSeason(preparedUsCareer('PITCHER'),preparedUsCareer('PITCHER').revision),r=advanceUsCareer(c,c.revision),restored=JSON.parse(JSON.stringify(r.career)) as UsCareer,plain=advanceUsCareer(r.career,r.career.revision),copy=advanceUsCareer(restored,restored.revision);assert.deepEqual(copy,plain);assert.throws(()=>advanceUsCareer(r.career,r.career.revision-1),/REVISION/);const bad=structuredClone(r.career);if(bad.phaseContext.phase!=='SEASON_PROGRESS'||!bad.phaseContext.pendingGame)throw Error('missing partial');bad.phaseContext.pendingGame.job.worldDay++;assert.throws(()=>advanceUsCareer(bad,bad.revision),/PROGRESS/);const income=structuredClone(r.career);income.income=[...income.income,{entryKey:'forged',currency:'USD',amount:500,kind:'SALARY',seasonKey:income.world.seasonKey,day:31}];assert.throws(()=>advanceUsCareer(income,income.revision),/PAYROLL/);
 });
+test('US multi-game advances own their record map and preserve historical row identity and insertion order',()=>{
+ const prepared=preparedUsCareer(),source=startUsRegularSeason(prepared,prepared.revision);
+ const before=canonicalJson(source),oldKeys=Object.keys(source.records.games);
+ Object.freeze(source.records.games);Object.freeze(source.records);
+ const first=advanceUsCareer(source,source.revision),keys=Object.keys(first.career.records.games);
+ assert.equal(canonicalJson(source),before);
+ assert.notEqual(first.career.records.games,source.records.games);
+ assert.deepEqual(keys.slice(0,oldKeys.length),oldKeys);
+ assert.ok(keys.length>oldKeys.length+1);
+ assert.equal(first.career.records.revision,source.records.revision+keys.length-oldKeys.length);
+ for(const key of oldKeys)assert.equal(first.career.records.games[key],source.records.games[key]);
+ for(const key of keys.slice(oldKeys.length))assert.deepEqual(Object.getOwnPropertyDescriptor(first.career.records.games,key),{value:first.career.records.games[key],writable:true,enumerable:true,configurable:true});
+ assert.deepEqual(advanceUsCareer(source,source.revision),first);
+ const firstBefore=canonicalJson(first.career);
+ Object.freeze(first.career.records.games);Object.freeze(first.career.records);
+ const second=advanceUsCareer(first.career,first.career.revision);
+ assert.equal(canonicalJson(first.career),firstBefore);
+ for(const key of keys)assert.equal(second.career.records.games[key],first.career.records.games[key]);
+});
+
+test('US pending commit rejects a same-date player record from another league without publishing partial state',()=>{
+ const prepared=preparedUsCareer(),started=startUsRegularSeason(prepared,prepared.revision);
+ const source=advanceUsCareer(started,started.revision).career;
+ if(source.phaseContext.phase!=='SEASON_PROGRESS'||!source.phaseContext.pendingGame)throw Error('missing partial');
+ const pending=source.phaseContext.pendingGame;
+ const prior=Object.values(source.records.games).find(row=>Object.keys(row.batting).length>0)!;
+ const collision=structuredClone(prior),hitter=Object.keys(collision.batting)[0]!;
+ const player=pending.job.game.input.teams[0].lineup[0]!.simulationKey;
+ collision.gameKey='controlled-other-league';collision.worldDay=source.phaseContext.nextWorldDay;
+ collision.scope={seasonKey:source.world.seasonKey,leagueKey:pending.level==='ROOKIE'?'A':'ROOKIE',phase:'REGULAR'};
+ collision.batting={[player]:collision.batting[hitter]!};
+ collision.batterSplits={[player]:collision.batterSplits[hitter]!};collision.pitching={};collision.pitcherSplits={};collision.matchups={};
+ source.records={...source.records,games:{...source.records.games,[collision.gameKey]:collision}};
+ const before=canonicalJson(source);
+ assert.throws(()=>advanceUsCareer(source,source.revision),/DOUBLE_BOOKED_PLAYER/);
+ assert.equal(canonicalJson(source),before);
+});
 test('US game context keeps rotation appearances, the stable batting block and transferred pitcher workload',()=>{
  const c=preparedUsCareer(),scheduled=c.seasonSchedule!.leagues.ROOKIE[0]!;
  const world=usCompetitionGameWorld(c,'ROOKIE',scheduled),club=world.schools[0]!;
