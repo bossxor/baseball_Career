@@ -1,0 +1,3980 @@
+{
+  "backend": "pglite",
+  "databaseVersion": "17.5",
+  "league": "us",
+  "fixture": "controlled pre-season fixture",
+  "initialHash": "305c73a6a4d691acbfa9fcee4fa4415a03805e54f89d44d974192c7ec47bc11d",
+  "status": "season_review",
+  "commands": [
+    {
+      "type": "CAREER_US_PLAY_START",
+      "commandHash": "511727606e95e94374415b98eb4cc388be1d6f5ffa673add767f0b60b2d6b861",
+      "phase": "PRESEASON_SETUP",
+      "elapsedMs": 530.9555,
+      "status": 200,
+      "saveTiming": {
+        "stateFormat": "PARTS_V1",
+        "codecMs": 197.49070000000074,
+        "rowJsonMs": 0.0018999999997504347,
+        "serializationMs": 197.4926000000005,
+        "hashingMs": 50.87549999999965,
+        "sqlWriteMs": 127.6751000000013
+      },
+      "engineTiming": {
+        "elapsedMs": 106.20859999999993,
+        "simulation": 0,
+        "dayClose": 0,
+        "validation": 0,
+        "clone": 0,
+        "seal": 28.075800000000527,
+        "gameContext": 0,
+        "residualMs": 78.1327999999994
+      }
+    },
+    {
+      "type": "CAREER_US_PLAY_ADVANCE_SPAN",
+      "commandHash": "bea0ffe73c6e3b69a598429890f91d6173ad7fefc317962eb868432baca09074",
+      "phase": "SEASON_PROGRESS",
+      "elapsedMs": 27123.0295,
+      "status": 200,
+      "stop": "BUDGET",
+      "saveTiming": {
+        "stateFormat": "PARTS_V1",
+        "codecMs": 958.7999999999993,
+        "rowJsonMs": 0.002599999999802094,
+        "serializationMs": 958.8025999999991,
+        "hashingMs": 198.02969999999186,
+        "sqlWriteMs": 695.044900000008
+      },
+      "engineTiming": {
+        "elapsedMs": 25079.9387,
+        "simulation": 5094.422500000015,
+        "dayClose": 1604.657000000001,
+        "validation": 866.7844000000332,
+        "clone": 4448.8002999998935,
+        "seal": 822.1581999999989,
+        "gameContext": 0,
+        "residualMs": 12243.116300000056
+      }
+    },
+    {
+      "type": "CAREER_US_PLAY_ADVANCE_SPAN",
+      "commandHash": "e65db6080577dab9c240d679b93694473c0210f106d4a971b5c57da8702f59e7",
+      "phase": "SEASON_PROGRESS",
+      "elapsedMs": 28563.681299999997,
+      "status": 200,
+      "stop": "BUDGET",
+      "saveTiming": {
+        "stateFormat": "PARTS_V1",
+        "codecMs": 1316.025800000025,
+        "rowJsonMs": 0.005199999999604188,
+        "serializationMs": 1316.0310000000245,
+        "hashingMs": 304.0793000000558,
+        "sqlWriteMs": 988.285899999988
+      },
+      "engineTiming": {
+        "elapsedMs": 25083.3367,
+        "simulation": 4917.397099999987,
+        "dayClose": 2152.6304999999993,
+        "validation": 879.6591000000408,
+        "clone": 3802.453699999969,
+        "seal": 497.14720000008674,
+        "gameContext": 0,
+        "residualMs": 12834.049099999917
+      }
+    },
+    {
+      "type": "CAREER_US_PLAY_ADVANCE_SPAN",
+      "commandHash": "f0ec3ffe9fff5616653b85c0ed60ec373d4e1bd16854a63a93b0e38771386d2f",
+      "phase": "SEASON_PROGRESS",
+      "elapsedMs": 30740.997499999998,
+      "status": 200,
+      "stop": "BUDGET",
+      "saveTiming": {
+        "stateFormat": "PARTS_V1",
+        "codecMs": 1846.428400000048,
+        "rowJsonMs": 0.001700000007986091,
+        "serializationMs": 1846.430100000056,
+        "hashingMs": 441.6409999999596,
+        "sqlWriteMs": 1457.4916000000085
+      },
+      "engineTiming": {
+        "elapsedMs": 25697.844500000007,
+        "simulation": 5385.468399999983,
+        "dayClose": 3164.8014000000258,
+        "validation": 927.5360000000364,
+        "clone": 4264.290799999915,
+        "seal": 460.7710999999399,
+        "gameContext": 0,
+        "residualMs": 11494.976800000106
+      }
+    },
+    {
+      "type": "CAREER_US_PLAY_ADVANCE_SPAN",
+      "commandHash": "21d6040bc6358fc220ee439ec852c8cc53a70729210e2756480528a499e3bf57",
+      "phase": "SEASON_PROGRESS",
+      "elapsedMs": 30701.5959,
+      "status": 200,
+      "stop": "BUDGET",
+      "saveTiming": {
+        "stateFormat": "PARTS_V1",
+        "codecMs": 1973.1503000000666,
+        "rowJsonMs": 0.011899999997694977,
+        "serializationMs": 1973.1622000000643,
+        "hashingMs": 452.8144999998767,
+        "sqlWriteMs": 1497.8930000000255
+      },
+      "engineTiming": {
+        "elapsedMs": 25192.085900000005,
+        "simulation": 5439.770399999936,
+        "dayClose": 1962.929799999998,
+        "validation": 966.2050999997446,
+        "clone": 4284.08030000038,
+        "seal": 368.6334999999817,
+        "gameContext": 0,
+        "residualMs": 12170.466799999966
+      }
+    },
+    {
+      "type": "CAREER_US_PLAY_ADVANCE_SPAN",
+      "commandHash": "2e9758ee7c28010552993b59d772c86e4d4963fe36b032e01d87f1e5fb8d66a7",
+      "phase": "SEASON_PROGRESS",
+      "elapsedMs": 17027.509500000015,
+      "status": 200,
+      "stop": "EVENT",
+      "saveTiming": {
+        "stateFormat": "PARTS_V1",
+        "codecMs": 1925.4768999998923,
+        "rowJsonMs": 0.0027000000118277967,
+        "serializationMs": 1925.4795999999042,
+        "hashingMs": 394.02969999978086,
+        "sqlWriteMs": 1450.3915999999153
+      },
+      "engineTiming": {
+        "elapsedMs": 11093.474000000017,
+        "simulation": 1840.407400000142,
+        "dayClose": 1469.708099999989,
+        "validation": 451.47299999996903,
+        "clone": 1527.1097000001173,
+        "seal": 175.7577000001329,
+        "gameContext": 0,
+        "residualMs": 5629.018099999666
+      }
+    },
+    {
+      "type": "CAREER_US_PLAY_RESOLVE_LEVEL",
+      "commandHash": "49e43c032f1797ab39b16682f1c9fd569046cc1072ab9b108946e143f9eb3d93",
+      "phase": "EVENT_DECISION",
+      "elapsedMs": 9074.785600000003,
+      "status": 200,
+      "saveTiming": {
+        "stateFormat": "PARTS_V1",
+        "codecMs": 2198.2047999999777,
+        "rowJsonMs": 0.007500000006984919,
+        "serializationMs": 2198.2122999999847,
+        "hashingMs": 485.5290999998979,
+        "sqlWriteMs": 1698.199500000046
+      },
+      "engineTiming": {
+        "elapsedMs": 2462.3678000000073,
+        "simulation": 0,
+        "dayClose": 0,
+        "validation": 0,
+        "clone": 0,
+        "seal": 21.53039999998873,
+        "gameContext": 0,
+        "residualMs": 2440.8374000000185
+      }
+    },
+    {
+      "type": "CAREER_US_PLAY_ADVANCE_SPAN",
+      "commandHash": "97e60357b2c32b10aaa5292fc11ea8373fa1cd151811b29f98fdc121bcb66d31",
+      "phase": "SEASON_PROGRESS",
+      "elapsedMs": 31497.937999999995,
+      "status": 200,
+      "stop": "BUDGET",
+      "saveTiming": {
+        "stateFormat": "PARTS_V1",
+        "codecMs": 2302.0712999999523,
+        "rowJsonMs": 0.001799999998183921,
+        "serializationMs": 2302.0730999999505,
+        "hashingMs": 515.455499999749,
+        "sqlWriteMs": 1820.769399999961
+      },
+      "engineTiming": {
+        "elapsedMs": 25167.245799999975,
+        "simulation": 5218.450099999958,
+        "dayClose": 3244.6071999999695,
+        "validation": 921.1276000002108,
+        "clone": 3988.302000000607,
+        "seal": 344.93330000017886,
+        "gameContext": 0,
+        "residualMs": 11449.82559999905
+      }
+    },
+    {
+      "type": "CAREER_US_PLAY_ADVANCE_SPAN",
+      "commandHash": "cc8de2fd8b703c01fd7bfcea09b71059b10461f310d06fc4f6e20f5a51c08bda",
+      "phase": "SEASON_PROGRESS",
+      "elapsedMs": 34110.49469999998,
+      "status": 200,
+      "stop": "BUDGET",
+      "saveTiming": {
+        "stateFormat": "PARTS_V1",
+        "codecMs": 2943.5857000001124,
+        "rowJsonMs": 0.003300000011222437,
+        "serializationMs": 2943.5890000001236,
+        "hashingMs": 590.5396999998193,
+        "sqlWriteMs": 2062.988000000216
+      },
+      "engineTiming": {
+        "elapsedMs": 26557.379799999995,
+        "simulation": 5325.451499999734,
+        "dayClose": 3926.330900000001,
+        "validation": 976.7811999990081,
+        "clone": 4238.716099999903,
+        "seal": 325.1512000001676,
+        "gameContext": 0,
+        "residualMs": 11764.948900001182
+      }
+    },
+    {
+      "type": "CAREER_US_PLAY_ADVANCE_SPAN",
+      "commandHash": "cb48992ecd294e26be131f8c2f241b5e11d91238ea16bf32b8426bdc1280bf2b",
+      "phase": "SEASON_PROGRESS",
+      "elapsedMs": 33775.29230000003,
+      "status": 200,
+      "stop": "BUDGET",
+      "saveTiming": {
+        "stateFormat": "PARTS_V1",
+        "codecMs": 3002.5300999999745,
+        "rowJsonMs": 0.001500000013038516,
+        "serializationMs": 3002.5315999999875,
+        "hashingMs": 635.6536000000197,
+        "sqlWriteMs": 2263.262499999895
+      },
+      "engineTiming": {
+        "elapsedMs": 25412.60209999999,
+        "simulation": 5465.057799999922,
+        "dayClose": 2366.549400000018,
+        "validation": 994.1781999999657,
+        "clone": 4288.779799999582,
+        "seal": 274.5116000001144,
+        "gameContext": 0,
+        "residualMs": 12023.525300000387
+      }
+    },
+    {
+      "type": "CAREER_US_PLAY_ADVANCE_SPAN",
+      "commandHash": "8173365f636eb8e5f11dab049c00bedb3f128f812f2881c978233157d66c10bc",
+      "phase": "SEASON_PROGRESS",
+      "elapsedMs": 25324.27389999997,
+      "status": 200,
+      "stop": "EVENT",
+      "saveTiming": {
+        "stateFormat": "PARTS_V1",
+        "codecMs": 2669.611300000106,
+        "rowJsonMs": 0.0039000000106170774,
+        "serializationMs": 2669.6152000001166,
+        "hashingMs": 609.9048999996157,
+        "sqlWriteMs": 2108.840499999933
+      },
+      "engineTiming": {
+        "elapsedMs": 17389.589399999997,
+        "simulation": 3301.302299999923,
+        "dayClose": 2085.798299999966,
+        "validation": 682.4678999994067,
+        "clone": 2530.8964000004926,
+        "seal": 208.80320000008214,
+        "gameContext": 0,
+        "residualMs": 8580.321300000127
+      }
+    },
+    {
+      "type": "CAREER_US_PLAY_RESOLVE_WINDOW",
+      "commandHash": "fdd93b978148f42bb6b4007dc569df51c7eae7671fadac06cd7b6d09199ba995",
+      "phase": "EVENT_DECISION",
+      "elapsedMs": 9851.771799999988,
+      "status": 200,
+      "saveTiming": {
+        "stateFormat": "PARTS_V1",
+        "codecMs": 2849.0633999994025,
+        "rowJsonMs": 0.003700000001117587,
+        "serializationMs": 2849.0670999994036,
+        "hashingMs": 624.9732000000076,
+        "sqlWriteMs": 2238.106899999955
+      },
+      "engineTiming": {
+        "elapsedMs": 1606.0049,
+        "simulation": 0,
+        "dayClose": 0,
+        "validation": 0,
+        "clone": 0,
+        "seal": 21.38650000002235,
+        "gameContext": 0,
+        "residualMs": 1584.6183999999776
+      }
+    },
+    {
+      "type": "CAREER_US_PLAY_ADVANCE_SPAN",
+      "commandHash": "895f2245c7606c31704048cdc77ad643929c2ee090b1211ef37063b20783513b",
+      "phase": "SEASON_PROGRESS",
+      "elapsedMs": 33386.66570000001,
+      "status": 200,
+      "stop": "BUDGET",
+      "saveTiming": {
+        "stateFormat": "PARTS_V1",
+        "codecMs": 2896.5543000001344,
+        "rowJsonMs": 0.001400000008288771,
+        "serializationMs": 2896.5557000001427,
+        "hashingMs": 638.9908999998588,
+        "sqlWriteMs": 2277.6847000002163
+      },
+      "engineTiming": {
+        "elapsedMs": 25132.495600000024,
+        "simulation": 5130.184299999732,
+        "dayClose": 3266.6735000000917,
+        "validation": 953.5833000005805,
+        "clone": 4057.7792999993544,
+        "seal": 252.75139999989187,
+        "gameContext": 0,
+        "residualMs": 11471.523800000374
+      }
+    },
+    {
+      "type": "CAREER_US_PLAY_ADVANCE_SPAN",
+      "commandHash": "a62f82adb671afc72b132fd6fe6dbffdd38e6d358fe5266ffe3fb6a5d9063072",
+      "phase": "SEASON_PROGRESS",
+      "elapsedMs": 33339.557299999986,
+      "status": 200,
+      "stop": "BUDGET",
+      "saveTiming": {
+        "stateFormat": "PARTS_V1",
+        "codecMs": 2783.906100000313,
+        "rowJsonMs": 0.005799999984446913,
+        "serializationMs": 2783.9119000002975,
+        "hashingMs": 632.8215000004275,
+        "sqlWriteMs": 2196.2267000003485
+      },
+      "engineTiming": {
+        "elapsedMs": 25317.975399999996,
+        "simulation": 5620.90300000034,
+        "dayClose": 2123.4568000000436,
+        "validation": 995.557200001087,
+        "clone": 4352.728499999852,
+        "seal": 245.93950000026962,
+        "gameContext": 0,
+        "residualMs": 11979.390399998403
+      }
+    },
+    {
+      "type": "CAREER_US_PLAY_ADVANCE_SPAN",
+      "commandHash": "d72162a30f004b70fbeb651667aeef9715ff9f433182000e94a6a4ccf66510dc",
+      "phase": "SEASON_PROGRESS",
+      "elapsedMs": 35280.03720000002,
+      "status": 200,
+      "stop": "BUDGET",
+      "saveTiming": {
+        "stateFormat": "PARTS_V1",
+        "codecMs": 3196.6816999997827,
+        "rowJsonMs": 0.0015999999595806003,
+        "serializationMs": 3196.6832999997423,
+        "hashingMs": 731.1992999999784,
+        "sqlWriteMs": 2505.478700000269
+      },
+      "engineTiming": {
+        "elapsedMs": 26084.134900000005,
+        "simulation": 5166.393100000743,
+        "dayClose": 4413.337200000009,
+        "validation": 949.6919999993406,
+        "clone": 4098.980199998827,
+        "seal": 252.24299999984214,
+        "gameContext": 0,
+        "residualMs": 11203.489400001243
+      }
+    },
+    {
+      "type": "CAREER_US_PLAY_ADVANCE_SPAN",
+      "commandHash": "db3261a640e241434751b7bddc3e0c821f99c62c467ff84765a01b1012819291",
+      "phase": "SEASON_PROGRESS",
+      "elapsedMs": 37583.23059999995,
+      "status": 200,
+      "stop": "BUDGET",
+      "saveTiming": {
+        "stateFormat": "PARTS_V1",
+        "codecMs": 4132.891499999736,
+        "rowJsonMs": 0.002999999967869371,
+        "serializationMs": 4132.894499999704,
+        "hashingMs": 848.8659999995143,
+        "sqlWriteMs": 3251.202699999849
+      },
+      "engineTiming": {
+        "elapsedMs": 26304.852899999998,
+        "simulation": 5166.105800000194,
+        "dayClose": 4524.755900000047,
+        "validation": 985.04890000046,
+        "clone": 3999.3131999993348,
+        "seal": 271.5987000003224,
+        "gameContext": 0,
+        "residualMs": 11358.03039999964
+      }
+    },
+    {
+      "type": "CAREER_US_PLAY_ADVANCE_SPAN",
+      "commandHash": "65654e9f66b2d9d70a277af5c624e98c86935f81019cbe4524533b5fb0e61585",
+      "phase": "SEASON_PROGRESS",
+      "elapsedMs": 36707.05189999996,
+      "status": 200,
+      "stop": "BUDGET",
+      "saveTiming": {
+        "stateFormat": "PARTS_V1",
+        "codecMs": 3625.1137999995262,
+        "rowJsonMs": 0.001500000013038516,
+        "serializationMs": 3625.1152999995393,
+        "hashingMs": 766.3232000001008,
+        "sqlWriteMs": 2767.7662000000128
+      },
+      "engineTiming": {
+        "elapsedMs": 25812.639800000004,
+        "simulation": 5771.559799999814,
+        "dayClose": 1342.6045000000158,
+        "validation": 1146.3943999983603,
+        "clone": 4460.614699999045,
+        "seal": 223.99039999966044,
+        "gameContext": 0,
+        "residualMs": 12867.47600000311
+      }
+    },
+    {
+      "type": "CAREER_US_PLAY_ADVANCE_SPAN",
+      "commandHash": "8597c9dbea2698f6582baf294dea15caf753cfd795f563e3785a6a0a5a1a10db",
+      "phase": "SEASON_PROGRESS",
+      "elapsedMs": 36615.04079999996,
+      "status": 200,
+      "stop": "BUDGET",
+      "saveTiming": {
+        "stateFormat": "PARTS_V1",
+        "codecMs": 3998.171900000656,
+        "rowJsonMs": 0.0017000000225380063,
+        "serializationMs": 3998.1736000006786,
+        "hashingMs": 844.2209999992047,
+        "sqlWriteMs": 3143.9024999993853
+      },
+      "engineTiming": {
+        "elapsedMs": 25316.38280000002,
+        "simulation": 5275.026900000172,
+        "dayClose": 3593.3991000000387,
+        "validation": 1019.3360999987926,
+        "clone": 3950.282800001907,
+        "seal": 225.54330000048503,
+        "gameContext": 0,
+        "residualMs": 11252.794599998626
+      }
+    },
+    {
+      "type": "CAREER_US_PLAY_ADVANCE_SPAN",
+      "commandHash": "6c87950f82040ac8d65155e0e37de9be2498ea1b5c4891d20291f4f7a8587c00",
+      "phase": "SEASON_PROGRESS",
+      "elapsedMs": 29778.66300000006,
+      "status": 200,
+      "stop": "EVENT",
+      "saveTiming": {
+        "stateFormat": "PARTS_V1",
+        "codecMs": 3725.4662999986904,
+        "rowJsonMs": 0.003700000001117587,
+        "serializationMs": 3725.4699999986915,
+        "hashingMs": 839.2629000003217,
+        "sqlWriteMs": 2918.2745000000577
+      },
+      "engineTiming": {
+        "elapsedMs": 18633.282400000026,
+        "simulation": 2963.9002999995137,
+        "dayClose": 2945.2588000000687,
+        "validation": 805.290300000459,
+        "clone": 2426.3357000004034,
+        "seal": 180.5320999994874,
+        "gameContext": 0,
+        "residualMs": 9311.965200000093
+      }
+    },
+    {
+      "type": "CAREER_US_PLAY_RESOLVE_LEVEL",
+      "commandHash": "4d4f2becccd1edb93b646d90cca162888d95c9eb6564b4202db38ec212b89801",
+      "phase": "EVENT_DECISION",
+      "elapsedMs": 20084.75079999992,
+      "status": 200,
+      "saveTiming": {
+        "stateFormat": "PARTS_V1",
+        "codecMs": 5110.960999998846,
+        "rowJsonMs": 0.004500000039115548,
+        "serializationMs": 5110.965499998885,
+        "hashingMs": 1008.311400000588,
+        "sqlWriteMs": 4024.4130999986082
+      },
+      "engineTiming": {
+        "elapsedMs": 5537.099699999904,
+        "simulation": 0,
+        "dayClose": 0,
+        "validation": 0,
+        "clone": 0,
+        "seal": 47.93230000010226,
+        "gameContext": 0,
+        "residualMs": 5489.167399999802
+      }
+    },
+    {
+      "type": "CAREER_US_PLAY_ADVANCE_SPAN",
+      "commandHash": "916cdc2edff1dc1cb0241d1842036bcbb8c1c069bc465c6c3c073a98627fefa6",
+      "phase": "SEASON_PROGRESS",
+      "elapsedMs": 37347.46680000005,
+      "status": 200,
+      "stop": "BUDGET",
+      "saveTiming": {
+        "stateFormat": "PARTS_V1",
+        "codecMs": 3989.4403000010643,
+        "rowJsonMs": 0.0017000000225380063,
+        "serializationMs": 3989.442000001087,
+        "hashingMs": 848.7272000012454,
+        "sqlWriteMs": 3130.255100000417
+      },
+      "engineTiming": {
+        "elapsedMs": 25275.598800000036,
+        "simulation": 5469.935500000371,
+        "dayClose": 2985.075100000133,
+        "validation": 1042.975199999637,
+        "clone": 4061.357099998975,
+        "seal": 181.32179999991786,
+        "gameContext": 0,
+        "residualMs": 11534.934100001003
+      }
+    },
+    {
+      "type": "CAREER_US_PLAY_ADVANCE_SPAN",
+      "commandHash": "d16936a410ce24ee7ea1da66dff4d7f2fa376a157266f125e44ffe949d5137c9",
+      "phase": "SEASON_PROGRESS",
+      "elapsedMs": 21802.103799999924,
+      "status": 200,
+      "stop": "EVENT",
+      "saveTiming": {
+        "stateFormat": "PARTS_V1",
+        "codecMs": 4538.165299999178,
+        "rowJsonMs": 0.002800000016577542,
+        "serializationMs": 4538.168099999195,
+        "hashingMs": 911.2662000008859,
+        "sqlWriteMs": 3377.058200000203
+      },
+      "engineTiming": {
+        "elapsedMs": 9331.484400000074,
+        "simulation": 947.8194999998668,
+        "dayClose": 2721.4587000000756,
+        "validation": 490.1679999997141,
+        "clone": 776.0511000005063,
+        "seal": 106.57099999987986,
+        "gameContext": 0,
+        "residualMs": 4289.416100000031
+      }
+    },
+    {
+      "type": "CAREER_US_PLAY_RESOLVE_WINDOW",
+      "commandHash": "583bb5872dd3982318b99dc6bfe8902771ad69b9bbfd530f3b6e5592f5c67cb6",
+      "phase": "EVENT_DECISION",
+      "elapsedMs": 14250.964200000046,
+      "status": 200,
+      "saveTiming": {
+        "stateFormat": "PARTS_V1",
+        "codecMs": 4149.35480000067,
+        "rowJsonMs": 0.004099999903701246,
+        "serializationMs": 4149.358900000574,
+        "hashingMs": 902.551600000239,
+        "sqlWriteMs": 3130.5696999990614
+      },
+      "engineTiming": {
+        "elapsedMs": 2190.453300000052,
+        "simulation": 0,
+        "dayClose": 0,
+        "validation": 0,
+        "clone": 0,
+        "seal": 21.62609999999404,
+        "gameContext": 0,
+        "residualMs": 2168.827200000058
+      }
+    },
+    {
+      "type": "CAREER_US_PLAY_ADVANCE_SPAN",
+      "commandHash": "75af24f211faf1b404a25680ac9248c01ef5c8fe41124dce72e03d60cb50b45c",
+      "phase": "SEASON_PROGRESS",
+      "elapsedMs": 36969.66729999997,
+      "status": 200,
+      "stop": "BUDGET",
+      "saveTiming": {
+        "stateFormat": "PARTS_V1",
+        "codecMs": 3910.1650999992853,
+        "rowJsonMs": 0.001500000013038516,
+        "serializationMs": 3910.1665999992983,
+        "hashingMs": 915.9647000012919,
+        "sqlWriteMs": 3082.0158000001684
+      },
+      "engineTiming": {
+        "elapsedMs": 25461.468899999978,
+        "simulation": 5541.057400000049,
+        "dayClose": 1867.2439999999478,
+        "validation": 1104.8656000004848,
+        "clone": 4341.619000001461,
+        "seal": 185.29059999994934,
+        "gameContext": 0,
+        "residualMs": 12421.392299998086
+      }
+    },
+    {
+      "type": "CAREER_US_PLAY_ADVANCE_SPAN",
+      "commandHash": "e3a581b28a9c0af5bbd589792d502eb5e5faffcad090d72e009438d9ea158339",
+      "phase": "SEASON_PROGRESS",
+      "elapsedMs": 37710.46669999999,
+      "status": 200,
+      "stop": "BUDGET",
+      "saveTiming": {
+        "stateFormat": "PARTS_V1",
+        "codecMs": 4287.263700000127,
+        "rowJsonMs": 0.001999999978579581,
+        "serializationMs": 4287.265700000105,
+        "hashingMs": 968.296800000011,
+        "sqlWriteMs": 3371.242100001429
+      },
+      "engineTiming": {
+        "elapsedMs": 25181.7561,
+        "simulation": 5161.008399999118,
+        "dayClose": 3572.487700000056,
+        "validation": 1002.1032999992603,
+        "clone": 3992.8898000008194,
+        "seal": 216.630399999558,
+        "gameContext": 0,
+        "residualMs": 11236.636500001187
+      }
+    },
+    {
+      "type": "CAREER_US_PLAY_ADVANCE_SPAN",
+      "commandHash": "a07471fcf7979214da2d13014a8fb71fb41b25ff7130017eef582d5ad19ede5c",
+      "phase": "SEASON_PROGRESS",
+      "elapsedMs": 37546.86500000011,
+      "status": 200,
+      "stop": "BUDGET",
+      "saveTiming": {
+        "stateFormat": "PARTS_V1",
+        "codecMs": 4057.651199999149,
+        "rowJsonMs": 0.003599999938160181,
+        "serializationMs": 4057.654799999087,
+        "hashingMs": 948.6940999993822,
+        "sqlWriteMs": 3215.3526999993483
+      },
+      "engineTiming": {
+        "elapsedMs": 25512.392100000056,
+        "simulation": 4733.906600001035,
+        "dayClose": 5168.736200000043,
+        "validation": 952.0875999999698,
+        "clone": 3668.073599999654,
+        "seal": 187.5771000002278,
+        "gameContext": 0,
+        "residualMs": 10802.010999999125
+      }
+    },
+    {
+      "type": "CAREER_US_PLAY_ADVANCE_SPAN",
+      "commandHash": "3788281ec06424d19804cfd9a15edc575555365848d1a7088ddd66bcb4ce11aa",
+      "phase": "SEASON_PROGRESS",
+      "elapsedMs": 39283.5462000001,
+      "status": 200,
+      "stop": "BUDGET",
+      "saveTiming": {
+        "stateFormat": "PARTS_V1",
+        "codecMs": 4832.526699999929,
+        "rowJsonMs": 0.002899999963119626,
+        "serializationMs": 4832.5295999998925,
+        "hashingMs": 1052.8964000011329,
+        "sqlWriteMs": 3768.348100000294
+      },
+      "engineTiming": {
+        "elapsedMs": 25593.208400000003,
+        "simulation": 5781.469800000195,
+        "dayClose": 1906.2529999999097,
+        "validation": 1083.1806999994442,
+        "clone": 4340.171499999589,
+        "seal": 156.07129999995232,
+        "gameContext": 0,
+        "residualMs": 12326.062100000912
+      }
+    },
+    {
+      "type": "CAREER_US_PLAY_ADVANCE_SPAN",
+      "commandHash": "a80e933f92fc8b8fd9a7a139dbd8486482e95e4719812ec58ac055d719b50125",
+      "phase": "SEASON_PROGRESS",
+      "elapsedMs": 39366.517100000056,
+      "status": 200,
+      "stop": "BUDGET",
+      "saveTiming": {
+        "stateFormat": "PARTS_V1",
+        "codecMs": 4674.4377000000095,
+        "rowJsonMs": 0.001500000013038516,
+        "serializationMs": 4674.4392000000225,
+        "hashingMs": 1040.0064999999013,
+        "sqlWriteMs": 3586.6372000005795
+      },
+      "engineTiming": {
+        "elapsedMs": 25688.880700000096,
+        "simulation": 5152.662399999914,
+        "dayClose": 4321.546100000036,
+        "validation": 1032.1315000005998,
+        "clone": 3960.9870000018273,
+        "seal": 193.55259999993723,
+        "gameContext": 0,
+        "residualMs": 11028.001099997782
+      }
+    },
+    {
+      "type": "CAREER_US_PLAY_ADVANCE_SPAN",
+      "commandHash": "e252cea855438b87544a8d3635868ec4eb413b48c3481d9c16f8e201ced4936d",
+      "phase": "SEASON_PROGRESS",
+      "elapsedMs": 44206.18410000007,
+      "status": 200,
+      "stop": "BUDGET",
+      "saveTiming": {
+        "stateFormat": "PARTS_V1",
+        "codecMs": 4754.514800000121,
+        "rowJsonMs": 0.003000000026077032,
+        "serializationMs": 4754.517800000147,
+        "hashingMs": 1024.4022000008263,
+        "sqlWriteMs": 3798.649299998302
+      },
+      "engineTiming": {
+        "elapsedMs": 30301.476999999955,
+        "simulation": 5281.1970000010915,
+        "dayClose": 6917.369099999894,
+        "validation": 1113.5716999989236,
+        "clone": 4455.629299998982,
+        "seal": 201.60039999999572,
+        "gameContext": 0,
+        "residualMs": 12332.109500001068
+      }
+    },
+    {
+      "type": "CAREER_US_PLAY_ADVANCE_SPAN",
+      "commandHash": "fed941a331abddeb4deed6ddfe681532374423f2e8680d4b5594816180cfcc7f",
+      "phase": "SEASON_PROGRESS",
+      "elapsedMs": 39751.54189999995,
+      "status": 200,
+      "stop": "BUDGET",
+      "saveTiming": {
+        "stateFormat": "PARTS_V1",
+        "codecMs": 4816.511500001652,
+        "rowJsonMs": 0.0017999999690800905,
+        "serializationMs": 4816.513300001621,
+        "hashingMs": 1070.535099998815,
+        "sqlWriteMs": 3724.830899998313
+      },
+      "engineTiming": {
+        "elapsedMs": 25731.505000000005,
+        "simulation": 5650.409199998947,
+        "dayClose": 2071.722700000042,
+        "validation": 1117.476300001028,
+        "clone": 4377.265600000275,
+        "seal": 163.97519999963697,
+        "gameContext": 0,
+        "residualMs": 12350.656000000075
+      }
+    },
+    {
+      "type": "CAREER_US_PLAY_ADVANCE_SPAN",
+      "commandHash": "db8487556cccfe666797ce2ab4a60b1e63f686ab03278d62b36ba3ead517d4b6",
+      "phase": "SEASON_PROGRESS",
+      "elapsedMs": 39570.810400000075,
+      "status": 200,
+      "stop": "BUDGET",
+      "saveTiming": {
+        "stateFormat": "PARTS_V1",
+        "codecMs": 4713.882000003476,
+        "rowJsonMs": 0.004000000189989805,
+        "serializationMs": 4713.886000003666,
+        "hashingMs": 1068.6540999994613,
+        "sqlWriteMs": 3855.699799998896
+      },
+      "engineTiming": {
+        "elapsedMs": 25502.480199999874,
+        "simulation": 5065.4621000003535,
+        "dayClose": 3972.2994000001345,
+        "validation": 1031.331000000937,
+        "clone": 3975.5802000029944,
+        "seal": 179.1008000005968,
+        "gameContext": 0,
+        "residualMs": 11278.706699994858
+      }
+    },
+    {
+      "type": "CAREER_US_PLAY_ADVANCE_SPAN",
+      "commandHash": "3eecf9e869d7ea0f31748f0e846fddc11dd7a34f3d9fa403a9e69fdf405d9ff2",
+      "phase": "SEASON_PROGRESS",
+      "elapsedMs": 39860.061400000006,
+      "status": 200,
+      "stop": "BUDGET",
+      "saveTiming": {
+        "stateFormat": "PARTS_V1",
+        "codecMs": 4947.648000001442,
+        "rowJsonMs": 0.00139999995008111,
+        "serializationMs": 4947.649400001392,
+        "hashingMs": 1094.4454999978188,
+        "sqlWriteMs": 3818.380800000159
+      },
+      "engineTiming": {
+        "elapsedMs": 25342.40419999999,
+        "simulation": 5128.3378999989945,
+        "dayClose": 4145.042100000195,
+        "validation": 999.5700000012293,
+        "clone": 3917.2042000014335,
+        "seal": 184.05300000030547,
+        "gameContext": 0,
+        "residualMs": 10968.196999997832
+      }
+    },
+    {
+      "type": "CAREER_US_PLAY_ADVANCE_SPAN",
+      "commandHash": "29618b3b9eed6ec532be02968bde584e0415edb0f1e5909a825abaadaadc3233",
+      "phase": "SEASON_PROGRESS",
+      "elapsedMs": 41152.0830000001,
+      "status": 200,
+      "stop": "BUDGET",
+      "saveTiming": {
+        "stateFormat": "PARTS_V1",
+        "codecMs": 4994.002400003141,
+        "rowJsonMs": 0.0026000000070780516,
+        "serializationMs": 4994.005000003148,
+        "hashingMs": 1119.6729000026826,
+        "sqlWriteMs": 4070.298999999184
+      },
+      "engineTiming": {
+        "elapsedMs": 26031.594700000016,
+        "simulation": 4724.406999999657,
+        "dayClose": 5875.729100000579,
+        "validation": 976.9217999987304,
+        "clone": 3711.74199999962,
+        "seal": 171.62679999950342,
+        "gameContext": 0,
+        "residualMs": 10571.168000001926
+      }
+    },
+    {
+      "type": "CAREER_US_PLAY_ADVANCE_SPAN",
+      "commandHash": "b9130cda509e10ca09f8ad45cd620e0fe6322fe4563e3f5fbdc3dd07f0863dd7",
+      "phase": "SEASON_PROGRESS",
+      "elapsedMs": 40303.58850000007,
+      "status": 200,
+      "stop": "BUDGET",
+      "saveTiming": {
+        "stateFormat": "PARTS_V1",
+        "codecMs": 4848.489200002281,
+        "rowJsonMs": 0.002400000113993883,
+        "serializationMs": 4848.491600002395,
+        "hashingMs": 1115.1755000012927,
+        "sqlWriteMs": 4011.957300001057
+      },
+      "engineTiming": {
+        "elapsedMs": 25568.647200000007,
+        "simulation": 5652.420500001404,
+        "dayClose": 2061.207999999635,
+        "validation": 1111.5964999983553,
+        "clone": 4433.733100001933,
+        "seal": 148.3023999996949,
+        "gameContext": 0,
+        "residualMs": 12161.386699998984
+      }
+    },
+    {
+      "type": "CAREER_US_PLAY_ADVANCE_SPAN",
+      "commandHash": "cf1c8f040b02de724f111cde2e5774550164b26718264d58a80752f7b3fa201b",
+      "phase": "SEASON_PROGRESS",
+      "elapsedMs": 40677.9301,
+      "status": 200,
+      "stop": "BUDGET",
+      "saveTiming": {
+        "stateFormat": "PARTS_V1",
+        "codecMs": 5082.768099996494,
+        "rowJsonMs": 0.015799999935552478,
+        "serializationMs": 5082.78389999643,
+        "hashingMs": 1116.3299999991432,
+        "sqlWriteMs": 3954.8150999995414
+      },
+      "engineTiming": {
+        "elapsedMs": 25520.822899999795,
+        "simulation": 4932.884700000752,
+        "dayClose": 4344.964600000065,
+        "validation": 1002.1052000015043,
+        "clone": 3903.6887000021525,
+        "seal": 173.66030000010505,
+        "gameContext": 0,
+        "residualMs": 11163.519399995217
+      }
+    },
+    {
+      "type": "CAREER_US_PLAY_ADVANCE_SPAN",
+      "commandHash": "34a970d5eaa44c56238eb328b377f5d227f27c321a80423dccb850887f394850",
+      "phase": "SEASON_PROGRESS",
+      "elapsedMs": 44649.78869999992,
+      "status": 200,
+      "stop": "EVENT",
+      "saveTiming": {
+        "stateFormat": "PARTS_V1",
+        "codecMs": 5247.049199999543,
+        "rowJsonMs": 0.002599999774247408,
+        "serializationMs": 5247.051799999317,
+        "hashingMs": 1144.1817000007723,
+        "sqlWriteMs": 4005.58089999971
+      },
+      "engineTiming": {
+        "elapsedMs": 29360.064400000032,
+        "simulation": 4612.162700000452,
+        "dayClose": 5843.127000000095,
+        "validation": 1082.6863000011072,
+        "clone": 3685.325400005793,
+        "seal": 157.0869999998249,
+        "gameContext": 0,
+        "residualMs": 13979.67599999276
+      }
+    },
+    {
+      "type": "CAREER_US_PLAY_RESOLVE_LEVEL",
+      "commandHash": "62faf84fa9ed041003dcf1eb3f6a4e750a322159e94c885746c851c4161ad15e",
+      "phase": "EVENT_DECISION",
+      "elapsedMs": 21991.280700000003,
+      "status": 200,
+      "saveTiming": {
+        "stateFormat": "PARTS_V1",
+        "codecMs": 5170.459900006652,
+        "rowJsonMs": 0.0024999999441206455,
+        "serializationMs": 5170.462400006596,
+        "hashingMs": 1164.5476999974344,
+        "sqlWriteMs": 3995.8953000002075
+      },
+      "engineTiming": {
+        "elapsedMs": 6679.840099999914,
+        "simulation": 0,
+        "dayClose": 0,
+        "validation": 0,
+        "clone": 0,
+        "seal": 22.914600000018254,
+        "gameContext": 0,
+        "residualMs": 6656.925499999896
+      }
+    },
+    {
+      "type": "CAREER_US_PLAY_ADVANCE_SPAN",
+      "commandHash": "87fdf75c5aaa38c6c724842c714899518f3e215aa3c0e9aaaa32fa4b4ae2a66e",
+      "phase": "SEASON_PROGRESS",
+      "elapsedMs": 41099.6166999999,
+      "status": 200,
+      "stop": "BUDGET",
+      "saveTiming": {
+        "stateFormat": "PARTS_V1",
+        "codecMs": 5373.837000002386,
+        "rowJsonMs": 0.0019000000320374966,
+        "serializationMs": 5373.838900002418,
+        "hashingMs": 1208.0804000014905,
+        "sqlWriteMs": 4187.336600000504
+      },
+      "engineTiming": {
+        "elapsedMs": 25407.05070000002,
+        "simulation": 5220.586999998894,
+        "dayClose": 3946.165600000182,
+        "validation": 1148.3898000004701,
+        "clone": 4050.2225999997463,
+        "seal": 134.41669999994338,
+        "gameContext": 0,
+        "residualMs": 10907.269000000786
+      }
+    },
+    {
+      "type": "CAREER_US_PLAY_ADVANCE_SPAN",
+      "commandHash": "6dbd32c86954702b7e31161c38aee31ecf92c0b8d20491de1206f6e66b348ff6",
+      "phase": "SEASON_PROGRESS",
+      "elapsedMs": 41220.79829999991,
+      "status": 200,
+      "stop": "BUDGET",
+      "saveTiming": {
+        "stateFormat": "PARTS_V1",
+        "codecMs": 5177.917199999327,
+        "rowJsonMs": 0.0019000000320374966,
+        "serializationMs": 5177.919099999359,
+        "hashingMs": 1173.3833000008017,
+        "sqlWriteMs": 4183.801800000481
+      },
+      "engineTiming": {
+        "elapsedMs": 25566.079100000206,
+        "simulation": 4816.229100000346,
+        "dayClose": 5091.673999999883,
+        "validation": 1021.4523000016343,
+        "clone": 3766.6832999950275,
+        "seal": 171.38149999873713,
+        "gameContext": 0,
+        "residualMs": 10698.658900004579
+      }
+    },
+    {
+      "type": "CAREER_US_PLAY_ADVANCE_SPAN",
+      "commandHash": "4f8e909ccb73d5489ec49a4afa39379bd801fa34954410c88d623df3f1e55f26",
+      "phase": "SEASON_PROGRESS",
+      "elapsedMs": 41366.03820000007,
+      "status": 200,
+      "stop": "BUDGET",
+      "saveTiming": {
+        "stateFormat": "PARTS_V1",
+        "codecMs": 5392.881200001575,
+        "rowJsonMs": 0.0016999999061226845,
+        "serializationMs": 5392.882900001481,
+        "hashingMs": 1233.9089000013191,
+        "sqlWriteMs": 4246.919100003783
+      },
+      "engineTiming": {
+        "elapsedMs": 25363.727999999886,
+        "simulation": 5413.979500002926,
+        "dayClose": 2521.3026999998838,
+        "validation": 1096.0655000023544,
+        "clone": 4212.091399996541,
+        "seal": 143.44650000007823,
+        "gameContext": 0,
+        "residualMs": 11976.842399998102
+      }
+    },
+    {
+      "type": "CAREER_US_PLAY_ADVANCE_SPAN",
+      "commandHash": "18e5eb7196820768bf5bf8651299f3d99503d7f958af806a4e1e195dc7e93cd4",
+      "phase": "SEASON_PROGRESS",
+      "elapsedMs": 43122.38320000004,
+      "status": 200,
+      "stop": "BUDGET",
+      "saveTiming": {
+        "stateFormat": "PARTS_V1",
+        "codecMs": 5603.61300000106,
+        "rowJsonMs": 0.005499999970197678,
+        "serializationMs": 5603.61850000103,
+        "hashingMs": 1259.0097999984864,
+        "sqlWriteMs": 4404.431500002276
+      },
+      "engineTiming": {
+        "elapsedMs": 26517.483200000133,
+        "simulation": 4613.512299999595,
+        "dayClose": 6931.350100000156,
+        "validation": 991.7698999999557,
+        "clone": 3607.093099995982,
+        "seal": 164.67789999977686,
+        "gameContext": 0,
+        "residualMs": 10209.079900004668
+      }
+    },
+    {
+      "type": "CAREER_US_PLAY_ADVANCE_SPAN",
+      "commandHash": "e0e8ddcf39dcada6f19281258c9effa9c77ead6d3efce06cebcd07785c0df3a7",
+      "phase": "SEASON_PROGRESS",
+      "elapsedMs": 42066.24530000007,
+      "status": 200,
+      "stop": "BUDGET",
+      "saveTiming": {
+        "stateFormat": "PARTS_V1",
+        "codecMs": 5734.879299999913,
+        "rowJsonMs": 0.001299999887123704,
+        "serializationMs": 5734.8805999998,
+        "hashingMs": 1223.5179000019561,
+        "sqlWriteMs": 4475.065699998988
+      },
+      "engineTiming": {
+        "elapsedMs": 25226.092300000135,
+        "simulation": 5451.676499999128,
+        "dayClose": 2615.3681000000797,
+        "validation": 1095.4395999978296,
+        "clone": 4112.771200000774,
+        "seal": 135.9643000003416,
+        "gameContext": 0,
+        "residualMs": 11814.872600001981
+      }
+    },
+    {
+      "type": "CAREER_US_PLAY_ADVANCE_SPAN",
+      "commandHash": "51098cc4d3e7f0df15bbcbe11b9280c60017ff1e2b13a4148d1c038e490252de",
+      "phase": "SEASON_PROGRESS",
+      "elapsedMs": 44006.13260000013,
+      "status": 200,
+      "stop": "BUDGET",
+      "saveTiming": {
+        "stateFormat": "PARTS_V1",
+        "codecMs": 5474.660600000992,
+        "rowJsonMs": 0.002199999988079071,
+        "serializationMs": 5474.6628000009805,
+        "hashingMs": 1238.0018999967724,
+        "sqlWriteMs": 4241.538999999873
+      },
+      "engineTiming": {
+        "elapsedMs": 27766.835999999894,
+        "simulation": 4858.011600000318,
+        "dayClose": 6909.934100000188,
+        "validation": 1088.3150000008754,
+        "clone": 3753.247699997155,
+        "seal": 155.57399999932386,
+        "gameContext": 0,
+        "residualMs": 11001.753600002034
+      }
+    },
+    {
+      "type": "CAREER_US_PLAY_ADVANCE_SPAN",
+      "commandHash": "4c5374d7793656bbff8ce707f30991546dfaefcae7ae054ba404140bda6ae518",
+      "phase": "SEASON_PROGRESS",
+      "elapsedMs": 42540.25139999995,
+      "status": 200,
+      "stop": "BUDGET",
+      "saveTiming": {
+        "stateFormat": "PARTS_V1",
+        "codecMs": 5550.477500001434,
+        "rowJsonMs": 0.0027000000700354576,
+        "serializationMs": 5550.480200001504,
+        "hashingMs": 1223.3013000013307,
+        "sqlWriteMs": 4509.046899999259
+      },
+      "engineTiming": {
+        "elapsedMs": 25439.24080000003,
+        "simulation": 5602.8961999975145,
+        "dayClose": 2516.5246000001207,
+        "validation": 1114.7065999989863,
+        "clone": 4249.744800002314,
+        "seal": 127.9097999993246,
+        "gameContext": 0,
+        "residualMs": 11827.458800001768
+      }
+    },
+    {
+      "type": "CAREER_US_PLAY_ADVANCE_SPAN",
+      "commandHash": "55ac46cf1714e26f3bc7bcb046e884526f30d5c674c08fd3bf8a93d7d1bbd421",
+      "phase": "SEASON_PROGRESS",
+      "elapsedMs": 47072.09480000008,
+      "status": 200,
+      "stop": "BUDGET",
+      "saveTiming": {
+        "stateFormat": "PARTS_V1",
+        "codecMs": 5798.718800002476,
+        "rowJsonMs": 0.0026000000070780516,
+        "serializationMs": 5798.721400002483,
+        "hashingMs": 1291.2471999991685,
+        "sqlWriteMs": 4558.7901000001
+      },
+      "engineTiming": {
+        "elapsedMs": 29695.102000000188,
+        "simulation": 5081.226900000591,
+        "dayClose": 7573.278399999952,
+        "validation": 1102.0293999987189,
+        "clone": 4076.511700000381,
+        "seal": 154.19180000014603,
+        "gameContext": 0,
+        "residualMs": 11707.8638000004
+      }
+    },
+    {
+      "type": "CAREER_US_PLAY_ADVANCE_SPAN",
+      "commandHash": "c6913ae679f1adbe8078f733f740f339ba7338b7faae380517b000c58944b438",
+      "phase": "SEASON_PROGRESS",
+      "elapsedMs": 42856.11049999995,
+      "status": 200,
+      "stop": "BUDGET",
+      "saveTiming": {
+        "stateFormat": "PARTS_V1",
+        "codecMs": 5944.697800001362,
+        "rowJsonMs": 0.0017999999690800905,
+        "serializationMs": 5944.699600001331,
+        "hashingMs": 1249.6596000005957,
+        "sqlWriteMs": 4478.750200001756
+      },
+      "engineTiming": {
+        "elapsedMs": 25372.22589999996,
+        "simulation": 5591.235600000713,
+        "dayClose": 2542.558600000106,
+        "validation": 1146.8888000012375,
+        "clone": 4235.483899999177,
+        "seal": 130.55329999909736,
+        "gameContext": 0,
+        "residualMs": 11725.50569999963
+      }
+    },
+    {
+      "type": "CAREER_US_PLAY_ADVANCE_SPAN",
+      "commandHash": "a588496e808d8756780a9700d6112a8bc0dcccf23ac5ed500a2cae5ce647edb2",
+      "phase": "SEASON_PROGRESS",
+      "elapsedMs": 42754.16209999984,
+      "status": 200,
+      "stop": "BUDGET",
+      "saveTiming": {
+        "stateFormat": "PARTS_V1",
+        "codecMs": 5870.844299998134,
+        "rowJsonMs": 0.0015999998431652784,
+        "serializationMs": 5870.8458999979775,
+        "hashingMs": 1243.617999999551,
+        "sqlWriteMs": 4563.6420999986585
+      },
+      "engineTiming": {
+        "elapsedMs": 25485.44069999992,
+        "simulation": 5554.561999999918,
+        "dayClose": 2828.718900000211,
+        "validation": 1138.033799998695,
+        "clone": 4183.841000000946,
+        "seal": 137.73290000017732,
+        "gameContext": 0,
+        "residualMs": 11642.552099999972
+      }
+    },
+    {
+      "type": "CAREER_US_PLAY_ADVANCE_SPAN",
+      "commandHash": "7326b1dd916adb8db43f171d4e5ce1519a4b478da8af30e1f9167d3fd37510cf",
+      "phase": "SEASON_PROGRESS",
+      "elapsedMs": 44313.71669999999,
+      "status": 200,
+      "stop": "BUDGET",
+      "saveTiming": {
+        "stateFormat": "PARTS_V1",
+        "codecMs": 6533.534799999557,
+        "rowJsonMs": 0.0024999999441206455,
+        "serializationMs": 6533.537299999502,
+        "hashingMs": 1366.8452999971341,
+        "sqlWriteMs": 4869.972099997802
+      },
+      "engineTiming": {
+        "elapsedMs": 25890.065100000007,
+        "simulation": 4833.329199999338,
+        "dayClose": 5322.714700000128,
+        "validation": 1105.1392000003252,
+        "clone": 3846.620800001314,
+        "seal": 145.43290000059642,
+        "gameContext": 0,
+        "residualMs": 10636.828299998306
+      }
+    },
+    {
+      "type": "CAREER_US_PLAY_ADVANCE_SPAN",
+      "commandHash": "4f2e36cff78ba7a78bc19bc8d856aea6204465ec03c9da953294608c5c42946d",
+      "phase": "SEASON_PROGRESS",
+      "elapsedMs": 44374.072799999965,
+      "status": 200,
+      "stop": "BUDGET",
+      "saveTiming": {
+        "stateFormat": "PARTS_V1",
+        "codecMs": 6379.241300002439,
+        "rowJsonMs": 0.0017999999690800905,
+        "serializationMs": 6379.243100002408,
+        "hashingMs": 1314.1136000000406,
+        "sqlWriteMs": 4888.322100000922
+      },
+      "engineTiming": {
+        "elapsedMs": 25713.659800000023,
+        "simulation": 5554.500900000567,
+        "dayClose": 2649.7337000002153,
+        "validation": 1158.5522999991663,
+        "clone": 4183.255599995842,
+        "seal": 125.28669999889098,
+        "gameContext": 0,
+        "residualMs": 12042.330600005342
+      }
+    },
+    {
+      "type": "CAREER_US_PLAY_ADVANCE_SPAN",
+      "commandHash": "13443cb81392f1f2969c8805333849bdd6fd1d2a1e0d30722d81378a8bd2b1ce",
+      "phase": "SEASON_PROGRESS",
+      "elapsedMs": 44831.44619999989,
+      "status": 200,
+      "stop": "BUDGET",
+      "saveTiming": {
+        "stateFormat": "PARTS_V1",
+        "codecMs": 6675.051500002854,
+        "rowJsonMs": 0.001999999862164259,
+        "serializationMs": 6675.053500002716,
+        "hashingMs": 1403.156200001482,
+        "sqlWriteMs": 5228.748199997004
+      },
+      "engineTiming": {
+        "elapsedMs": 25400.105799999787,
+        "simulation": 4997.128399999812,
+        "dayClose": 4274.888799999841,
+        "validation": 1105.1572000030428,
+        "clone": 3947.520500007784,
+        "seal": 126.04530000011437,
+        "gameContext": 0,
+        "residualMs": 10949.365599989193
+      }
+    },
+    {
+      "type": "CAREER_US_PLAY_ADVANCE_SPAN",
+      "commandHash": "84891dc51f49d07ad89ad0848a4391bc39e59ec5c9d8fab0facf466ec3fb0a31",
+      "phase": "SEASON_PROGRESS",
+      "elapsedMs": 44677.19370000018,
+      "status": 200,
+      "stop": "BUDGET",
+      "saveTiming": {
+        "stateFormat": "PARTS_V1",
+        "codecMs": 6366.889900001232,
+        "rowJsonMs": 0.0016999999061226845,
+        "serializationMs": 6366.891600001138,
+        "hashingMs": 1345.5745999994688,
+        "sqlWriteMs": 4702.487400000449
+      },
+      "engineTiming": {
+        "elapsedMs": 25778.587499999907,
+        "simulation": 4867.795900000725,
+        "dayClose": 5353.224300000351,
+        "validation": 1046.7562999986112,
+        "clone": 3656.504899999127,
+        "seal": 136.23339999839664,
+        "gameContext": 0,
+        "residualMs": 10718.072700002696
+      }
+    },
+    {
+      "type": "CAREER_US_PLAY_ADVANCE_SPAN",
+      "commandHash": "37b158dc9bd0a81dbb7e1958e94d9afcd3e6a45d05f5149233ee862e2a3827ea",
+      "phase": "SEASON_PROGRESS",
+      "elapsedMs": 41612.68690000009,
+      "status": 200,
+      "stop": "BUDGET",
+      "saveTiming": {
+        "stateFormat": "PARTS_V1",
+        "codecMs": 5109.893199992366,
+        "rowJsonMs": 0.002199999988079071,
+        "serializationMs": 5109.895399992354,
+        "hashingMs": 1048.3564000069164,
+        "sqlWriteMs": 4066.7185000022873
+      },
+      "engineTiming": {
+        "elapsedMs": 25451.96290000016,
+        "simulation": 5711.4972000001,
+        "dayClose": 1898.7070999997668,
+        "validation": 1171.0101000014693,
+        "clone": 4400.9714999953285,
+        "seal": 117.15680000185966,
+        "gameContext": 0,
+        "residualMs": 12152.620200001635
+      }
+    },
+    {
+      "type": "CAREER_US_PLAY_ADVANCE_SPAN",
+      "commandHash": "44c6b8d8f6a44d7685d511fa32179a4c34388bb116d0b0964cfacbe305841441",
+      "phase": "SEASON_PROGRESS",
+      "elapsedMs": 43925.243400000036,
+      "status": 200,
+      "stop": "BUDGET",
+      "saveTiming": {
+        "stateFormat": "PARTS_V1",
+        "codecMs": 6159.050800004043,
+        "rowJsonMs": 0.0029000001959502697,
+        "serializationMs": 6159.053700004239,
+        "hashingMs": 1389.1232999973,
+        "sqlWriteMs": 5333.410700001288
+      },
+      "engineTiming": {
+        "elapsedMs": 25510.03299999982,
+        "simulation": 4872.907099999487,
+        "dayClose": 5350.722599999979,
+        "validation": 1056.206000000704,
+        "clone": 3767.0242000003345,
+        "seal": 147.59139999886975,
+        "gameContext": 0,
+        "residualMs": 10315.581700000446
+      }
+    },
+    {
+      "type": "CAREER_US_PLAY_ADVANCE_SPAN",
+      "commandHash": "0c80ac8de5ad55a0fa1b42490c834734a777e2394cc7485a77c6298657f54eba",
+      "phase": "SEASON_PROGRESS",
+      "elapsedMs": 47682.20179999992,
+      "status": 200,
+      "stop": "EVENT",
+      "saveTiming": {
+        "stateFormat": "PARTS_V1",
+        "codecMs": 6324.306699999142,
+        "rowJsonMs": 0.003100000321865082,
+        "serializationMs": 6324.309799999464,
+        "hashingMs": 1429.0061999997124,
+        "sqlWriteMs": 4858.140899999067
+      },
+      "engineTiming": {
+        "elapsedMs": 28586.33669999987,
+        "simulation": 4153.216499996837,
+        "dayClose": 5828.384599999525,
+        "validation": 1001.7457999959588,
+        "clone": 3257.388800001703,
+        "seal": 134.75800000037998,
+        "gameContext": 0,
+        "residualMs": 14210.843000005465
+      }
+    },
+    {
+      "type": "CAREER_US_PLAY_RESOLVE_LEVEL",
+      "commandHash": "4c686416ab7e299fc06cf74efd79529ccf00907b8bb2b8ff6ecbcc4f807788e6",
+      "phase": "EVENT_DECISION",
+      "elapsedMs": 27570.882299999706,
+      "status": 200,
+      "saveTiming": {
+        "stateFormat": "PARTS_V1",
+        "codecMs": 6426.334000004455,
+        "rowJsonMs": 0.005900000222027302,
+        "serializationMs": 6426.3399000046775,
+        "hashingMs": 1438.4582999986596,
+        "sqlWriteMs": 5176.6428000056185
+      },
+      "engineTiming": {
+        "elapsedMs": 8095.927300000098,
+        "simulation": 0,
+        "dayClose": 0,
+        "validation": 0,
+        "clone": 0,
+        "seal": 21.676500000525266,
+        "gameContext": 0,
+        "residualMs": 8074.250799999572
+      }
+    },
+    {
+      "type": "CAREER_US_PLAY_ADVANCE_SPAN",
+      "commandHash": "9e6236ea5ffc7d399e5f4c0e9a02cef59bb4c68b2bb6a1d1f16805008a2e5103",
+      "phase": "SEASON_PROGRESS",
+      "elapsedMs": 44679.71219999995,
+      "status": 200,
+      "stop": "BUDGET",
+      "saveTiming": {
+        "stateFormat": "PARTS_V1",
+        "codecMs": 6520.908999998588,
+        "rowJsonMs": 0.0016999999061226845,
+        "serializationMs": 6520.910699998494,
+        "hashingMs": 1395.9921000013128,
+        "sqlWriteMs": 4815.3531999927945
+      },
+      "engineTiming": {
+        "elapsedMs": 25354.156299999915,
+        "simulation": 4977.7424000031315,
+        "dayClose": 5160.617000000551,
+        "validation": 1049.4924999992363,
+        "clone": 3727.420499996282,
+        "seal": 110.58380000013858,
+        "gameContext": 0,
+        "residualMs": 10328.300100000575
+      }
+    },
+    {
+      "type": "CAREER_US_PLAY_ADVANCE_SPAN",
+      "commandHash": "1c0c0ac1c6fd9ef81051c29c19be2da2dd03692846b921728617c43ce197a616",
+      "phase": "SEASON_PROGRESS",
+      "elapsedMs": 45733.72660000017,
+      "status": 200,
+      "stop": "BUDGET",
+      "saveTiming": {
+        "stateFormat": "PARTS_V1",
+        "codecMs": 6763.336499998346,
+        "rowJsonMs": 0.0016999999061226845,
+        "serializationMs": 6763.338199998252,
+        "hashingMs": 1460.2246000077575,
+        "sqlWriteMs": 5501.31350000063
+      },
+      "engineTiming": {
+        "elapsedMs": 25546.560700000264,
+        "simulation": 5446.659200001974,
+        "dayClose": 3221.185800000094,
+        "validation": 1126.4789999937639,
+        "clone": 4133.317400000524,
+        "seal": 132.04159999918193,
+        "gameContext": 0,
+        "residualMs": 11486.877700004727
+      }
+    },
+    {
+      "type": "CAREER_US_PLAY_ADVANCE_SPAN",
+      "commandHash": "9b6c09c5e0bd35db820fd60649aa25ce557b4e21b34dcccd230c4b07ce5020d0",
+      "phase": "SEASON_PROGRESS",
+      "elapsedMs": 45974.248399999924,
+      "status": 200,
+      "stop": "BUDGET",
+      "saveTiming": {
+        "stateFormat": "PARTS_V1",
+        "codecMs": 6571.340599996038,
+        "rowJsonMs": 0.0016999999061226845,
+        "serializationMs": 6571.342299995944,
+        "hashingMs": 1426.5817999951541,
+        "sqlWriteMs": 5197.206299999263
+      },
+      "engineTiming": {
+        "elapsedMs": 25805.28019999992,
+        "simulation": 5580.788700000383,
+        "dayClose": 3033.4210000000894,
+        "validation": 1188.4007999976166,
+        "clone": 4229.863799991086,
+        "seal": 123.31330000050366,
+        "gameContext": 0,
+        "residualMs": 11649.492600010242
+      }
+    },
+    {
+      "type": "CAREER_US_PLAY_ADVANCE_SPAN",
+      "commandHash": "5aafbcae86b43f71baf702bb853635cebd349d48724fd7c081498827218600c6",
+      "phase": "SEASON_PROGRESS",
+      "elapsedMs": 46412.29609999992,
+      "status": 200,
+      "stop": "BUDGET",
+      "saveTiming": {
+        "stateFormat": "PARTS_V1",
+        "codecMs": 6865.498200002126,
+        "rowJsonMs": 0.0026000002399086952,
+        "serializationMs": 6865.500800002366,
+        "hashingMs": 1511.299799992703,
+        "sqlWriteMs": 5503.612900000531
+      },
+      "engineTiming": {
+        "elapsedMs": 25753.257400000002,
+        "simulation": 4767.254999998026,
+        "dayClose": 3530.1073000002652,
+        "validation": 1140.6030999994837,
+        "clone": 3679.215199995786,
+        "seal": 128.95199999865144,
+        "gameContext": 0,
+        "residualMs": 12507.12480000779
+      }
+    },
+    {
+      "type": "CAREER_US_PLAY_ADVANCE_SPAN",
+      "commandHash": "18a1047000b5328f93d9b7b347d8e245fa54bfcaf223bdc39dd5663abc93e9e8",
+      "phase": "SEASON_PROGRESS",
+      "elapsedMs": 46376.51949999994,
+      "status": 200,
+      "stop": "BUDGET",
+      "saveTiming": {
+        "stateFormat": "PARTS_V1",
+        "codecMs": 6822.718199997209,
+        "rowJsonMs": 0.0023000002838671207,
+        "serializationMs": 6822.720499997493,
+        "hashingMs": 1577.1912999982014,
+        "sqlWriteMs": 5388.1778000043705
+      },
+      "engineTiming": {
+        "elapsedMs": 25843.562700000126,
+        "simulation": 4266.765500001609,
+        "dayClose": 7992.695300000254,
+        "validation": 1026.1585000022314,
+        "clone": 3230.0535000041127,
+        "seal": 121.21979999821633,
+        "gameContext": 0,
+        "residualMs": 9206.670099993702
+      }
+    },
+    {
+      "type": "CAREER_US_PLAY_ADVANCE_SPAN",
+      "commandHash": "d18f572e5adca8c71843b2d5125bcfd88dae9a57c07bf87fdd33daf72467b921",
+      "phase": "SEASON_PROGRESS",
+      "elapsedMs": 47644.381500000134,
+      "status": 200,
+      "stop": "BUDGET",
+      "saveTiming": {
+        "stateFormat": "PARTS_V1",
+        "codecMs": 7737.034000000451,
+        "rowJsonMs": 0.013199999928474426,
+        "serializationMs": 7737.047200000379,
+        "hashingMs": 1629.134900001809,
+        "sqlWriteMs": 6211.725900000893
+      },
+      "engineTiming": {
+        "elapsedMs": 25315.450100000016,
+        "simulation": 5566.47480000183,
+        "dayClose": 2784.5903000002727,
+        "validation": 1203.1643000007607,
+        "clone": 4186.634700003546,
+        "seal": 112.57760000042617,
+        "gameContext": 0,
+        "residualMs": 11462.008399993181
+      }
+    },
+    {
+      "type": "CAREER_US_PLAY_ADVANCE_SPAN",
+      "commandHash": "402fea710302c87caa386bc968edab890411b083336ace57de9327ca6c9ffd53",
+      "phase": "SEASON_PROGRESS",
+      "elapsedMs": 48970.41149999993,
+      "status": 200,
+      "stop": "BUDGET",
+      "saveTiming": {
+        "stateFormat": "PARTS_V1",
+        "codecMs": 7695.398799993563,
+        "rowJsonMs": 0.0026000002399086952,
+        "serializationMs": 7695.401399993803,
+        "hashingMs": 1623.7815000033006,
+        "sqlWriteMs": 6467.296100005042
+      },
+      "engineTiming": {
+        "elapsedMs": 26131.41130000027,
+        "simulation": 4757.444799999706,
+        "dayClose": 6266.536199999973,
+        "validation": 1115.191700000316,
+        "clone": 3716.5619999994524,
+        "seal": 128.7924999995157,
+        "gameContext": 0,
+        "residualMs": 10146.884100001305
+      }
+    },
+    {
+      "type": "CAREER_US_PLAY_ADVANCE_SPAN",
+      "commandHash": "db8d572c1a96ee03546c8a71ec53245e426090c848b2dc42cab8cb3dd4aa606b",
+      "phase": "SEASON_PROGRESS",
+      "elapsedMs": 47370.6015999997,
+      "status": 200,
+      "stop": "BUDGET",
+      "saveTiming": {
+        "stateFormat": "PARTS_V1",
+        "codecMs": 7389.427300002892,
+        "rowJsonMs": 0.0021000001579523087,
+        "serializationMs": 7389.4294000030495,
+        "hashingMs": 1575.0947000016458,
+        "sqlWriteMs": 5805.98129999917
+      },
+      "engineTiming": {
+        "elapsedMs": 25658.878000000026,
+        "simulation": 5633.093600001186,
+        "dayClose": 2735.5790999997407,
+        "validation": 1218.2395000020042,
+        "clone": 4297.33749999851,
+        "seal": 108.61719999928027,
+        "gameContext": 0,
+        "residualMs": 11666.011099999305
+      }
+    },
+    {
+      "type": "CAREER_US_PLAY_ADVANCE_SPAN",
+      "commandHash": "18a6a7da828319ff8abc2d934035571df2aa2d73b7ade2f76b0b075e2dad8536",
+      "phase": "SEASON_PROGRESS",
+      "elapsedMs": 48299.20149999997,
+      "status": 200,
+      "stop": "BUDGET",
+      "saveTiming": {
+        "stateFormat": "PARTS_V1",
+        "codecMs": 7173.123299994972,
+        "rowJsonMs": 0.0026000002399086952,
+        "serializationMs": 7173.1258999952115,
+        "hashingMs": 1546.9203000003472,
+        "sqlWriteMs": 5512.914699992631
+      },
+      "engineTiming": {
+        "elapsedMs": 27060.83039999986,
+        "simulation": 4468.425399999134,
+        "dayClose": 8388.576099999249,
+        "validation": 1083.6406999998726,
+        "clone": 3429.955700004939,
+        "seal": 110.75169999990612,
+        "gameContext": 0,
+        "residualMs": 9579.48079999676
+      }
+    },
+    {
+      "type": "CAREER_US_PLAY_ADVANCE_SPAN",
+      "commandHash": "9bbca18d6a7a868fc624f2d0271bc13de43aa840af821e01ed72ad13c403f21b",
+      "phase": "SEASON_PROGRESS",
+      "elapsedMs": 48349.38650000002,
+      "status": 200,
+      "stop": "BUDGET",
+      "saveTiming": {
+        "stateFormat": "PARTS_V1",
+        "codecMs": 7772.79920000257,
+        "rowJsonMs": 0.0023000002838671207,
+        "serializationMs": 7772.801500002854,
+        "hashingMs": 1685.2858999986202,
+        "sqlWriteMs": 6149.6310000023805
+      },
+      "engineTiming": {
+        "elapsedMs": 25642.11310000019,
+        "simulation": 5738.205900002271,
+        "dayClose": 2862.57190000033,
+        "validation": 1193.4918999965303,
+        "clone": 4208.058999992907,
+        "seal": 103.13060000119731,
+        "gameContext": 0,
+        "residualMs": 11536.653800006956
+      }
+    },
+    {
+      "type": "CAREER_US_PLAY_ADVANCE_SPAN",
+      "commandHash": "a67d6b72cd9598082a05a84d15cb14d0e26f57308e4e9a405523373a0d29b18d",
+      "phase": "SEASON_PROGRESS",
+      "elapsedMs": 53229.34750000015,
+      "status": 200,
+      "stop": "BUDGET",
+      "saveTiming": {
+        "stateFormat": "PARTS_V1",
+        "codecMs": 7929.875500006601,
+        "rowJsonMs": 0.0015000002458691597,
+        "serializationMs": 7929.877000006847,
+        "hashingMs": 1753.4154000068083,
+        "sqlWriteMs": 6170.213400004897
+      },
+      "engineTiming": {
+        "elapsedMs": 29863.69570000004,
+        "simulation": 5464.341599996667,
+        "dayClose": 7042.2618999998085,
+        "validation": 1245.7842999938875,
+        "clone": 4162.3835999914445,
+        "seal": 136.7551999995485,
+        "gameContext": 0,
+        "residualMs": 11812.169100018684
+      }
+    },
+    {
+      "type": "CAREER_US_PLAY_ADVANCE_SPAN",
+      "commandHash": "78480e0214a2f8febd0a60558fb0be842c8488215feedd57d3b0873466d26a76",
+      "phase": "SEASON_PROGRESS",
+      "elapsedMs": 47726.01680000033,
+      "status": 200,
+      "stop": "BUDGET",
+      "saveTiming": {
+        "stateFormat": "PARTS_V1",
+        "codecMs": 7307.638799991459,
+        "rowJsonMs": 0.001600000075995922,
+        "serializationMs": 7307.640399991535,
+        "hashingMs": 1602.374399998691,
+        "sqlWriteMs": 5795.070899995975
+      },
+      "engineTiming": {
+        "elapsedMs": 25414.949400000274,
+        "simulation": 5555.9301999975,
+        "dayClose": 3084.2017000000924,
+        "validation": 1222.2708999998868,
+        "clone": 4120.221000005957,
+        "seal": 104.67810000060126,
+        "gameContext": 0,
+        "residualMs": 11327.647499996237
+      }
+    },
+    {
+      "type": "CAREER_US_PLAY_ADVANCE_SPAN",
+      "commandHash": "75af1f530895876f59f21a86eaeffef59c56ba2c5be6704d26b8e2d7f739712f",
+      "phase": "SEASON_PROGRESS",
+      "elapsedMs": 53863.56399999978,
+      "status": 200,
+      "stop": "BUDGET",
+      "saveTiming": {
+        "stateFormat": "PARTS_V1",
+        "codecMs": 7326.391499999445,
+        "rowJsonMs": 0.0023000002838671207,
+        "serializationMs": 7326.393799999729,
+        "hashingMs": 1620.5701999994926,
+        "sqlWriteMs": 5974.637599999551
+      },
+      "engineTiming": {
+        "elapsedMs": 31775.55830000015,
+        "simulation": 5493.424600000493,
+        "dayClose": 9198.06920000026,
+        "validation": 1200.8842000048608,
+        "clone": 4232.921999997459,
+        "seal": 135.8195999986492,
+        "gameContext": 0,
+        "residualMs": 11514.438699998427
+      }
+    },
+    {
+      "type": "CAREER_US_PLAY_ADVANCE_SPAN",
+      "commandHash": "a2f7878e31874a157190ee7d0cc7dac84c7594733fcc032d7b1fa42fe7f08912",
+      "phase": "SEASON_PROGRESS",
+      "elapsedMs": 47232.74869999988,
+      "status": 200,
+      "stop": "BUDGET",
+      "saveTiming": {
+        "stateFormat": "PARTS_V1",
+        "codecMs": 7135.436300006695,
+        "rowJsonMs": 0.001600000075995922,
+        "serializationMs": 7135.437900006771,
+        "hashingMs": 1560.1516999993473,
+        "sqlWriteMs": 5753.508199993987
+      },
+      "engineTiming": {
+        "elapsedMs": 25583.02190000005,
+        "simulation": 5701.677199997008,
+        "dayClose": 2901.673199999612,
+        "validation": 1171.1971999942325,
+        "clone": 4143.1787999975495,
+        "seal": 116.21670000022277,
+        "gameContext": 0,
+        "residualMs": 11549.078800011426
+      }
+    },
+    {
+      "type": "CAREER_US_PLAY_ADVANCE_SPAN",
+      "commandHash": "916cd34fe6d46a8ed3de6a29b580ef791570093ee591d18cf37a84d0af0c69b7",
+      "phase": "SEASON_PROGRESS",
+      "elapsedMs": 49505.471300000325,
+      "status": 200,
+      "stop": "BUDGET",
+      "saveTiming": {
+        "stateFormat": "PARTS_V1",
+        "codecMs": 7925.808600009419,
+        "rowJsonMs": 0.002399999648332596,
+        "serializationMs": 7925.811000009067,
+        "hashingMs": 1693.035399992019,
+        "sqlWriteMs": 6684.5304000088945
+      },
+      "engineTiming": {
+        "elapsedMs": 25674.295500000007,
+        "simulation": 5593.766100001521,
+        "dayClose": 3399.0179000003263,
+        "validation": 1211.3302000015974,
+        "clone": 4264.669100000057,
+        "seal": 116.10660000005737,
+        "gameContext": 0,
+        "residualMs": 11089.405599996448
+      }
+    },
+    {
+      "type": "CAREER_US_PLAY_ADVANCE_SPAN",
+      "commandHash": "37281061a0bac9ed5cf1824c5ab69c8d9c58a2310d512635b8583e4f7505c04b",
+      "phase": "SEASON_PROGRESS",
+      "elapsedMs": 48615.866900000256,
+      "status": 200,
+      "stop": "BUDGET",
+      "saveTiming": {
+        "stateFormat": "PARTS_V1",
+        "codecMs": 7866.000500000548,
+        "rowJsonMs": 0.0032999999821186066,
+        "serializationMs": 7866.00380000053,
+        "hashingMs": 1735.5014000004157,
+        "sqlWriteMs": 6250.785999999382
+      },
+      "engineTiming": {
+        "elapsedMs": 25510.629499999806,
+        "simulation": 4820.24500000244,
+        "dayClose": 6115.615299999714,
+        "validation": 1078.9959999993443,
+        "clone": 3634.8588000042364,
+        "seal": 121.08020000020042,
+        "gameContext": 0,
+        "residualMs": 9739.834199993871
+      }
+    },
+    {
+      "type": "CAREER_US_PLAY_ADVANCE_SPAN",
+      "commandHash": "ee225b138a67271f45f2c9fa06df29724279695945738e090854f098c65a7093",
+      "phase": "SEASON_PROGRESS",
+      "elapsedMs": 49330.04159999965,
+      "status": 200,
+      "stop": "BUDGET",
+      "saveTiming": {
+        "stateFormat": "PARTS_V1",
+        "codecMs": 8039.6934999967925,
+        "rowJsonMs": 0.0032999999821186066,
+        "serializationMs": 8039.696799996775,
+        "hashingMs": 1726.3504000008106,
+        "sqlWriteMs": 6499.040800000541
+      },
+      "engineTiming": {
+        "elapsedMs": 25473.55480000004,
+        "simulation": 5511.966099999845,
+        "dayClose": 3121.3028000001796,
+        "validation": 1235.4187000007369,
+        "clone": 4293.239399997983,
+        "seal": 108.72500000102445,
+        "gameContext": 0,
+        "residualMs": 11202.902800000273
+      }
+    },
+    {
+      "type": "CAREER_US_PLAY_ADVANCE_SPAN",
+      "commandHash": "ecd0c0f33af536a4178cf0e9781238fe956fcf516edcf308c250df1fc47d2935",
+      "phase": "SEASON_PROGRESS",
+      "elapsedMs": 49473.67980000004,
+      "status": 200,
+      "stop": "BUDGET",
+      "saveTiming": {
+        "stateFormat": "PARTS_V1",
+        "codecMs": 7913.417600003071,
+        "rowJsonMs": 0.002500000409781933,
+        "serializationMs": 7913.420100003481,
+        "hashingMs": 1761.9946000021882,
+        "sqlWriteMs": 6597.656699999701
+      },
+      "engineTiming": {
+        "elapsedMs": 25722.610700000077,
+        "simulation": 4274.689699998591,
+        "dayClose": 6278.987299999688,
+        "validation": 1113.8542000027373,
+        "clone": 3333.484600003343,
+        "seal": 99.06259999936447,
+        "gameContext": 0,
+        "residualMs": 10622.532299996354
+      }
+    },
+    {
+      "type": "CAREER_US_PLAY_ADVANCE_SPAN",
+      "commandHash": "13a83dc3c0896d3e3481b65357c54af65a1f4dcb1b33c224814e6db5d3fb735f",
+      "phase": "SEASON_PROGRESS",
+      "elapsedMs": 50316.65950000007,
+      "status": 200,
+      "stop": "BUDGET",
+      "saveTiming": {
+        "stateFormat": "PARTS_V1",
+        "codecMs": 8262.433799995575,
+        "rowJsonMs": 0.0017999997362494469,
+        "serializationMs": 8262.435599995311,
+        "hashingMs": 1805.0238000005484,
+        "sqlWriteMs": 6622.202299996279
+      },
+      "engineTiming": {
+        "elapsedMs": 25733.25909999991,
+        "simulation": 4835.272000000346,
+        "dayClose": 6105.372699999716,
+        "validation": 1128.5172000001185,
+        "clone": 3687.575000009034,
+        "seal": 114.08169999998063,
+        "gameContext": 0,
+        "residualMs": 9862.440499990713
+      }
+    },
+    {
+      "type": "CAREER_US_PLAY_ADVANCE_SPAN",
+      "commandHash": "23b3be1acad72499782dc37b4fa31edc508900a0e22b5758896f37352fc66e28",
+      "phase": "SEASON_PROGRESS",
+      "elapsedMs": 50155.72349999985,
+      "status": 200,
+      "stop": "BUDGET",
+      "saveTiming": {
+        "stateFormat": "PARTS_V1",
+        "codecMs": 7936.048299996182,
+        "rowJsonMs": 0.0022999998182058334,
+        "serializationMs": 7936.0505999960005,
+        "hashingMs": 1747.7353000119328,
+        "sqlWriteMs": 6469.51610000059
+      },
+      "engineTiming": {
+        "elapsedMs": 26183.691499999724,
+        "simulation": 4876.003799998667,
+        "dayClose": 6182.3510999996215,
+        "validation": 1114.3194999992847,
+        "clone": 3840.629499998875,
+        "seal": 105.29239999921992,
+        "gameContext": 0,
+        "residualMs": 10065.095200004056
+      }
+    },
+    {
+      "type": "CAREER_US_PLAY_ADVANCE_SPAN",
+      "commandHash": "52e2ba2f671ebbab0a3ef97e8f173a884de224ec8a4e1d93202846c00f9deec4",
+      "phase": "SEASON_PROGRESS",
+      "elapsedMs": 51244.06679999968,
+      "status": 200,
+      "stop": "BUDGET",
+      "saveTiming": {
+        "stateFormat": "PARTS_V1",
+        "codecMs": 7870.594100007322,
+        "rowJsonMs": 0.004600000102072954,
+        "serializationMs": 7870.598700007424,
+        "hashingMs": 1795.4023999986239,
+        "sqlWriteMs": 6300.499200000893
+      },
+      "engineTiming": {
+        "elapsedMs": 27369.32029999979,
+        "simulation": 4225.388899999205,
+        "dayClose": 9048.826399999205,
+        "validation": 1065.809299997054,
+        "clone": 3447.0728999930434,
+        "seal": 117.86630000034347,
+        "gameContext": 0,
+        "residualMs": 9464.356500010937
+      }
+    },
+    {
+      "type": "CAREER_US_PLAY_ADVANCE_SPAN",
+      "commandHash": "5f6d0b45f66c64f15ebe74ee86eb8f1fd9700945af634824046a5d8d6d19480e",
+      "phase": "SEASON_PROGRESS",
+      "elapsedMs": 53156.43499999959,
+      "status": 200,
+      "stop": "BUDGET",
+      "saveTiming": {
+        "stateFormat": "PARTS_V1",
+        "codecMs": 8155.065799999982,
+        "rowJsonMs": 0.0015999996103346348,
+        "serializationMs": 8155.067399999592,
+        "hashingMs": 1774.0712999966927,
+        "sqlWriteMs": 6481.282900002319
+      },
+      "engineTiming": {
+        "elapsedMs": 29064.31660000002,
+        "simulation": 5686.698999999091,
+        "dayClose": 6146.638599999715,
+        "validation": 1238.7806999995373,
+        "clone": 4387.768099999055,
+        "seal": 117.08550000144169,
+        "gameContext": 0,
+        "residualMs": 11487.34470000118
+      }
+    },
+    {
+      "type": "CAREER_US_PLAY_ADVANCE_SPAN",
+      "commandHash": "6dbb251e412d484e9d4ed4572ada147ac9ff20398ff8176fe9f72dd68541c2cf",
+      "phase": "SEASON_PROGRESS",
+      "elapsedMs": 45677.053199999966,
+      "status": 200,
+      "stop": "BUDGET",
+      "saveTiming": {
+        "stateFormat": "PARTS_V1",
+        "codecMs": 6163.350199997891,
+        "rowJsonMs": 0.0012999996542930603,
+        "serializationMs": 6163.351499997545,
+        "hashingMs": 1278.010699999053,
+        "sqlWriteMs": 4889.91999999946
+      },
+      "engineTiming": {
+        "elapsedMs": 25289.501699999906,
+        "simulation": 4995.000199999195,
+        "dayClose": 4859.350199999753,
+        "validation": 1131.2497000005096,
+        "clone": 3849.5050999969244,
+        "seal": 93.9890000000596,
+        "gameContext": 0,
+        "residualMs": 10360.407500003465
+      }
+    },
+    {
+      "type": "CAREER_US_PLAY_ADVANCE_SPAN",
+      "commandHash": "e052ffc205a24c1264a3da15dabedeb1fc57924f3c6a42810ffe383649d4a1cd",
+      "phase": "SEASON_PROGRESS",
+      "elapsedMs": 46527.06380000012,
+      "status": 200,
+      "stop": "BUDGET",
+      "saveTiming": {
+        "stateFormat": "PARTS_V1",
+        "codecMs": 5923.411600000691,
+        "rowJsonMs": 0.001199999824166298,
+        "serializationMs": 5923.412800000515,
+        "hashingMs": 1216.0868000057526,
+        "sqlWriteMs": 4689.630599990487
+      },
+      "engineTiming": {
+        "elapsedMs": 25367.262199999765,
+        "simulation": 4713.101199997123,
+        "dayClose": 6552.364399999846,
+        "validation": 1064.7128000040539,
+        "clone": 3617.779500002507,
+        "seal": 97.35570000112057,
+        "gameContext": 0,
+        "residualMs": 9321.948599995114
+      }
+    },
+    {
+      "type": "CAREER_US_PLAY_ADVANCE_SPAN",
+      "commandHash": "4011ce67d92d099243e834d1c75776326a8d64c3dbf0162f6d59df88714541f6",
+      "phase": "SEASON_PROGRESS",
+      "elapsedMs": 42436.148199999705,
+      "status": 200,
+      "stop": "BUDGET",
+      "saveTiming": {
+        "stateFormat": "PARTS_V1",
+        "codecMs": 5834.661099993624,
+        "rowJsonMs": 0.00139999995008111,
+        "serializationMs": 5834.662499993574,
+        "hashingMs": 1199.5096999988891,
+        "sqlWriteMs": 4632.862599997316
+      },
+      "engineTiming": {
+        "elapsedMs": 25247.711999999825,
+        "simulation": 5490.231199997943,
+        "dayClose": 4255.2960999999195,
+        "validation": 1086.141999999527,
+        "clone": 4108.1947999983095,
+        "seal": 94.72819999884814,
+        "gameContext": 0,
+        "residualMs": 10213.119700005278
+      }
+    },
+    {
+      "type": "CAREER_US_PLAY_ADVANCE_SPAN",
+      "commandHash": "b8c38ceaa980ee772c4bb6655cb6d47fc2e965d4f1ab96e34aa5d99e50031fbd",
+      "phase": "SEASON_PROGRESS",
+      "elapsedMs": 43612.188400000334,
+      "status": 200,
+      "stop": "BUDGET",
+      "saveTiming": {
+        "stateFormat": "PARTS_V1",
+        "codecMs": 5786.90800000634,
+        "rowJsonMs": 0.0013000001199543476,
+        "serializationMs": 5786.90930000646,
+        "hashingMs": 1110.56459999457,
+        "sqlWriteMs": 4651.3429000074975
+      },
+      "engineTiming": {
+        "elapsedMs": 26587.186400000006,
+        "simulation": 4952.973899999633,
+        "dayClose": 6485.300400000997,
+        "validation": 1072.345100000035,
+        "clone": 3872.140100003686,
+        "seal": 89.55270000174642,
+        "gameContext": 0,
+        "residualMs": 10114.874199993908
+      }
+    },
+    {
+      "type": "CAREER_US_PLAY_ADVANCE_SPAN",
+      "commandHash": "5c9e3a808fb2a3cdb98e8074ed63c1928a7b74afa7e703616c93c7c74471d77e",
+      "phase": "SEASON_PROGRESS",
+      "elapsedMs": 42545.83329999959,
+      "status": 200,
+      "stop": "BUDGET",
+      "saveTiming": {
+        "stateFormat": "PARTS_V1",
+        "codecMs": 5923.728900002316,
+        "rowJsonMs": 0.0018000002019107342,
+        "serializationMs": 5923.730700002518,
+        "hashingMs": 1140.802200011909,
+        "sqlWriteMs": 4473.852299992926
+      },
+      "engineTiming": {
+        "elapsedMs": 25523.652199999895,
+        "simulation": 4875.761200000066,
+        "dayClose": 6149.924999999348,
+        "validation": 1056.8234999952838,
+        "clone": 3773.6185000017285,
+        "seal": 88.76669999910519,
+        "gameContext": 0,
+        "residualMs": 9578.757300004363
+      }
+    },
+    {
+      "type": "CAREER_US_PLAY_ADVANCE_SPAN",
+      "commandHash": "f3df57f1dd9f44a038d0ac0e37f4a23d485c1a9a9bbf2682c78b859e0e7b17e9",
+      "phase": "SEASON_PROGRESS",
+      "elapsedMs": 43060.56300000008,
+      "status": 200,
+      "stop": "BUDGET",
+      "saveTiming": {
+        "stateFormat": "PARTS_V1",
+        "codecMs": 5963.588599998038,
+        "rowJsonMs": 0.0014000004157423973,
+        "serializationMs": 5963.589999998454,
+        "hashingMs": 1130.0406999974512,
+        "sqlWriteMs": 4651.664200006053
+      },
+      "engineTiming": {
+        "elapsedMs": 25825.304500000086,
+        "simulation": 5428.731200000737,
+        "dayClose": 4324.865999999922,
+        "validation": 1140.72890000185,
+        "clone": 4227.48119999934,
+        "seal": 90.33540000068024,
+        "gameContext": 0,
+        "residualMs": 10613.161799997557
+      }
+    },
+    {
+      "type": "CAREER_US_PLAY_ADVANCE_SPAN",
+      "commandHash": "dd8ff2c82ff5df7f221f0f56f75d0825b0067d3e8ae383e10cf1bd5240aa16ed",
+      "phase": "SEASON_PROGRESS",
+      "elapsedMs": 45350.83960000053,
+      "status": 200,
+      "stop": "BUDGET",
+      "saveTiming": {
+        "stateFormat": "PARTS_V1",
+        "codecMs": 6119.453299996909,
+        "rowJsonMs": 0.001600000075995922,
+        "serializationMs": 6119.454899996985,
+        "hashingMs": 1143.7550999927334,
+        "sqlWriteMs": 4546.211999982595
+      },
+      "engineTiming": {
+        "elapsedMs": 28009.866100000218,
+        "simulation": 4741.906299997121,
+        "dayClose": 9003.463199999649,
+        "validation": 1274.6115999999456,
+        "clone": 3679.9814999997616,
+        "seal": 85.97959999972954,
+        "gameContext": 0,
+        "residualMs": 9223.92390000401
+      }
+    },
+    {
+      "type": "CAREER_US_PLAY_ADVANCE_SPAN",
+      "commandHash": "a7ffc380dfe1b514886b36c56424266f9312be8f19597c0177b631334a36aa30",
+      "phase": "SEASON_PROGRESS",
+      "elapsedMs": 44996.490999999456,
+      "status": 200,
+      "stop": "BUDGET",
+      "saveTiming": {
+        "stateFormat": "PARTS_V1",
+        "codecMs": 6032.941400013864,
+        "rowJsonMs": 0.0016999999061226845,
+        "serializationMs": 6032.94310001377,
+        "hashingMs": 1185.9724000105634,
+        "sqlWriteMs": 4850.471499983221
+      },
+      "engineTiming": {
+        "elapsedMs": 27397.38579999935,
+        "simulation": 4356.144899996929,
+        "dayClose": 9354.363400001079,
+        "validation": 1030.1077000079677,
+        "clone": 3647.1277000019327,
+        "seal": 81.83149999938905,
+        "gameContext": 0,
+        "residualMs": 8927.810599992052
+      }
+    },
+    {
+      "type": "CAREER_US_PLAY_ADVANCE_SPAN",
+      "commandHash": "8851a0dae32e6b31d8a44aedb5cd691c25b1ac5e94710d5e2d0bb28db1f20bdc",
+      "phase": "SEASON_PROGRESS",
+      "elapsedMs": 42588.4682,
+      "status": 200,
+      "stop": "BUDGET",
+      "saveTiming": {
+        "stateFormat": "PARTS_V1",
+        "codecMs": 5918.488400009461,
+        "rowJsonMs": 0.001199999824166298,
+        "serializationMs": 5918.489600009285,
+        "hashingMs": 1111.6598000032827,
+        "sqlWriteMs": 4671.938099994324
+      },
+      "engineTiming": {
+        "elapsedMs": 25322.26860000007,
+        "simulation": 4111.501400000416,
+        "dayClose": 8078.032499998808,
+        "validation": 982.9748999970034,
+        "clone": 3455.297500007786,
+        "seal": 83.4014000017196,
+        "gameContext": 0,
+        "residualMs": 8611.060899994336
+      }
+    },
+    {
+      "type": "CAREER_US_PLAY_ADVANCE_SPAN",
+      "commandHash": "a83d6b47538c73d0bbae4ccd894a8d6e7413c5f77405dbaa127acec0f6b4fbf1",
+      "phase": "SEASON_PROGRESS",
+      "elapsedMs": 26126.126099999994,
+      "status": 200,
+      "stop": "EVENT",
+      "saveTiming": {
+        "stateFormat": "PARTS_V1",
+        "codecMs": 5863.107600001618,
+        "rowJsonMs": 0.001300000585615635,
+        "serializationMs": 5863.108900002204,
+        "hashingMs": 1077.7867000093684,
+        "sqlWriteMs": 4504.419900001958
+      },
+      "engineTiming": {
+        "elapsedMs": 9052.976699999534,
+        "simulation": 1119.350200000219,
+        "dayClose": 4137.927699999884,
+        "validation": 520.1222999980673,
+        "clone": 852.5626000044867,
+        "seal": 44.6228999979794,
+        "gameContext": 0,
+        "residualMs": 2378.3909999988973
+      }
+    },
+    {
+      "type": "CAREER_US_NATIONAL_HOST_CREATE",
+      "commandHash": "e37057e754febd881a60c20aa672962d4746dfec31af1081fa3219b1c36ec99d",
+      "phase": "SEASON_PROGRESS",
+      "elapsedMs": 17440.943300000392,
+      "status": 200,
+      "saveTiming": {
+        "stateFormat": "PARTS_V1",
+        "codecMs": 5966.672500011511,
+        "rowJsonMs": 0.0015000002458691597,
+        "serializationMs": 5966.674000011757,
+        "hashingMs": 1099.051400013268,
+        "sqlWriteMs": 4560.792299993336
+      },
+      "engineTiming": {
+        "elapsedMs": 262.19639999978244,
+        "simulation": 0,
+        "dayClose": 0,
+        "validation": 0,
+        "clone": 0,
+        "seal": 14.238400000147521,
+        "gameContext": 0,
+        "residualMs": 247.95799999963492
+      }
+    },
+    {
+      "type": "CAREER_US_NATIONAL_HOST_ADVANCE",
+      "commandHash": "d86c85f67ef8c7656cfa24d8f50402e0fa84509775cc50af9ebb45f9263d6b4c",
+      "phase": "SEASON_PROGRESS",
+      "elapsedMs": 43199.21389999986,
+      "status": 200,
+      "stop": "CHUNK_LIMIT",
+      "saveTiming": {
+        "stateFormat": "PARTS_V1",
+        "codecMs": 6098.947700005956,
+        "rowJsonMs": 0.0024000005796551704,
+        "serializationMs": 6098.950100006536,
+        "hashingMs": 1130.4170999946073,
+        "sqlWriteMs": 4939.471400000155
+      },
+      "engineTiming": {
+        "elapsedMs": 25437.461099999957,
+        "simulation": 2607.07750000339,
+        "dayClose": 1939.020199998282,
+        "validation": 330.5965000120923,
+        "clone": 5514.323500024155,
+        "seal": 14.651499999687076,
+        "gameContext": 0,
+        "residualMs": 15031.79189996235
+      }
+    },
+    {
+      "type": "CAREER_US_NATIONAL_HOST_ADVANCE",
+      "commandHash": "86ed1eb928e7db96aff4186e3c987802ff175645dd8d94291c806120f68ad5a5",
+      "phase": "SEASON_PROGRESS",
+      "elapsedMs": 43914.50310000032,
+      "status": 200,
+      "stop": "CHUNK_LIMIT",
+      "saveTiming": {
+        "stateFormat": "PARTS_V1",
+        "codecMs": 6389.682800008915,
+        "rowJsonMs": 0.0012000007554888725,
+        "serializationMs": 6389.684000009671,
+        "hashingMs": 1189.3992999987677,
+        "sqlWriteMs": 4991.520499997772
+      },
+      "engineTiming": {
+        "elapsedMs": 25489.294800000265,
+        "simulation": 2864.7580999927595,
+        "dayClose": 1508.4391000038013,
+        "validation": 331.37139999773353,
+        "clone": 5952.66329998523,
+        "seal": 14.422300000675023,
+        "gameContext": 0,
+        "residualMs": 14817.640600020066
+      }
+    },
+    {
+      "type": "CAREER_US_NATIONAL_HOST_ADVANCE",
+      "commandHash": "679c83c2ac12530f633934503855aa5d4241e8e02eb972987cf6e0615a1316f5",
+      "phase": "SEASON_PROGRESS",
+      "elapsedMs": 44113.05249999929,
+      "status": 200,
+      "stop": "CHUNK_LIMIT",
+      "saveTiming": {
+        "stateFormat": "PARTS_V1",
+        "codecMs": 6249.1030000038445,
+        "rowJsonMs": 0.0010999999940395355,
+        "serializationMs": 6249.1041000038385,
+        "hashingMs": 1188.3670000014827,
+        "sqlWriteMs": 5131.619099987671
+      },
+      "engineTiming": {
+        "elapsedMs": 25624.626999999397,
+        "simulation": 2887.3908000010997,
+        "dayClose": 1585.963099998422,
+        "validation": 322.4932000124827,
+        "clone": 6137.341299996711,
+        "seal": 15.049499998800457,
+        "gameContext": 0,
+        "residualMs": 14676.38909999188
+      }
+    },
+    {
+      "type": "CAREER_US_NATIONAL_HOST_ADVANCE",
+      "commandHash": "97d380dd8024f0ac0095d4c48b98a92d1dda8e0fda7b26360ebb757d32fb65ae",
+      "phase": "SEASON_PROGRESS",
+      "elapsedMs": 44658.21029999945,
+      "status": 200,
+      "stop": "DAY_CLOSED",
+      "saveTiming": {
+        "stateFormat": "PARTS_V1",
+        "codecMs": 6657.855900005437,
+        "rowJsonMs": 0.003399999812245369,
+        "serializationMs": 6657.85930000525,
+        "hashingMs": 1271.8900000099093,
+        "sqlWriteMs": 5006.236800017767
+      },
+      "engineTiming": {
+        "elapsedMs": 25631.211199999787,
+        "simulation": 2870.951100002043,
+        "dayClose": 1623.7052999986336,
+        "validation": 312.16850001271814,
+        "clone": 5811.029000005685,
+        "seal": 17.110399999655783,
+        "gameContext": 0,
+        "residualMs": 14996.246899981052
+      }
+    },
+    {
+      "type": "CAREER_US_NATIONAL_HOST_ADVANCE",
+      "commandHash": "e24505a1dfa85908e369091d94e38bd521b88124eb0c5f87abcd00f5b3d4c09e",
+      "phase": "SEASON_PROGRESS",
+      "elapsedMs": 45189.80360000022,
+      "status": 200,
+      "stop": "CHUNK_LIMIT",
+      "saveTiming": {
+        "stateFormat": "PARTS_V1",
+        "codecMs": 6544.9682999979705,
+        "rowJsonMs": 0.0015000002458691597,
+        "serializationMs": 6544.969799998216,
+        "hashingMs": 1272.8509000092745,
+        "sqlWriteMs": 5184.618300004862
+      },
+      "engineTiming": {
+        "elapsedMs": 26046.46480000019,
+        "simulation": 2969.868900003843,
+        "dayClose": 1453.714199998416,
+        "validation": 336.0187999987975,
+        "clone": 6050.239600008354,
+        "seal": 23.081500001251698,
+        "gameContext": 0,
+        "residualMs": 15213.541799989529
+      }
+    },
+    {
+      "type": "CAREER_US_NATIONAL_HOST_ADVANCE",
+      "commandHash": "50d9db59c80b68fc0d55680e096ea7d774004a0c481f0f22a2f74638a1238bc9",
+      "phase": "SEASON_PROGRESS",
+      "elapsedMs": 45515.16309999954,
+      "status": 200,
+      "stop": "CHUNK_LIMIT",
+      "saveTiming": {
+        "stateFormat": "PARTS_V1",
+        "codecMs": 6616.3719000006095,
+        "rowJsonMs": 0.001300000585615635,
+        "serializationMs": 6616.373200001195,
+        "hashingMs": 1297.293600000441,
+        "sqlWriteMs": 5345.538899997249
+      },
+      "engineTiming": {
+        "elapsedMs": 25908.866399999708,
+        "simulation": 3231.803800000809,
+        "dayClose": 1489.032899999991,
+        "validation": 329.3785999901593,
+        "clone": 6176.875600003637,
+        "seal": 17.90800000075251,
+        "gameContext": 0,
+        "residualMs": 14663.867500004359
+      }
+    },
+    {
+      "type": "CAREER_US_NATIONAL_HOST_ADVANCE",
+      "commandHash": "2879eff7ba1caa8c02c18bdf56dbfefa650acf6d6a3e391e0e3b83964f24a231",
+      "phase": "SEASON_PROGRESS",
+      "elapsedMs": 45683.59269999992,
+      "status": 200,
+      "stop": "CHUNK_LIMIT",
+      "saveTiming": {
+        "stateFormat": "PARTS_V1",
+        "codecMs": 6825.665300008841,
+        "rowJsonMs": 0.0014000004157423973,
+        "serializationMs": 6825.666700009257,
+        "hashingMs": 1339.499599990435,
+        "sqlWriteMs": 5516.66949999705
+      },
+      "engineTiming": {
+        "elapsedMs": 25776.859899999574,
+        "simulation": 2853.099400004372,
+        "dayClose": 1586.4577000020072,
+        "validation": 324.70770000014454,
+        "clone": 6369.561099993996,
+        "seal": 13.724200000055134,
+        "gameContext": 0,
+        "residualMs": 14629.309799998999
+      }
+    },
+    {
+      "type": "CAREER_US_NATIONAL_HOST_ADVANCE",
+      "commandHash": "ed3b277c868de7558385e1bc2524f137bad27b621f7aae8848f5aa9832af2b60",
+      "phase": "SEASON_PROGRESS",
+      "elapsedMs": 46100.59400000051,
+      "status": 200,
+      "stop": "CHUNK_LIMIT",
+      "saveTiming": {
+        "stateFormat": "PARTS_V1",
+        "codecMs": 6749.452200005762,
+        "rowJsonMs": 0.0017999997362494469,
+        "serializationMs": 6749.4540000054985,
+        "hashingMs": 1348.8945000190288,
+        "sqlWriteMs": 5616.358500000089
+      },
+      "engineTiming": {
+        "elapsedMs": 25952.32379999943,
+        "simulation": 2908.3866999987513,
+        "dayClose": 1857.860000002198,
+        "validation": 305.6993999965489,
+        "clone": 6121.428900010884,
+        "seal": 14.756899999454618,
+        "gameContext": 0,
+        "residualMs": 14744.191899991594
+      }
+    },
+    {
+      "type": "CAREER_US_NATIONAL_HOST_ADVANCE",
+      "commandHash": "06aeddd2237ccc3d3a7506abf544a8223a7282cff85d759474fd089a9c0db936",
+      "phase": "SEASON_PROGRESS",
+      "elapsedMs": 45662.03280000016,
+      "status": 200,
+      "stop": "CHUNK_LIMIT",
+      "saveTiming": {
+        "stateFormat": "PARTS_V1",
+        "codecMs": 6854.402100010775,
+        "rowJsonMs": 0.0020000003278255463,
+        "serializationMs": 6854.404100011103,
+        "hashingMs": 1350.6610999843106,
+        "sqlWriteMs": 5746.211100012995
+      },
+      "engineTiming": {
+        "elapsedMs": 25298.60039999988,
+        "simulation": 2959.2162000043318,
+        "dayClose": 1498.3792000040412,
+        "validation": 305.8563999971375,
+        "clone": 5688.713000001386,
+        "seal": 15.776800000108778,
+        "gameContext": 0,
+        "residualMs": 14830.658799992874
+      }
+    },
+    {
+      "type": "CAREER_US_NATIONAL_HOST_ADVANCE",
+      "commandHash": "aedc3156330c0951aa08284f9ec3916d2b953d56b2b0a4ed45fe5017a18b12ae",
+      "phase": "SEASON_PROGRESS",
+      "elapsedMs": 48515.25860000029,
+      "status": 200,
+      "stop": "CHUNK_LIMIT",
+      "saveTiming": {
+        "stateFormat": "PARTS_V1",
+        "codecMs": 8057.420399977826,
+        "rowJsonMs": 0.0040000006556510925,
+        "serializationMs": 8057.424399978481,
+        "hashingMs": 1797.931900003925,
+        "sqlWriteMs": 6568.880600004457
+      },
+      "engineTiming": {
+        "elapsedMs": 25373.553199999966,
+        "simulation": 2877.766399993561,
+        "dayClose": 1595.227900003083,
+        "validation": 271.8548999996856,
+        "clone": 6158.289799996652,
+        "seal": 17.36670000012964,
+        "gameContext": 0,
+        "residualMs": 14453.047500006855
+      }
+    },
+    {
+      "type": "CAREER_US_NATIONAL_HOST_ADVANCE",
+      "commandHash": "7c0fab7436afe1031baf054ecc128327d432aae2e0dd99c7ea1a95ad4a72e308",
+      "phase": "SEASON_PROGRESS",
+      "elapsedMs": 48338.504300000146,
+      "status": 200,
+      "stop": "CHUNK_LIMIT",
+      "saveTiming": {
+        "stateFormat": "PARTS_V1",
+        "codecMs": 7288.7455999990925,
+        "rowJsonMs": 0.0010999999940395355,
+        "serializationMs": 7288.746699999087,
+        "hashingMs": 1457.9481999836862,
+        "sqlWriteMs": 5853.140999999829
+      },
+      "engineTiming": {
+        "elapsedMs": 25749.60340000037,
+        "simulation": 2766.404499997385,
+        "dayClose": 1673.1070000017062,
+        "validation": 290.97529999911785,
+        "clone": 6809.848099993542,
+        "seal": 20.229600000195205,
+        "gameContext": 0,
+        "residualMs": 14189.038900008425
+      }
+    },
+    {
+      "type": "CAREER_US_NATIONAL_HOST_ADVANCE",
+      "commandHash": "ef82d5f4673debbce709570491874d14dca960cd7c91a80b59bcff6de46fec74",
+      "phase": "SEASON_PROGRESS",
+      "elapsedMs": 51621.19209999964,
+      "status": 200,
+      "stop": "DAY_CLOSED",
+      "saveTiming": {
+        "stateFormat": "PARTS_V1",
+        "codecMs": 9630.907000006177,
+        "rowJsonMs": 0.0017999997362494469,
+        "serializationMs": 9630.908800005913,
+        "hashingMs": 2011.0394000010565,
+        "sqlWriteMs": 7448.247899980284
+      },
+      "engineTiming": {
+        "elapsedMs": 25689.512300000526,
+        "simulation": 2957.58229999803,
+        "dayClose": 1320.3532999996096,
+        "validation": 302.8760999972001,
+        "clone": 6032.42319999449,
+        "seal": 17.067300000227988,
+        "gameContext": 0,
+        "residualMs": 15059.210100010969
+      }
+    },
+    {
+      "type": "CAREER_US_NATIONAL_HOST_ADVANCE",
+      "commandHash": "6722d989956be7d8954d4f1f59c3733af811f59716fd66bbacaeeea0b6a334eb",
+      "phase": "SEASON_PROGRESS",
+      "elapsedMs": 52441.86099999957,
+      "status": 200,
+      "stop": "CHUNK_LIMIT",
+      "saveTiming": {
+        "stateFormat": "PARTS_V1",
+        "codecMs": 8935.856200016104,
+        "rowJsonMs": 0.0032999999821186066,
+        "serializationMs": 8935.859500016086,
+        "hashingMs": 2003.3424000060186,
+        "sqlWriteMs": 7388.472199998796
+      },
+      "engineTiming": {
+        "elapsedMs": 25371.91050000023,
+        "simulation": 2957.5238000005484,
+        "dayClose": 1411.8165999995545,
+        "validation": 303.52339999750257,
+        "clone": 5946.529700001702,
+        "seal": 28.01560000050813,
+        "gameContext": 0,
+        "residualMs": 14724.501400000416
+      }
+    },
+    {
+      "type": "CAREER_US_NATIONAL_HOST_ADVANCE",
+      "commandHash": "31958d2cdc6f58512163e9a1486505f6d0c6fdab096f2235498e71f2404e2507",
+      "phase": "SEASON_PROGRESS",
+      "elapsedMs": 53550.9012000002,
+      "status": 200,
+      "stop": "CHUNK_LIMIT",
+      "saveTiming": {
+        "stateFormat": "PARTS_V1",
+        "codecMs": 8936.170200004242,
+        "rowJsonMs": 0.003200000151991844,
+        "serializationMs": 8936.173400004394,
+        "hashingMs": 2023.6246000006795,
+        "sqlWriteMs": 7553.011399986222
+      },
+      "engineTiming": {
+        "elapsedMs": 26111.34780000057,
+        "simulation": 3207.9445000011474,
+        "dayClose": 1527.608800000511,
+        "validation": 310.0439000008628,
+        "clone": 6302.529900002293,
+        "seal": 17.10700000077486,
+        "gameContext": 0,
+        "residualMs": 14746.113699994981
+      }
+    },
+    {
+      "type": "CAREER_US_NATIONAL_HOST_ADVANCE",
+      "commandHash": "5908f0e22344e1c8ab1b8eff9bd96fc1644b85746df268844ad40a048f197e1a",
+      "phase": "SEASON_PROGRESS",
+      "elapsedMs": 52147.305799999274,
+      "status": 200,
+      "stop": "CHUNK_LIMIT",
+      "saveTiming": {
+        "stateFormat": "PARTS_V1",
+        "codecMs": 8623.63019999303,
+        "rowJsonMs": 0.0009999992325901985,
+        "serializationMs": 8623.631199992262,
+        "hashingMs": 1924.0509999860078,
+        "sqlWriteMs": 7275.296400002204
+      },
+      "engineTiming": {
+        "elapsedMs": 25428.652800000273,
+        "simulation": 2937.5528999986127,
+        "dayClose": 1342.9388999976218,
+        "validation": 287.09630000498146,
+        "clone": 6039.022300007753,
+        "seal": 21.59889999963343,
+        "gameContext": 0,
+        "residualMs": 14800.44349999167
+      }
+    },
+    {
+      "type": "CAREER_US_NATIONAL_HOST_ADVANCE",
+      "commandHash": "a853d334e87fabde1281ab5f3137cba6a2a88740c1393f30a0f31a0f1a5d32ac",
+      "phase": "SEASON_PROGRESS",
+      "elapsedMs": 52851.18130000029,
+      "status": 200,
+      "stop": "CHUNK_LIMIT",
+      "saveTiming": {
+        "stateFormat": "PARTS_V1",
+        "codecMs": 8939.345600003377,
+        "rowJsonMs": 0.00279999990016222,
+        "serializationMs": 8939.348400003277,
+        "hashingMs": 2041.591200005263,
+        "sqlWriteMs": 7559.265899990685
+      },
+      "engineTiming": {
+        "elapsedMs": 25378.33400000073,
+        "simulation": 2728.4541999986395,
+        "dayClose": 1739.2394000003114,
+        "validation": 279.12650000303984,
+        "clone": 6083.829399993643,
+        "seal": 21.76439999975264,
+        "gameContext": 0,
+        "residualMs": 14525.920100005344
+      }
+    },
+    {
+      "type": "CAREER_US_NATIONAL_HOST_ADVANCE",
+      "commandHash": "c6a15c89517216917407961bc4d740a9f059896e71e61a04eafdc19db4f01b1b",
+      "phase": "SEASON_PROGRESS",
+      "elapsedMs": 54173.41660000011,
+      "status": 200,
+      "stop": "CHUNK_LIMIT",
+      "saveTiming": {
+        "stateFormat": "PARTS_V1",
+        "codecMs": 9065.76290000882,
+        "rowJsonMs": 0.00409999955445528,
+        "serializationMs": 9065.767000008374,
+        "hashingMs": 2056.114999981597,
+        "sqlWriteMs": 7673.7734000058845
+      },
+      "engineTiming": {
+        "elapsedMs": 26429.630800000392,
+        "simulation": 3184.7293000025675,
+        "dayClose": 1706.1935000019148,
+        "validation": 290.81920000351965,
+        "clone": 6457.223199993372,
+        "seal": 17.928999999538064,
+        "gameContext": 0,
+        "residualMs": 14772.73659999948
+      }
+    },
+    {
+      "type": "CAREER_US_NATIONAL_HOST_ADVANCE",
+      "commandHash": "272fd663236c6ce9657f4f3bd1a9132222e9f65a47f2efed068c8eb46e102b1f",
+      "phase": "SEASON_PROGRESS",
+      "elapsedMs": 52413.74390000012,
+      "status": 200,
+      "stop": "CHUNK_LIMIT",
+      "saveTiming": {
+        "stateFormat": "PARTS_V1",
+        "codecMs": 8658.731800002977,
+        "rowJsonMs": 0.0028999997302889824,
+        "serializationMs": 8658.734700002708,
+        "hashingMs": 1974.4083000058308,
+        "sqlWriteMs": 7163.404099991545
+      },
+      "engineTiming": {
+        "elapsedMs": 25579.667899999768,
+        "simulation": 2838.8855999987572,
+        "dayClose": 1410.279900001362,
+        "validation": 283.8154999995604,
+        "clone": 6177.06349999737,
+        "seal": 20.733599999919534,
+        "gameContext": 0,
+        "residualMs": 14848.889800002798
+      }
+    },
+    {
+      "type": "CAREER_US_NATIONAL_HOST_ADVANCE",
+      "commandHash": "76a46411020c11f24867390de4195dc62e4bc3333dad601597677f3947b9bbb6",
+      "phase": "SEASON_PROGRESS",
+      "elapsedMs": 54070.43730000034,
+      "status": 200,
+      "stop": "CHUNK_LIMIT",
+      "saveTiming": {
+        "stateFormat": "PARTS_V1",
+        "codecMs": 8867.806000001729,
+        "rowJsonMs": 0.0012999996542930603,
+        "serializationMs": 8867.807300001383,
+        "hashingMs": 2096.6702999928966,
+        "sqlWriteMs": 8049.286399997771
+      },
+      "engineTiming": {
+        "elapsedMs": 26113.754499999806,
+        "simulation": 3310.0772000057623,
+        "dayClose": 1468.711699997075,
+        "validation": 280.3752000061795,
+        "clone": 6282.9879000056535,
+        "seal": 24.147400001063943,
+        "gameContext": 0,
+        "residualMs": 14747.455099984072
+      }
+    },
+    {
+      "type": "CAREER_US_NATIONAL_HOST_ADVANCE",
+      "commandHash": "5058ceeb1fd13f9696ba64f0fda414ab949ded73c58fa6311744ca01bbed0e85",
+      "phase": "SEASON_PROGRESS",
+      "elapsedMs": 54172.77819999959,
+      "status": 200,
+      "stop": "CHUNK_LIMIT",
+      "saveTiming": {
+        "stateFormat": "PARTS_V1",
+        "codecMs": 8869.177299987525,
+        "rowJsonMs": 0.00430000014603138,
+        "serializationMs": 8869.18159998767,
+        "hashingMs": 2075.100699989125,
+        "sqlWriteMs": 8218.104100006633
+      },
+      "engineTiming": {
+        "elapsedMs": 25769.95409999974,
+        "simulation": 2887.42840000242,
+        "dayClose": 1274.882000000216,
+        "validation": 271.95220000017434,
+        "clone": 6336.431699998677,
+        "seal": 36.93820000067353,
+        "gameContext": 0,
+        "residualMs": 14962.32159999758
+      }
+    },
+    {
+      "type": "CAREER_US_NATIONAL_HOST_ADVANCE",
+      "commandHash": "1a99fbbe0be8406d1b0aba982c30f45371058fc42be6a5fd584afda23642a3d3",
+      "phase": "SEASON_PROGRESS",
+      "elapsedMs": 55266.41789999977,
+      "status": 200,
+      "stop": "CHUNK_LIMIT",
+      "saveTiming": {
+        "stateFormat": "PARTS_V1",
+        "codecMs": 9096.011800002307,
+        "rowJsonMs": 0.0017999997362494469,
+        "serializationMs": 9096.013600002043,
+        "hashingMs": 2114.7971999971196,
+        "sqlWriteMs": 7927.026999987662
+      },
+      "engineTiming": {
+        "elapsedMs": 26775.17700000014,
+        "simulation": 3291.54119999893,
+        "dayClose": 1628.0225999988616,
+        "validation": 362.2960999934003,
+        "clone": 6505.882499997504,
+        "seal": 29.377100000157952,
+        "gameContext": 0,
+        "residualMs": 14958.057500011288
+      }
+    },
+    {
+      "type": "CAREER_US_NATIONAL_HOST_ADVANCE",
+      "commandHash": "1340dde6385eae857efb259ddc6a3202de85106425184aa21dc9eb4ab3a4a2a9",
+      "phase": "SEASON_PROGRESS",
+      "elapsedMs": 54346.237999999896,
+      "status": 200,
+      "stop": "CHUNK_LIMIT",
+      "saveTiming": {
+        "stateFormat": "PARTS_V1",
+        "codecMs": 9498.71850001067,
+        "rowJsonMs": 0.0018999995663762093,
+        "serializationMs": 9498.720400010236,
+        "hashingMs": 2094.3929000031203,
+        "sqlWriteMs": 8008.748699983582
+      },
+      "engineTiming": {
+        "elapsedMs": 25411.45929999929,
+        "simulation": 2781.063999998383,
+        "dayClose": 1556.7444999990985,
+        "validation": 298.9338999968022,
+        "clone": 6338.2348999986425,
+        "seal": 39.64269999973476,
+        "gameContext": 0,
+        "residualMs": 14396.839300006628
+      }
+    },
+    {
+      "type": "CAREER_US_NATIONAL_HOST_ADVANCE",
+      "commandHash": "928dc226f80152bff295dec7ec0ee9e85a6784636ce9a7d1a7b0b6217a614a5a",
+      "phase": "SEASON_PROGRESS",
+      "elapsedMs": 53406.05109999981,
+      "status": 200,
+      "stop": "DAY_CLOSED",
+      "saveTiming": {
+        "stateFormat": "PARTS_V1",
+        "codecMs": 8985.427999990061,
+        "rowJsonMs": 0.003200000151991844,
+        "serializationMs": 8985.431199990213,
+        "hashingMs": 2044.7743999948725,
+        "sqlWriteMs": 7565.832300002687
+      },
+      "engineTiming": {
+        "elapsedMs": 25524.77920000069,
+        "simulation": 2814.449799997732,
+        "dayClose": 2012.1900999993086,
+        "validation": 312.30759999807924,
+        "clone": 5904.49489999935,
+        "seal": 35.56359999906272,
+        "gameContext": 0,
+        "residualMs": 14445.773200007156
+      }
+    },
+    {
+      "type": "CAREER_US_NATIONAL_HOST_ADVANCE",
+      "commandHash": "f78592365c227987bd888c9fa08aa33cf9e949774de26f9aeea41c61458fc328",
+      "phase": "SEASON_PROGRESS",
+      "elapsedMs": 55089.20419999957,
+      "status": 200,
+      "stop": "GAME_FINAL",
+      "saveTiming": {
+        "stateFormat": "PARTS_V1",
+        "codecMs": 9150.634299999103,
+        "rowJsonMs": 0.0014000004157423973,
+        "serializationMs": 9150.635699999519,
+        "hashingMs": 2022.5754999900237,
+        "sqlWriteMs": 7299.371999999508
+      },
+      "engineTiming": {
+        "elapsedMs": 27543.980699999258,
+        "simulation": 2300.6991999987513,
+        "dayClose": 804.6109000016004,
+        "validation": 247.82460000552237,
+        "clone": 6887.10169999674,
+        "seal": 16.889700001105666,
+        "gameContext": 0,
+        "residualMs": 17286.85459999554
+      }
+    },
+    {
+      "type": "CAREER_US_NATIONAL_HOST_ADVANCE",
+      "commandHash": "c53f2bc5013ed2e03d1b96916cb7e32b1af0f8a154612135bce8bbc59d4f917a",
+      "phase": "SEASON_PROGRESS",
+      "elapsedMs": 52691.24990000017,
+      "status": 200,
+      "stop": "NEXT_YEAR",
+      "saveTiming": {
+        "stateFormat": "PARTS_V1",
+        "codecMs": 8971.97059997823,
+        "rowJsonMs": 0.0029999995604157448,
+        "serializationMs": 8971.973599977791,
+        "hashingMs": 1899.2762000020593,
+        "sqlWriteMs": 6631.403599992394
+      },
+      "engineTiming": {
+        "elapsedMs": 26182.827200000174,
+        "simulation": 544.1147000007331,
+        "dayClose": 0,
+        "validation": 83.85659999866039,
+        "clone": 6822.874599998817,
+        "seal": 22.069799999706447,
+        "gameContext": 0,
+        "residualMs": 18709.911500002258
+      }
+    },
+    {
+      "type": "CAREER_US_NATIONAL_HOST_ADVANCE",
+      "commandHash": "f00b2608c48de81381d343e94e46bb741aea3872f7dbfd52260eaa70cfb2cefa",
+      "phase": "SEASON_PROGRESS",
+      "elapsedMs": 51770.10300000012,
+      "status": 200,
+      "stop": "DAY_CLOSED",
+      "saveTiming": {
+        "stateFormat": "PARTS_V1",
+        "codecMs": 8811.859899998643,
+        "rowJsonMs": 0.0029999995604157448,
+        "serializationMs": 8811.862899998203,
+        "hashingMs": 1965.9241999918595,
+        "sqlWriteMs": 6674.192300002091
+      },
+      "engineTiming": {
+        "elapsedMs": 25534.10010000039,
+        "simulation": 1799.2778999963775,
+        "dayClose": 1884.8588999984786,
+        "validation": 295.5930000003427,
+        "clone": 5268.540399991907,
+        "seal": 36.30819999985397,
+        "gameContext": 0,
+        "residualMs": 16249.521700013429
+      }
+    },
+    {
+      "type": "CAREER_US_NATIONAL_HOST_ADVANCE",
+      "commandHash": "6f668dbbd8f5364b5dddec639970a7b2ed3151fe93bcc4988317081313129ec3",
+      "phase": "SEASON_PROGRESS",
+      "elapsedMs": 52640.71009999979,
+      "status": 200,
+      "stop": "CHUNK_LIMIT",
+      "saveTiming": {
+        "stateFormat": "PARTS_V1",
+        "codecMs": 9147.831100004725,
+        "rowJsonMs": 0.002399999648332596,
+        "serializationMs": 9147.833500004373,
+        "hashingMs": 2029.4283999847248,
+        "sqlWriteMs": 6998.878399986774
+      },
+      "engineTiming": {
+        "elapsedMs": 25393.48390000034,
+        "simulation": 2146.0521000027657,
+        "dayClose": 1431.0269999951124,
+        "validation": 296.2996000032872,
+        "clone": 6235.707800012082,
+        "seal": 19.605999999679625,
+        "gameContext": 0,
+        "residualMs": 15264.791399987414
+      }
+    },
+    {
+      "type": "CAREER_US_NATIONAL_HOST_ADVANCE",
+      "commandHash": "14996de246bfc919795192a5ffe7e71bbff4451f988797be7e249d61d1358d12",
+      "phase": "SEASON_PROGRESS",
+      "elapsedMs": 53248.23599999957,
+      "status": 200,
+      "stop": "CHUNK_LIMIT",
+      "saveTiming": {
+        "stateFormat": "PARTS_V1",
+        "codecMs": 9130.678799991496,
+        "rowJsonMs": 0.0028999997302889824,
+        "serializationMs": 9130.681699991226,
+        "hashingMs": 2068.0645000142977,
+        "sqlWriteMs": 7236.555800009519
+      },
+      "engineTiming": {
+        "elapsedMs": 25615.375699999742,
+        "simulation": 2205.0205999985337,
+        "dayClose": 1534.9775999980047,
+        "validation": 304.4708000039682,
+        "clone": 6770.157399998978,
+        "seal": 22.944000001996756,
+        "gameContext": 0,
+        "residualMs": 14777.805299998261
+      }
+    },
+    {
+      "type": "CAREER_US_NATIONAL_HOST_ADVANCE",
+      "commandHash": "a0f1baf4767e5d2cea7c99e329c5ef86d10e96a4ceb4dec05787e033632a78d6",
+      "phase": "SEASON_PROGRESS",
+      "elapsedMs": 53337.30780000053,
+      "status": 200,
+      "stop": "CHUNK_LIMIT",
+      "saveTiming": {
+        "stateFormat": "PARTS_V1",
+        "codecMs": 9356.932500009425,
+        "rowJsonMs": 0.0019000004976987839,
+        "serializationMs": 9356.934400009923,
+        "hashingMs": 2061.1793000018224,
+        "sqlWriteMs": 7204.5187999932095
+      },
+      "engineTiming": {
+        "elapsedMs": 25622.38019999955,
+        "simulation": 2279.316000001505,
+        "dayClose": 1812.184000001289,
+        "validation": 310.95630000531673,
+        "clone": 5935.532699998468,
+        "seal": 29.35050000064075,
+        "gameContext": 0,
+        "residualMs": 15255.040699992329
+      }
+    },
+    {
+      "type": "CAREER_US_NATIONAL_HOST_ADVANCE",
+      "commandHash": "e7a327175be124f2cab49fc7fad382de54a1ea6424bfa3247d879cda051e6d1c",
+      "phase": "SEASON_PROGRESS",
+      "elapsedMs": 53648.47460000031,
+      "status": 200,
+      "stop": "DAY_CLOSED",
+      "saveTiming": {
+        "stateFormat": "PARTS_V1",
+        "codecMs": 9236.402099998668,
+        "rowJsonMs": 0.0015000002458691597,
+        "serializationMs": 9236.403599998914,
+        "hashingMs": 2017.5779000148177,
+        "sqlWriteMs": 7193.858600000851
+      },
+      "engineTiming": {
+        "elapsedMs": 25792.349200000055,
+        "simulation": 2274.059799997136,
+        "dayClose": 1457.4130999958143,
+        "validation": 408.62719998601824,
+        "clone": 6445.8559000026435,
+        "seal": 32.939399999566376,
+        "gameContext": 0,
+        "residualMs": 15173.453800018877
+      }
+    },
+    {
+      "type": "CAREER_US_NATIONAL_HOST_ADVANCE",
+      "commandHash": "ed0698ec919fc1be87cbc166a95fa5f6139715aae67c466c128a72d9535fc0de",
+      "phase": "SEASON_PROGRESS",
+      "elapsedMs": 53989.75600000005,
+      "status": 200,
+      "stop": "CHUNK_LIMIT",
+      "saveTiming": {
+        "stateFormat": "PARTS_V1",
+        "codecMs": 9625.23740000464,
+        "rowJsonMs": 0.0014000004157423973,
+        "serializationMs": 9625.238800005056,
+        "hashingMs": 2107.2564999898896,
+        "sqlWriteMs": 7523.813799994066
+      },
+      "engineTiming": {
+        "elapsedMs": 25600.479399999604,
+        "simulation": 2325.4591000005603,
+        "dayClose": 1354.1521000014618,
+        "validation": 325.27069999836385,
+        "clone": 6535.927000002004,
+        "seal": 35.88339999970049,
+        "gameContext": 0,
+        "residualMs": 15023.787099997513
+      }
+    },
+    {
+      "type": "CAREER_US_NATIONAL_HOST_ADVANCE",
+      "commandHash": "b0b9a64a7cea69927b5455a56b640a88e0d76db998cc8a58cc4145866db3fde0",
+      "phase": "SEASON_PROGRESS",
+      "elapsedMs": 54758.35329999961,
+      "status": 200,
+      "stop": "CHUNK_LIMIT",
+      "saveTiming": {
+        "stateFormat": "PARTS_V1",
+        "codecMs": 9537.4606000036,
+        "rowJsonMs": 0.0022999998182058334,
+        "serializationMs": 9537.462900003418,
+        "hashingMs": 2112.968300008215,
+        "sqlWriteMs": 7678.860500008799
+      },
+      "engineTiming": {
+        "elapsedMs": 25769.98940000031,
+        "simulation": 2334.617899994366,
+        "dayClose": 1252.2246000012383,
+        "validation": 311.5007000043988,
+        "clone": 6217.105299997143,
+        "seal": 28.470099999569356,
+        "gameContext": 0,
+        "residualMs": 15626.070800003596
+      }
+    },
+    {
+      "type": "CAREER_US_NATIONAL_HOST_ADVANCE",
+      "commandHash": "14bb3dcb7592affe61aeb41b092b8186a2e95da1c0754620adbb5ad9bc87adbf",
+      "phase": "SEASON_PROGRESS",
+      "elapsedMs": 56119.64469999913,
+      "status": 200,
+      "stop": "CHUNK_LIMIT",
+      "saveTiming": {
+        "stateFormat": "PARTS_V1",
+        "codecMs": 10743.876199986786,
+        "rowJsonMs": 0.0035999994724988937,
+        "serializationMs": 10743.879799986258,
+        "hashingMs": 2134.760000010021,
+        "sqlWriteMs": 7917.738600006327
+      },
+      "engineTiming": {
+        "elapsedMs": 25707.20110000018,
+        "simulation": 2384.713100001216,
+        "dayClose": 1614.0453000012785,
+        "validation": 306.3471000129357,
+        "clone": 6754.508500003256,
+        "seal": 29.105399999767542,
+        "gameContext": 0,
+        "residualMs": 14618.481699981727
+      }
+    },
+    {
+      "type": "CAREER_US_NATIONAL_HOST_ADVANCE",
+      "commandHash": "6961abb4ac91a200ab75735371a54fe62cde85107fec0ad6c27b39668dc27cfb",
+      "phase": "SEASON_PROGRESS",
+      "elapsedMs": 54282.36139999982,
+      "status": 200,
+      "stop": "CHUNK_LIMIT",
+      "saveTiming": {
+        "stateFormat": "PARTS_V1",
+        "codecMs": 9470.832200000063,
+        "rowJsonMs": 0.003399999812245369,
+        "serializationMs": 9470.835599999875,
+        "hashingMs": 1984.1169000025839,
+        "sqlWriteMs": 7707.215899972245
+      },
+      "engineTiming": {
+        "elapsedMs": 25509.60039999988,
+        "simulation": 2295.164100000635,
+        "dayClose": 1303.2642999999225,
+        "validation": 328.97440000716597,
+        "clone": 6298.907099995762,
+        "seal": 23.32839999999851,
+        "gameContext": 0,
+        "residualMs": 15259.962099996395
+      }
+    },
+    {
+      "type": "CAREER_US_NATIONAL_HOST_ADVANCE",
+      "commandHash": "1f2cedcc88f5522e13d28b8d7dd4865721de74ef2337a8c13746a3857effa0f0",
+      "phase": "SEASON_PROGRESS",
+      "elapsedMs": 57006.001400000416,
+      "status": 200,
+      "stop": "CHUNK_LIMIT",
+      "saveTiming": {
+        "stateFormat": "PARTS_V1",
+        "codecMs": 11643.29540000856,
+        "rowJsonMs": 0.0038999998942017555,
+        "serializationMs": 11643.299300008453,
+        "hashingMs": 2349.221399997361,
+        "sqlWriteMs": 9146.949100012891
+      },
+      "engineTiming": {
+        "elapsedMs": 25772.129399999976,
+        "simulation": 2356.497100003995,
+        "dayClose": 1306.5702000027522,
+        "validation": 329.86530000623316,
+        "clone": 6703.276899994351,
+        "seal": 15.57109999936074,
+        "gameContext": 0,
+        "residualMs": 15060.348799993284
+      }
+    },
+    {
+      "type": "CAREER_US_NATIONAL_HOST_ADVANCE",
+      "commandHash": "a361d9dca9ab8dd1aae9c30360ec0b632a0f28f7744e63bc106037223d5009f7",
+      "phase": "SEASON_PROGRESS",
+      "elapsedMs": 56915.40930000041,
+      "status": 200,
+      "stop": "CHUNK_LIMIT",
+      "saveTiming": {
+        "stateFormat": "PARTS_V1",
+        "codecMs": 10385.517299989238,
+        "rowJsonMs": 0.007600000128149986,
+        "serializationMs": 10385.524899989367,
+        "hashingMs": 2103.5046000005677,
+        "sqlWriteMs": 8142.582299981266
+      },
+      "engineTiming": {
+        "elapsedMs": 25888.243900000118,
+        "simulation": 2359.3621999984607,
+        "dayClose": 1585.3973000003025,
+        "validation": 376.73429999966174,
+        "clone": 6832.441499995999,
+        "seal": 23.636400001123548,
+        "gameContext": 0,
+        "residualMs": 14710.67220000457
+      }
+    },
+    {
+      "type": "CAREER_US_NATIONAL_HOST_ADVANCE",
+      "commandHash": "61914e481fa045212a48946d806bfbb2f152fc8674561554e95d72557ca30172",
+      "phase": "SEASON_PROGRESS",
+      "elapsedMs": 58012.2611999996,
+      "status": 200,
+      "stop": "CHUNK_LIMIT",
+      "saveTiming": {
+        "stateFormat": "PARTS_V1",
+        "codecMs": 10833.58140000049,
+        "rowJsonMs": 0.0032999999821186066,
+        "serializationMs": 10833.584700000472,
+        "hashingMs": 2307.817799997516,
+        "sqlWriteMs": 8536.690800001845
+      },
+      "engineTiming": {
+        "elapsedMs": 26306.04360000044,
+        "simulation": 2475.2990000043064,
+        "dayClose": 1224.5301999989897,
+        "validation": 307.43300000205636,
+        "clone": 6568.196299995296,
+        "seal": 18.059500000439584,
+        "gameContext": 0,
+        "residualMs": 15712.525599999353
+      }
+    },
+    {
+      "type": "CAREER_US_NATIONAL_HOST_ADVANCE",
+      "commandHash": "36b2bb51b9741eb5d1c4160ad74446f6e6ef97fcc3ff685eac74db6b9927187d",
+      "phase": "SEASON_PROGRESS",
+      "elapsedMs": 57035.01340000052,
+      "status": 200,
+      "stop": "CHUNK_LIMIT",
+      "saveTiming": {
+        "stateFormat": "PARTS_V1",
+        "codecMs": 10246.23199999798,
+        "rowJsonMs": 0.006099999882280827,
+        "serializationMs": 10246.238099997863,
+        "hashingMs": 2118.986400011927,
+        "sqlWriteMs": 7896.175100002438
+      },
+      "engineTiming": {
+        "elapsedMs": 26759.178799999878,
+        "simulation": 2509.873100001365,
+        "dayClose": 1436.2363000037149,
+        "validation": 326.61499999742955,
+        "clone": 7064.226300001144,
+        "seal": 23.967199997976422,
+        "gameContext": 0,
+        "residualMs": 15398.260899998248
+      }
+    },
+    {
+      "type": "CAREER_US_NATIONAL_HOST_ADVANCE",
+      "commandHash": "37dfd38851a9fb2280eb089f8dad0bd0b76bbef39c787eacaf6fe7dbad452ee7",
+      "phase": "SEASON_PROGRESS",
+      "elapsedMs": 56106.79359999951,
+      "status": 200,
+      "stop": "CHUNK_LIMIT",
+      "saveTiming": {
+        "stateFormat": "PARTS_V1",
+        "codecMs": 9966.542200013995,
+        "rowJsonMs": 0.0026000002399086952,
+        "serializationMs": 9966.544800014235,
+        "hashingMs": 2085.611399991438,
+        "sqlWriteMs": 7956.365199998021
+      },
+      "engineTiming": {
+        "elapsedMs": 26147.066100000404,
+        "simulation": 2436.422200000845,
+        "dayClose": 1294.112900000997,
+        "validation": 345.8721999898553,
+        "clone": 6330.111099988222,
+        "seal": 26.948099999688566,
+        "gameContext": 0,
+        "residualMs": 15713.599600020796
+      }
+    },
+    {
+      "type": "CAREER_US_NATIONAL_HOST_ADVANCE",
+      "commandHash": "fadf24b07fc69b49b1b37b6f148869e432e47fd8c671528b528c5c8e5d7112ae",
+      "phase": "SEASON_PROGRESS",
+      "elapsedMs": 55446.11079999991,
+      "status": 200,
+      "stop": "CHUNK_LIMIT",
+      "saveTiming": {
+        "stateFormat": "PARTS_V1",
+        "codecMs": 9758.66610001307,
+        "rowJsonMs": 0.0034000007435679436,
+        "serializationMs": 9758.669500013813,
+        "hashingMs": 2180.9644999988377,
+        "sqlWriteMs": 8145.23599999398
+      },
+      "engineTiming": {
+        "elapsedMs": 25464.736900000833,
+        "simulation": 2812.976400000043,
+        "dayClose": 1484.4261999987066,
+        "validation": 296.2578999977559,
+        "clone": 6126.524700000882,
+        "seal": 21.646200000308454,
+        "gameContext": 0,
+        "residualMs": 14722.905500003137
+      }
+    },
+    {
+      "type": "CAREER_US_NATIONAL_HOST_ADVANCE",
+      "commandHash": "64cbf8766e10766a1c0872ea8b30bf6e8eb320a10dd69930b60022e63e6e884d",
+      "phase": "SEASON_PROGRESS",
+      "elapsedMs": 56783.465700000525,
+      "status": 200,
+      "stop": "HEALTH_CHANGE",
+      "saveTiming": {
+        "stateFormat": "PARTS_V1",
+        "codecMs": 10228.30829999037,
+        "rowJsonMs": 0.0019000004976987839,
+        "serializationMs": 10228.310199990869,
+        "hashingMs": 2117.818300008774,
+        "sqlWriteMs": 7828.951900004409
+      },
+      "engineTiming": {
+        "elapsedMs": 26498.625599999912,
+        "simulation": 2483.8719999976456,
+        "dayClose": 1759.4808999979869,
+        "validation": 295.89170000329614,
+        "clone": 6855.311900011264,
+        "seal": 28.298200000077486,
+        "gameContext": 0,
+        "residualMs": 15075.770899989642
+      }
+    },
+    {
+      "type": "CAREER_US_NATIONAL_HOST_ADVANCE",
+      "commandHash": "1ac5a3bca2fd1a4cce6f6f8380809293e7dbe4a06d48ca8fe5c02e23c7721fd0",
+      "phase": "SEASON_PROGRESS",
+      "elapsedMs": 52209.67470000032,
+      "status": 200,
+      "stop": "TARGET_REACHED",
+      "saveTiming": {
+        "stateFormat": "PARTS_V1",
+        "codecMs": 10294.614200003445,
+        "rowJsonMs": 0.001499999314546585,
+        "serializationMs": 10294.61570000276,
+        "hashingMs": 2080.6910000024363,
+        "sqlWriteMs": 7623.373600001447
+      },
+      "engineTiming": {
+        "elapsedMs": 22093.848699999973,
+        "simulation": 2001.493499999866,
+        "dayClose": 1097.003199997358,
+        "validation": 257.1394000025466,
+        "clone": 5535.667100005783,
+        "seal": 134.82000000029802,
+        "gameContext": 0,
+        "residualMs": 13067.725499994121
+      }
+    },
+    {
+      "type": "CAREER_US_NATIONAL_SELECT",
+      "commandHash": "1215fc72a16b9c02816ac00911ffa5c45ca49b862816d6b45166b8299db79fc9",
+      "phase": "SEASON_PROGRESS",
+      "elapsedMs": 33529.670099999756,
+      "status": 200,
+      "saveTiming": {
+        "stateFormat": "PARTS_V1",
+        "codecMs": 9923.238899990916,
+        "rowJsonMs": 0.001600000075995922,
+        "serializationMs": 9923.240499990992,
+        "hashingMs": 2085.790699997917,
+        "sqlWriteMs": 7638.146300002001
+      },
+      "engineTiming": {
+        "elapsedMs": 3580.479500000365,
+        "simulation": 0,
+        "dayClose": 0,
+        "validation": 0,
+        "clone": 0,
+        "seal": 48.648100001737475,
+        "gameContext": 0,
+        "residualMs": 3531.8313999986276
+      }
+    },
+    {
+      "type": "CAREER_US_NATIONAL_RESOLVE",
+      "commandHash": "23f790c32fd611197366e4aea7fea75d036b04f59fdfb576dcfa1a2e4cb75ec7",
+      "phase": "SEASON_PROGRESS",
+      "elapsedMs": 30617.455599999987,
+      "status": 200,
+      "saveTiming": {
+        "stateFormat": "PARTS_V1",
+        "codecMs": 9904.07070000004,
+        "rowJsonMs": 0.0016999999061226845,
+        "serializationMs": 9904.072399999946,
+        "hashingMs": 2102.181200005114,
+        "sqlWriteMs": 7853.664500006475
+      },
+      "engineTiming": {
+        "elapsedMs": 623.6525999996811,
+        "simulation": 0,
+        "dayClose": 0,
+        "validation": 0,
+        "clone": 0,
+        "seal": 44.48759999964386,
+        "gameContext": 0,
+        "residualMs": 579.1650000000373
+      }
+    },
+    {
+      "type": "CAREER_US_PLAY_ADVANCE_SPAN",
+      "commandHash": "c0f22d8409a4b5fbf2247c195740b1bbc8b51be699398a04fbf4ad6e68f4ae24",
+      "phase": "SEASON_PROGRESS",
+      "elapsedMs": 58473.669800000265,
+      "status": 200,
+      "stop": "BUDGET",
+      "saveTiming": {
+        "stateFormat": "PARTS_V1",
+        "codecMs": 10206.839800002985,
+        "rowJsonMs": 0.003800000064074993,
+        "serializationMs": 10206.843600003049,
+        "hashingMs": 2167.5063999844715,
+        "sqlWriteMs": 7883.455899978988
+      },
+      "engineTiming": {
+        "elapsedMs": 27768.18180000037,
+        "simulation": 4476.728400004096,
+        "dayClose": 9119.78299999889,
+        "validation": 1187.0865999944508,
+        "clone": 3699.8466000063345,
+        "seal": 104.61509999539703,
+        "gameContext": 0,
+        "residualMs": 9180.122100001201
+      }
+    },
+    {
+      "type": "CAREER_US_PLAY_ADVANCE_SPAN",
+      "commandHash": "c2c6380013b5f06514f23225af913d88c53fc4001bd21785cedf1388c359ce99",
+      "phase": "SEASON_PROGRESS",
+      "elapsedMs": 51666.74920000043,
+      "status": 200,
+      "stop": "EVENT",
+      "saveTiming": {
+        "stateFormat": "PARTS_V1",
+        "codecMs": 9797.5936000105,
+        "rowJsonMs": 0.004599999636411667,
+        "serializationMs": 9797.598200010136,
+        "hashingMs": 2113.020700001158,
+        "sqlWriteMs": 8469.418499995954
+      },
+      "engineTiming": {
+        "elapsedMs": 21245.729999999516,
+        "simulation": 2961.9543000012636,
+        "dayClose": 8701.593000000343,
+        "validation": 997.0791999949142,
+        "clone": 2528.9290000004694,
+        "seal": 88.24989999923855,
+        "gameContext": 0,
+        "residualMs": 5967.924600003287
+      }
+    },
+    {
+      "type": "CAREER_US_NATIONAL_HOST_ADVANCE",
+      "commandHash": "373a1f138df55785c9967070053bc00e4e6b8bdb19b628cfc7163a3a5ddc3060",
+      "phase": "SEASON_PROGRESS",
+      "elapsedMs": 57431.678199999966,
+      "status": 200,
+      "stop": "CHUNK_LIMIT",
+      "saveTiming": {
+        "stateFormat": "PARTS_V1",
+        "codecMs": 10262.028700001538,
+        "rowJsonMs": 0.001300000585615635,
+        "serializationMs": 10262.030000002123,
+        "hashingMs": 2231.8266000030562,
+        "sqlWriteMs": 8222.217999993823
+      },
+      "engineTiming": {
+        "elapsedMs": 26519.011599999852,
+        "simulation": 2510.5972999939695,
+        "dayClose": 1171.365299999714,
+        "validation": 294.77460000198334,
+        "clone": 6930.965900002979,
+        "seal": 32.53050000034273,
+        "gameContext": 0,
+        "residualMs": 15578.778000000864
+      }
+    },
+    {
+      "type": "CAREER_US_NATIONAL_HOST_ADVANCE",
+      "commandHash": "bffc10968ae7934b8c8404fe5e7a221cb5a69c91eb9d4d22963e9eb76b906178",
+      "phase": "SEASON_PROGRESS",
+      "elapsedMs": 36901.501500000246,
+      "status": 200,
+      "stop": "TARGET_REACHED",
+      "saveTiming": {
+        "stateFormat": "PARTS_V1",
+        "codecMs": 10533.619199994951,
+        "rowJsonMs": 0.001199999824166298,
+        "serializationMs": 10533.620399994776,
+        "hashingMs": 2248.276099992916,
+        "sqlWriteMs": 8221.373000010848
+      },
+      "engineTiming": {
+        "elapsedMs": 5518.74729999993,
+        "simulation": 441.86029999982566,
+        "dayClose": 261.71420000027865,
+        "validation": 49.36359999701381,
+        "clone": 2100.2442999975756,
+        "seal": 27.19590000063181,
+        "gameContext": 0,
+        "residualMs": 2638.3690000046045
+      }
+    },
+    {
+      "type": "CAREER_US_NATIONAL_START",
+      "commandHash": "517d506fc480a4261627063eff58b3c2cf552d79a231674ee7e7f61948056cc1",
+      "phase": "SEASON_PROGRESS",
+      "elapsedMs": 49033.392799999565,
+      "status": 200,
+      "saveTiming": {
+        "stateFormat": "PARTS_V1",
+        "codecMs": 17675.169900012203,
+        "rowJsonMs": 0.001600000075995922,
+        "serializationMs": 17675.17150001228,
+        "hashingMs": 3547.307999992743,
+        "sqlWriteMs": 12450.885399986058
+      },
+      "engineTiming": {
+        "elapsedMs": 5088.371199999936,
+        "simulation": 0,
+        "dayClose": 0,
+        "validation": 0,
+        "clone": 0,
+        "seal": 1525.9538000002503,
+        "gameContext": 0,
+        "residualMs": 3562.4173999996856
+      }
+    },
+    {
+      "type": "CAREER_US_NATIONAL_ADVANCE",
+      "commandHash": "838b32238f4db3950a80dc18e0f6d0b7444a5e6024eae6e946c2b728b5397a7a",
+      "phase": "INTERNATIONAL_PROGRESS",
+      "elapsedMs": 87233.33230000082,
+      "status": 200,
+      "stop": "GAME_FINAL",
+      "saveTiming": {
+        "stateFormat": "PARTS_V1",
+        "codecMs": 18841.8779000286,
+        "rowJsonMs": 0.0029999995604157448,
+        "serializationMs": 18841.88090002816,
+        "hashingMs": 3610.8291999865323,
+        "sqlWriteMs": 13184.81400000956
+      },
+      "engineTiming": {
+        "elapsedMs": 32796.5334999999,
+        "simulation": 8.619800000451505,
+        "dayClose": 0,
+        "validation": 1.6588999992236495,
+        "clone": 5167.628500000574,
+        "seal": 99.90729999821633,
+        "gameContext": 0,
+        "residualMs": 27518.719000001438
+      }
+    },
+    {
+      "type": "CAREER_US_NATIONAL_ADVANCE",
+      "commandHash": "596c21d5ffda11a0d7a7734510d52ed274ecae041e3355fdb633f4d588425453",
+      "phase": "INTERNATIONAL_PROGRESS",
+      "elapsedMs": 88279.41789999977,
+      "status": 200,
+      "stop": "GAME_FINAL",
+      "saveTiming": {
+        "stateFormat": "PARTS_V1",
+        "codecMs": 18922.153299991973,
+        "rowJsonMs": 0.001499999314546585,
+        "serializationMs": 18922.154799991287,
+        "hashingMs": 3625.872400020249,
+        "sqlWriteMs": 13049.591799990274
+      },
+      "engineTiming": {
+        "elapsedMs": 33711.36770000029,
+        "simulation": 39.777999999932945,
+        "dayClose": 0,
+        "validation": 5.178199999034405,
+        "clone": 5259.675700001419,
+        "seal": 95.30779999867082,
+        "gameContext": 0,
+        "residualMs": 28311.428000001237
+      }
+    },
+    {
+      "type": "CAREER_US_NATIONAL_ADVANCE",
+      "commandHash": "d76a6bf270b08acf8cfd2645653f71b86bb2d6dc36f5f240f80e03e46dda315f",
+      "phase": "INTERNATIONAL_PROGRESS",
+      "elapsedMs": 92611.97229999956,
+      "status": 200,
+      "saveTiming": {
+        "stateFormat": "PARTS_V1",
+        "codecMs": 18724.214499995112,
+        "rowJsonMs": 0.002900000661611557,
+        "serializationMs": 18724.217399995774,
+        "hashingMs": 3602.089999988675,
+        "sqlWriteMs": 12767.109200003557
+      },
+      "engineTiming": {
+        "elapsedMs": 38315.38100000005,
+        "simulation": 0,
+        "dayClose": 0,
+        "validation": 16157.31450000126,
+        "clone": 0,
+        "seal": 140.50369999930263,
+        "gameContext": 0,
+        "residualMs": 22017.56279999949
+      }
+    },
+    {
+      "type": "CAREER_US_NATIONAL_ADVANCE",
+      "commandHash": "09bd9bd071de3bbd947779be9408f421f70392f3a5120a8dbd1f7c2261e4380b",
+      "phase": "INTERNATIONAL_PROGRESS",
+      "elapsedMs": 86920.34850000031,
+      "status": 200,
+      "stop": "GAME_FINAL",
+      "saveTiming": {
+        "stateFormat": "PARTS_V1",
+        "codecMs": 18251.604400016367,
+        "rowJsonMs": 0.005400000140070915,
+        "serializationMs": 18251.609800016508,
+        "hashingMs": 3526.703800007701,
+        "sqlWriteMs": 12774.88779999502
+      },
+      "engineTiming": {
+        "elapsedMs": 33061.509400000796,
+        "simulation": 7.665699999779463,
+        "dayClose": 0,
+        "validation": 1.3108000000938773,
+        "clone": 5056.254700001329,
+        "seal": 96.63750000018626,
+        "gameContext": 0,
+        "residualMs": 27899.640699999407
+      }
+    },
+    {
+      "type": "CAREER_US_NATIONAL_ADVANCE",
+      "commandHash": "18f22e2f7a85ad3f4cb0f76d159b5b2a5ba0943acb27f6c6af1302a785449882",
+      "phase": "INTERNATIONAL_PROGRESS",
+      "elapsedMs": 90207.808699999,
+      "status": 200,
+      "stop": "GAME_FINAL",
+      "saveTiming": {
+        "stateFormat": "PARTS_V1",
+        "codecMs": 19725.501100009307,
+        "rowJsonMs": 0.006500000134110451,
+        "serializationMs": 19725.50760000944,
+        "hashingMs": 3460.0817000251263,
+        "sqlWriteMs": 12654.913000002503
+      },
+      "engineTiming": {
+        "elapsedMs": 33741.11610000022,
+        "simulation": 37.41660000011325,
+        "dayClose": 0,
+        "validation": 5.490899998694658,
+        "clone": 5127.5839999988675,
+        "seal": 91.26600000169128,
+        "gameContext": 0,
+        "residualMs": 28479.35860000085
+      }
+    },
+    {
+      "type": "CAREER_US_NATIONAL_ADVANCE",
+      "commandHash": "ced5b8b995d8d6d6b7c4bc5b3daec91675d7018c7c85afb8a741d60ee0efef80",
+      "phase": "INTERNATIONAL_PROGRESS",
+      "elapsedMs": 83762.03639999963,
+      "status": 200,
+      "saveTiming": {
+        "stateFormat": "PARTS_V1",
+        "codecMs": 17165.70449999906,
+        "rowJsonMs": 0.0021000001579523087,
+        "serializationMs": 17165.70659999922,
+        "hashingMs": 3346.7041000165045,
+        "sqlWriteMs": 11767.727999998257
+      },
+      "engineTiming": {
+        "elapsedMs": 34592.54429999925,
+        "simulation": 0,
+        "dayClose": 0,
+        "validation": 14538.663699999452,
+        "clone": 0,
+        "seal": 115.2561000008136,
+        "gameContext": 0,
+        "residualMs": 19938.624499998987
+      }
+    },
+    {
+      "type": "CAREER_US_NATIONAL_ADVANCE",
+      "commandHash": "962d3d277a04dd08f287859e4c06207b73fea9b989cf98acfb2e58933f7effc6",
+      "phase": "INTERNATIONAL_PROGRESS",
+      "elapsedMs": 97889.83540000021,
+      "status": 200,
+      "stop": "GAME_FINAL",
+      "saveTiming": {
+        "stateFormat": "PARTS_V1",
+        "codecMs": 19846.656999992207,
+        "rowJsonMs": 0.002699999138712883,
+        "serializationMs": 19846.659699991345,
+        "hashingMs": 3613.1442000027746,
+        "sqlWriteMs": 12884.828599981964
+      },
+      "engineTiming": {
+        "elapsedMs": 44464.5700000003,
+        "simulation": 10.951799996197224,
+        "dayClose": 0,
+        "validation": 1.2163000013679266,
+        "clone": 7002.997800000012,
+        "seal": 114.62159999646246,
+        "gameContext": 0,
+        "residualMs": 37334.78250000626
+      }
+    },
+    {
+      "type": "CAREER_US_NATIONAL_ADVANCE",
+      "commandHash": "5eff67ff9ce8e5c8c20fedf48d3fcd8a7515e8771737e4ab995efe72dfc0ae5d",
+      "phase": "INTERNATIONAL_PROGRESS",
+      "elapsedMs": 93244.28639999963,
+      "status": 200,
+      "stop": "GAME_FINAL",
+      "saveTiming": {
+        "stateFormat": "PARTS_V1",
+        "codecMs": 17999.737900057808,
+        "rowJsonMs": 0.0019000004976987839,
+        "serializationMs": 17999.739800058305,
+        "hashingMs": 3380.0618999991566,
+        "sqlWriteMs": 12200.658299991861
+      },
+      "engineTiming": {
+        "elapsedMs": 41468.10159999877,
+        "simulation": 35.645200001075864,
+        "dayClose": 0,
+        "validation": 11380.21289999783,
+        "clone": 2525.101099997759,
+        "seal": 125.66579999774694,
+        "gameContext": 0,
+        "residualMs": 27401.47660000436
+      }
+    },
+    {
+      "type": "CAREER_US_NATIONAL_ADVANCE",
+      "commandHash": "b18d332b047e0b29ee6c462123e3395ccdab3724ea24e2776f1ef23a6efbb5bd",
+      "phase": "INTERNATIONAL_PROGRESS",
+      "elapsedMs": 99164.48709999956,
+      "status": 200,
+      "stop": "GAME_FINAL",
+      "saveTiming": {
+        "stateFormat": "PARTS_V1",
+        "codecMs": 19115.21359998174,
+        "rowJsonMs": 0.004799999296665192,
+        "serializationMs": 19115.218399981037,
+        "hashingMs": 3600.777700021863,
+        "sqlWriteMs": 13207.14800003916
+      },
+      "engineTiming": {
+        "elapsedMs": 43994.00349999964,
+        "simulation": 39.76600000075996,
+        "dayClose": 0,
+        "validation": 5439.699300000444,
+        "clone": 4991.742699999362,
+        "seal": 123.3855999968946,
+        "gameContext": 0,
+        "residualMs": 33399.40990000218
+      }
+    },
+    {
+      "type": "CAREER_US_NATIONAL_ADVANCE",
+      "commandHash": "cda27bd7309b47142e131afd88a5cf1dc26b42f8d32110a47806970b81697e17",
+      "phase": "INTERNATIONAL_PROGRESS",
+      "elapsedMs": 91918.30549999885,
+      "status": 200,
+      "saveTiming": {
+        "stateFormat": "PARTS_V1",
+        "codecMs": 18374.856300003827,
+        "rowJsonMs": 0.004399999976158142,
+        "serializationMs": 18374.860700003803,
+        "hashingMs": 3642.051799993962,
+        "sqlWriteMs": 12539.275000022724
+      },
+      "engineTiming": {
+        "elapsedMs": 38586.70859999955,
+        "simulation": 0,
+        "dayClose": 0,
+        "validation": 16221.539699999616,
+        "clone": 0,
+        "seal": 136.42090000398457,
+        "gameContext": 0,
+        "residualMs": 22228.747999995947
+      }
+    },
+    {
+      "type": "CAREER_US_NATIONAL_ADVANCE",
+      "commandHash": "ed23147392f349654bae295070c54a0b6db9c289a6c85cb97ce3759b7b1445d8",
+      "phase": "INTERNATIONAL_PROGRESS",
+      "elapsedMs": 87097.60689999908,
+      "status": 200,
+      "stop": "GAME_FINAL",
+      "saveTiming": {
+        "stateFormat": "PARTS_V1",
+        "codecMs": 19046.255699988455,
+        "rowJsonMs": 0.0028999987989664078,
+        "serializationMs": 19046.258599987254,
+        "hashingMs": 3586.292499985546,
+        "sqlWriteMs": 13057.485199952498
+      },
+      "engineTiming": {
+        "elapsedMs": 33803.41779999994,
+        "simulation": 38.58940000087023,
+        "dayClose": 0,
+        "validation": 5.602999998256564,
+        "clone": 5243.399800002575,
+        "seal": 86.61180000193417,
+        "gameContext": 0,
+        "residualMs": 28429.2137999963
+      }
+    },
+    {
+      "type": "CAREER_US_NATIONAL_ADVANCE",
+      "commandHash": "f68f0254ff8aafdcec7e9576df051a865c1d4fc3a65f796c33a95eb4cb6fb101",
+      "phase": "INTERNATIONAL_PROGRESS",
+      "elapsedMs": 82312.24660000019,
+      "status": 200,
+      "saveTiming": {
+        "stateFormat": "PARTS_V1",
+        "codecMs": 18339.554500004277,
+        "rowJsonMs": 0.0025999993085861206,
+        "serializationMs": 18339.557100003585,
+        "hashingMs": 3633.1372999940068,
+        "sqlWriteMs": 13119.8711000029
+      },
+      "engineTiming": {
+        "elapsedMs": 28164.98959999904,
+        "simulation": 0,
+        "dayClose": 0,
+        "validation": 10922.749000001699,
+        "clone": 0,
+        "seal": 103.4833000022918,
+        "gameContext": 0,
+        "residualMs": 17138.75729999505
+      }
+    },
+    {
+      "type": "CAREER_US_NATIONAL_RETURN",
+      "commandHash": "39aaa40e1a857946d5f0caa37aaf6ae34a7c407b9288accabc0f48cd17e822d5",
+      "phase": "INTERNATIONAL_REVIEW",
+      "elapsedMs": 84536.1886,
+      "status": 200,
+      "saveTiming": {
+        "stateFormat": "PARTS_V1",
+        "codecMs": 18824.160099973902,
+        "rowJsonMs": 0.005400000140070915,
+        "serializationMs": 18824.165499974042,
+        "hashingMs": 3701.545799970627,
+        "sqlWriteMs": 13016.640099994838
+      },
+      "engineTiming": {
+        "elapsedMs": 29815.962600000203,
+        "simulation": 0,
+        "dayClose": 0,
+        "validation": 0,
+        "clone": 13410.59849999845,
+        "seal": 3394.744100002572,
+        "gameContext": 0,
+        "residualMs": 13010.61999999918
+      }
+    },
+    {
+      "type": "CAREER_US_PLAY_ADVANCE_SPAN",
+      "commandHash": "957b45b8fbb3ecc277e2b58168a4eb8c6e61fe5e345f80d5d362b8d7e19ab6f1",
+      "phase": "SEASON_PROGRESS",
+      "elapsedMs": 86920.69409999996,
+      "status": 200,
+      "stop": "BUDGET",
+      "saveTiming": {
+        "stateFormat": "PARTS_V1",
+        "codecMs": 19038.6819000002,
+        "rowJsonMs": 0.011499999091029167,
+        "serializationMs": 19038.69339999929,
+        "hashingMs": 3786.573999993503,
+        "sqlWriteMs": 13114.52779994905
+      },
+      "engineTiming": {
+        "elapsedMs": 31774.49159999937,
+        "simulation": 3333.2531999964267,
+        "dayClose": 6627.610000001267,
+        "validation": 12170.10150001198,
+        "clone": 2793.6842000186443,
+        "seal": 82.06519999541342,
+        "gameContext": 0,
+        "residualMs": 6767.777499975637
+      }
+    },
+    {
+      "type": "CAREER_US_PLAY_ADVANCE_SPAN",
+      "commandHash": "083555d054521ea7a0be6a4121d1aede4a9cf69288a828e333f412f6ded083b2",
+      "phase": "SEASON_PROGRESS",
+      "elapsedMs": 91192.97539999895,
+      "status": 200,
+      "stop": "SEASON_END",
+      "saveTiming": {
+        "stateFormat": "PARTS_V1",
+        "codecMs": 19468.163199976087,
+        "rowJsonMs": 0.0018000006675720215,
+        "serializationMs": 19468.164999976754,
+        "hashingMs": 3697.1351000107825,
+        "sqlWriteMs": 12981.750999966636
+      },
+      "engineTiming": {
+        "elapsedMs": 36110.930999999866,
+        "simulation": 3081.8244000039995,
+        "dayClose": 7360.516499999911,
+        "validation": 11764.258500011638,
+        "clone": 2381.688800007105,
+        "seal": 69.29040000401437,
+        "gameContext": 0,
+        "residualMs": 11453.352399973199
+      }
+    }
+  ],
+  "node": "v24.20.0",
+  "platform": "win32",
+  "arch": "x64",
+  "method": "CPU profiling disabled",
+  "memoryMode": false,
+  "spanBudgetMs": 25000,
+  "saveTimingMethod": "Per committed command: state codec traversal plus row-state JSON mapper, part hashes, and awaited write statements with row-state JSON time removed. SQL timing includes driver/ORM overhead; excludes reads, locking and transaction commit.",
+  "engineTimingMethod": "Exclusive synchronous wall milliseconds inside applyEngineCommand: PA loop, instrumented day settlements, selected validators and state copies, canonical SHA seals. Remaining engine work is residual; HTTP views are outside this boundary.",
+  "engineTimingTotals": {
+    "measuredCommands": 152,
+    "elapsedMs": 3756713.1817999976,
+    "simulation": 523181.0914999909,
+    "dayClose": 449007.0840000011,
+    "validation": 197926.5035000395,
+    "clone": 644703.1508000416,
+    "seal": 21578.58479999474,
+    "gameContext": 0,
+    "residualMs": 1920316.7671999296
+  },
+  "saveTimingTotals": {
+    "measuredCommands": 152,
+    "codecMs": 1198007.175100135,
+    "rowJsonMs": 0.43479999935198066,
+    "serializationMs": 1198007.6099001341,
+    "hashingMs": 250060.32050002157,
+    "sqlWriteMs": 919774.3728997465
+  },
+  "wallMs": 9770942.7009,
+  "finalHash": "aa45d79d61701bafe47d1b306a3a9c02d00af325e7d4c49c7620f0a3ddda73c2",
+  "initialHashUnchanged": true,
+  "finalHostHash": "1ff1517dc65bb5226e3210cd1d0ab0e7d4e07c1d1ff0736d752fb86ca2b2605a",
+  "commandSequenceHash": "18a44e74e30a793a46973782bdaaa21facf00feda507f362d97c033da1718619",
+  "finalPhase": "SEASON_REVIEW",
+  "finalGames": 8790
+}
