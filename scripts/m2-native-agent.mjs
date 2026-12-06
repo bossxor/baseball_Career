@@ -19,10 +19,13 @@ const archive='docs/implementation/evidence/M2-20261126-P02-native.json.gz';
 function verifiedPrefix(path,sources,reportPath){
  const proof=JSON.parse(gunzipSync(readFileSync(reportPath)));
  const p=proof.paths.find(p=>p.id==='P02');
- const slice=proof.slices.find(s=>s.id===p.proof.sliceId);
- assert.equal(p.status,'ENGINE_NATIVE_PATH_PROVEN');
+ assert.equal(p?.status,'ENGINE_NATIVE_PATH_PROVEN');
  assert.equal(proof.sourceDrift,null);
- assert.ok(nativeSliceVerdict(slice,PATH_REQUIREMENTS.P02,hash).ok);
+ assert.equal(hash(proof.sourceManifest),proof.sourceManifestHash);
+ const slice=proof.slices.find(s=>s.id===p.proof.sliceId);
+ assert.ok(slice);
+ const verdict=nativeSliceVerdict(slice,PATH_REQUIREMENTS.P02,hash);
+ assert.ok(verdict.ok,verdict.problem);
  const prefixSources=new Map(proof.sourceManifest.map(({file,sha256})=>[file,sha256]));
  for(const {file,sha256} of sources){
   if(/^packages\/(engine|rules)\/src\//.test(file))assert.equal(sha256,prefixSources.get(file),file);
@@ -119,6 +122,7 @@ export function nativeAgentPath(trace,{prefixPath,prefixReport=archive,resumeMan
   const option=offer.options.findLast(o=>o.eligible);
   assert.ok(option,'P15 expected a budget-eligible salary counter');
   const input={eventKey:notice.eventKey,eventVersion:notice.version,command:'REQUEST_SALARY_COUNTER',previewId:offer.previewId,raiseBps:option.raiseBps};
+  if(checkpoint.forkPath)savePitcherCheckpoint({...checkpoint,path:checkpoint.forkPath},creation,t,{step,continuedFrom});
   record('REQUEST_SALARY_COUNTER',input,s=>resolveCareerAgentEvent(s,s.revision,input));
  }
  const request=t.state.agents.salaryRequests.at(-1);

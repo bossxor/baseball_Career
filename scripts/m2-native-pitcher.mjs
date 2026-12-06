@@ -96,6 +96,7 @@ export function nativePitcherPath(trace,{creation='HS_PITCHER',checkpoint=null,s
   }
   if(book().learning.quarters.length===4)break;
   const beforeQuarters=book().learning.quarters.length;
+  const beforeAdvance=t.state;
   t.command(roleReview?'ADVANCE_KBO_AFTER_ROLE_REVIEW':'ADVANCE_KBO',spanDays?{dayBudget:spanDays}:{maxDays:1},s=>{
    const out=spanDays
     ?advanceKboCareerRun(s,s.revision,spanDays,()=>true,()=>undefined)
@@ -110,7 +111,14 @@ export function nativePitcherPath(trace,{creation='HS_PITCHER',checkpoint=null,s
   if(roleReview&&book().learning.quarters.length>quartersAtRoleReview&&book().ledger.entries.some(row=>{
    const [season,kind,id,quarter]=JSON.parse(row.evidenceKey);
    return season===t.state.world.seasonKey&&kind==='learning'&&id===pitchId&&quarter>quartersAtRoleReview&&row.bookGain>0;
-  }))break;
+  })){
+   if(checkpoint?.forkPath){
+    // Retain the exact state before the last P02 command for the P15 branch.
+    savePitcherCheckpoint({...checkpoint,path:checkpoint.forkPath},creation,
+     {state:beforeAdvance,rows:t.rows.slice(0,-1)},{step,draftRound,roleReview,quartersAtRoleReview});
+   }
+   break;
+  }
  }
  const repertoire=book();validatePitchWeights(repertoire.book,repertoire.weights);validatePitchXpLedger(repertoire.ledger);
  assert.deepEqual(repertoire.weights,weights);
