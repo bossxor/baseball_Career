@@ -51,7 +51,7 @@ function baseFlowScreen(state:SaveState):FlowScreen {
  if(isUsAmateurReturn(state.career))return usReturnFlow(state,state.career);
  const c=state.career as Career|undefined;if(!c||typeof c!=='object'||Array.isArray(c))throw Object.assign(new Error('CAREER_NOT_FOUND'),{code:'CAREER_NOT_FOUND'});
  if(!isKbo(c)&&!isUs(c)){const preparation=amateurPreparationFlow(c);if(preparation)return preparation;}
- if((isUs(c)||isKbo(c))&&c.phaseContext.phase==='RETIRE_CONFIRM'&&!(isKbo(c)&&c.retryPro)){
+ if((isUs(c)||isKbo(c))&&c.phaseContext.phase==='RETIRE_CONFIRM'&&!(isKbo(c)&&c.retryPro&&c.retryPro.status!=='ACCEPTED')){
   const e=c.events.find(x=>x.eventKey===(c.phaseContext as {eventKey:string}).eventKey&&x.definitionId==='E36'&&x.status==='OPEN');
   const commands=e?['CONFIRM_RETIRE','CANCEL_RETIRE'].map(command=>({
    id:command==='CONFIRM_RETIRE'?'retire-confirm':'retire-cancel',
@@ -165,7 +165,7 @@ function kboFlow(c:engine.KboCareer):FlowScreen {
  if(p)lines.push({label:'선수',value:`${p.name} · ${p.age}세`});
  const out=(title:string,commands:FlowCommand[],notice:string|null=null):FlowScreen=>({screenId:'CAREER_FLOW',title,lines,commands,notice,careerRevision:c.revision});
  const r=c.retryPro;
- if(!r){
+ if(!r||r.status==='ACCEPTED'){
   try{engine.openKboUncontractedRetry(c,c.revision);}catch{return out(c.phaseContext.phase==='SEASON_REVIEW'?'시즌 결산':'프로 시즌',[],UNSUPPORTED);}
   return out('계약 만료',[cmd(c,'retry-open','무소속 재도전 길 보기','CAREER_RETRY_OPEN')],'계약 제안이 없어 시즌이 끝났습니다.');
  }
@@ -173,7 +173,6 @@ function kboFlow(c:engine.KboCareer):FlowScreen {
   const e=c.events.find(x=>x.eventKey===r.eventKey&&x.status==='OPEN');
   return out('무소속 안내',e?[cmd(c,'retry-review','진로 확인','CAREER_RETRY_REVIEW',{eventVersion:e.version})]:[],e?null:UNSUPPORTED);
  }
- if(r.status==='ACCEPTED')return out('입단 완료',[],'새 구단과 계약했습니다. 프로 시즌 진행은 아직 웹에서 지원하지 않습니다.');
  if(r.status==='ARCHIVED'){
   const v=engine.kboRetryRetirementView(c);
   lines.push({label:'은퇴',value:`${v.seasonKey}시즌 · ${v.age}세`},{label:'마지막 구단',value:v.club.name});
@@ -218,7 +217,7 @@ function kboFlow(c:engine.KboCareer):FlowScreen {
 /** Home for a KBO career. Pro season play is not wired to the web yet, so only the flow link (or a clear reason) is offered. */
 export function kboCareerHome(saveId:string,state:SaveState){
  const c=state.career as engine.KboCareer,p=c.world.players[c.protagonistKey],flow=flowApplies(state);
- return {saveId,protagonist:{name:p?.name??'',kindLabel:p?.kind==='PITCHER'?'투수':'타자',positionLabel:p?.position??'',ageLabel:p?`${p.age}세`:''},stage:{leagueLabel:'KBO',teamName:club(c.protagonistClubId),seasonLabel:c.world.seasonKey+' 시즌',phaseLabel:c.retryPro?'무소속 재도전':'프로'},progress:{mode:'NEXT_MAJOR_EVENT' as const,alternatives:['ONE_GAME','ONE_WEEK'] as const},
+ return {saveId,protagonist:{name:p?.name??'',kindLabel:p?.kind==='PITCHER'?'투수':'타자',positionLabel:p?.position??'',ageLabel:p?`${p.age}세`:''},stage:{leagueLabel:'KBO',teamName:club(c.protagonistClubId),seasonLabel:c.world.seasonKey+' 시즌',phaseLabel:c.retryPro&&c.retryPro.status!=='ACCEPTED'?'무소속 재도전':'프로'},progress:{mode:'NEXT_MAJOR_EVENT' as const,alternatives:['ONE_GAME','ONE_WEEK'] as const},
   nextActions:flow?[{id:'open:FLOW',label:'다음 단계 진행',kind:'OPEN_SCREEN' as const,primary:true}]:[{id:'pro-season',label:'프로 시즌 진행',kind:'ADVANCE' as const,disabledReason:'프로 시즌 진행은 아직 웹에서 지원하지 않습니다.'}],
   pendingEventTitle:null,recentRecords:[]};
 }

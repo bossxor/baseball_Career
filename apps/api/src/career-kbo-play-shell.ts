@@ -81,7 +81,7 @@ export function applyKboPlay(state:SaveState,command:CommandBody):AppliedCommand
 const LABELS:Record<string,string>={ACK_EVENT:'확인하고 계속',OPEN_STYLE:'스타일 변경 열기',OPEN_TRAINING:'훈련 창 열기',DEFER_TRAINING:'나중에 하기',FORFEIT_TRAINING:'이번 시즌 훈련 포기'};
 /** Returns null when the pro-season loop does not apply (retry shell / contract decision / unsupported stage), so the caller falls back. */
 export function kboPlayFlow(c:engine.KboCareer):FlowScreen|null{
- const p=c.world.players[c.protagonistKey];if(!p||c.retryPro)return null;
+ const p=c.world.players[c.protagonistKey];if(!p||c.retryPro&&c.retryPro.status!=='ACCEPTED')return null;
  const phase=c.phaseContext,lines:{label:string;value:string}[]=[{label:'선수',value:`${p.name} · ${p.age}세`},{label:'시즌',value:c.world.seasonKey}];
  const cmd=(id:string,label:string,type:string,payload:Record<string,unknown>={},confirm?:string):FlowCommand=>({id,label,type:'CAREER_KBO_PLAY_'+type,payload:{careerRevision:c.revision,...payload},...(confirm?{confirm}:{})});
  const out=(title:string,commands:FlowCommand[],notice:string|null=null):FlowScreen=>({screenId:'CAREER_FLOW',title,lines,commands,notice,careerRevision:c.revision});

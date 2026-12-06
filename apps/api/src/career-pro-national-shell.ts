@@ -144,7 +144,7 @@ export function nationalResultLines(c:engine.KboCareer|engine.UsCareer,result:en
 
 export function proNationalFlow(state:SaveState):FlowScreen|null {
  const c=kboOwner(state);
- if(!c||c.retryPro||['ARCHIVED','RETIRE_CONFIRM','EVENT_DECISION'].includes(c.phaseContext.phase))return null;
+ if(!c||c.retryPro&&c.retryPro.status!=='ACCEPTED'||['ARCHIVED','RETIRE_CONFIRM','EVENT_DECISION'].includes(c.phaseContext.phase))return null;
  const lines:FlowScreen['lines']=[];
  const cmd=(id:string,label:string,type:string,payload:Record<string,unknown>={},confirm?:string):FlowCommand=>({id,label,type:PREFIX+type,payload:{careerRevision:c.revision,...payload},...(confirm?{confirm}:{})});
  const out=(title:string,commands:FlowCommand[]):FlowScreen=>({screenId:'CAREER_FLOW',title,lines,commands,notice:null,careerRevision:c.revision});

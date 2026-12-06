@@ -1,3 +1,19 @@
+# KBO 재도전 계약 수락 후 복귀
+
+재도전 계약을 수락하면 KBO 공통 Flow에서 프리시즌·명단·일정 확인과 정규시즌 시작을 이어간다. 이전 재도전 영수증은 보존하고 프로 은퇴 확인·취소를 표시한다. API 집중 검사 2건 통과. 복귀 후 다음 무계약에서 재도전을 여는 연결은 코드로 확인했으며 실제 연속 시즌 재현은 남아 있다.
+
+# P11 새 증거로 재개
+
+새 WBC 보고서는 P15 결말부터 이어진 명령·입력·상태 해시와 현재 엔진·규칙·API 및 빌드 파일을 기록한다. AG와 P11은 새 보고서의 출처를 아래 옵션으로 함께 받아 대조한다. P11 체크포인트가 기록한 해시를 출처로 다시 사용하지 않는다. 이전 자료는 원래 옵션으로 검증하며, 당시 출처를 재현할 수 없는 체크포인트는 거부한다. 집중 검사 6건 통과. 새 실제 대회 결과는 대기다.
+
+같은 작업본으로 엔진·규칙을 빌드한 뒤 P15 보고서와 `.rollover-prefix.gz`를 사용한다. 검증 도중 엔진·API 및 빌드 파일을 변경하지 않는다.
+
+현재 분리 작업본은 P02 → P15 성공 뒤 검증 스크립트 4개만 `03a03da`에서 적용하고 WBC → AG → P11을 순차 실행하도록 연결했다. 같은 실행 폴더의 `wbc`, `ag`, `p11`별 `.json`·`.log`·`.exit.txt` 및 `continuation.exit.txt`로 결과를 확인한다. 파일이 생성되기 전엔 성공으로 판단하지 않는다.
+
+1. `node --max-old-space-size=8192 --import tsx scripts/verify-native-kbo-rollover.mjs <P15-prefix.gz> --p15-proof=<P15-proof.gz> --wbc --save-wbc-state=<WBC-state.gz>`의 표준 출력을 WBC 보고서 JSON으로 저장한다.
+2. `node --max-old-space-size=8192 --import tsx scripts/verify-native-kbo-ag.mjs <WBC-state.gz> <AG-checkpoint.gz> --p15-proof=<P15-proof.gz> --wbc-proof=<WBC-proof.json>`으로 아시안게임 복귀를 검증한다.
+3. `node --max-old-space-size=8192 --import tsx scripts/verify-native-kbo-p11.mjs <WBC-state.gz> <AG-checkpoint.gz> <P11-checkpoint.gz> --last-season=2038 --p15-proof=<P15-proof.gz> --wbc-proof=<WBC-proof.json>`으로 실제 차출을 확인한다.
+
 # KBO 구단 정규 진행의 기록 집계 재사용
 
 한 호출에서 리그별 정규 기록을 처음에 한 번 집계하고 추가 확정분은 다음 경기 준비 때 반영한다. 원장이 달라지거나 기존 순서를 재사용할 수 없는 경우에는 다시 집계한다. 실제 20경기·10호출 전후 상태와 명령 추적이 일치했다. 상태 SHA-256은 `3f0a5820f818916454c995641f48a17e9508afbfbe934c08f1f4ef986e2beaff`다. 집중 검사 24건과 엔진 타입 검사 통과. 전체 시즌 소요 시간은 미측정이다.
