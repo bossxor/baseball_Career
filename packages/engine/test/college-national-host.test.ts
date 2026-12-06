@@ -14,7 +14,8 @@ function regularHost(){
 
 test('owned NPC run matches every detached JSON step and clones the full club root once for twenty games',()=>{
  const {owner,host,target}=regularHost(),before=canonicalJson(host);
- let expected=host,reason='',steps=0;
+ let expected=host,steps=0;
+ let reason:string;
  do{const result=advanceNpcLeagueHost(JSON.parse(JSON.stringify(expected)) as typeof host,expected.revision,owner,target);expected=result.host;reason=result.stopReason;steps++;}while(continuable.includes(reason)&&steps<100);
  assert.equal(reason,'TARGET_REACHED');assert.equal(Object.keys(expected.game.records.games).length,20);
  const clone=globalThis.structuredClone;let rootClones=0,callbacks=0,result:ReturnType<typeof advanceNpcLeagueHostRun>;
