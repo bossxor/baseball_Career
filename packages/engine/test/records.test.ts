@@ -3,8 +3,20 @@ import test from 'node:test';
 import {createGame,runGameChunk,canonicalJson} from '../src/game.js';
 import {game} from './fixtures.js';
 import {buildGameContribution,identityPlayRecords,putGameContribution,emptyRecordLedger,recordTotals,splitPitchingRates,directDuelOutcome,assertContributionSplits} from '../src/records.js';
+import {appendRecordTotals} from '../src/records.js';
+import * as publicEngine from '../src/index.js';
+import * as recordExports from '../src/records.js';
 const final=(seed='record42')=>runGameChunk(createGame(game(seed))).state;
 const scope={seasonKey:'2027',leagueKey:'HS',phase:'REGULAR' as const};
+test('private additive totals match every full record group and keep the existing public exports',()=>{
+ const first=buildGameContribution(final('totals-first'),scope,1),second=buildGameContribution(final('totals-second'),scope,2);
+ second.gameKey='second';
+ const ledger={revision:2,games:{[first.gameKey]:first,[second.gameKey]:second}},totals=recordTotals({revision:1,games:{[first.gameKey]:first}},scope);
+ appendRecordTotals(totals,second);totals.revision=ledger.revision;
+ assert.deepEqual(totals,recordTotals(ledger,scope));
+ for(const name of ['emptyRecordLedger','identityPlayRecords','buildGameContribution','assertContributionSplits','putGameContribution','recordTotals','splitPitchingRates','directDuelOutcome'] as const)assert.equal(publicEngine[name],recordExports[name]);
+ assert.equal(Object.hasOwn(publicEngine,'appendRecordTotals'),false);
+});
 test('122: v2 identity snapshots self-contained from immutable game input and switch hitter opposite side',()=>{
   const source=final(),records=identityPlayRecords(source);assert.equal(records.length,source.plays.length);
   for(const record of records) {assert.equal(record.logSchemaVersion,2);assert.ok(['R','L'].includes(record.effectiveBatSide));assert.ok(record.pitcherFormAtTime);if(record.batterBatsAtTime==='S')assert.notEqual(record.effectiveBatSide,record.pitcherThrowsAtTime);}

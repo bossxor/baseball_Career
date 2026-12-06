@@ -11,7 +11,8 @@ import { createKboCompetitionGameWorld, projectKboCompetitionGameWorld } from '.
 import { closeKboCompetitionDay, createKboDayLedger } from './kbo-day.js';
 import type { KboLeagueKey } from './kbo-day.js';
 import type { ScheduledGame } from './schedule.js';
-import { recordTotals } from './records.js';
+import { appendRecordTotals, recordTotals } from './records.js';
+import type { GameContribution, RecordTotals } from './records.js';
 
 export type KboClubProgressStop = 'CHUNK_LIMIT' | 'ENGINE_LIMIT' | 'DAY_CLOSED' | 'HEALTH_CHANGE' | 'SEASON_REVIEW' | 'LINEUP_INVALID' | 'BULLPEN_INVALID' | 'ROSTER_BLOCKED' | 'CONTRACT_EXPIRED';
 export interface KboClubProgressResult { game: KboClubGame; stopReason: KboClubProgressStop; plateAppearances: number; completedInnings: number; daysClosed: number }
@@ -33,9 +34,8 @@ export function kboClubGameContext(g: KboClubGame, leagueKey: KboLeagueKey): Hig
   return buildKboClubGameContext(g, leagueKey, createKboCompetitionGameWorld(g.world, leagueKey, '',g.sangmu));
 }
 
-function buildKboClubGameContext(g: KboClubGame, leagueKey: KboLeagueKey, world: CompetitionGameWorld): HighSchoolGameContext {
+function buildKboClubGameContext(g: KboClubGame, leagueKey: KboLeagueKey, world: CompetitionGameWorld, season = recordTotals(g.records, { leagueKey, phase: 'REGULAR', seasonKey: g.world.seasonKey })): HighSchoolGameContext {
   const starters: Record<string, string> = Object.create(null) as Record<string, string>;
-  const season = recordTotals(g.records, { leagueKey, phase: 'REGULAR', seasonKey: g.world.seasonKey });
   for (const club of world.schools) {
     const available = club.roster.filter(k => world.players[k]!.kind === 'PITCHER' && !Object.hasOwn(g.health.injuries, k)).sort();
     const rotation = available.filter(k => world.players[k]!.position === 'SP'), pool = rotation.length ? rotation : available;
@@ -68,6 +68,19 @@ export function advanceKboClubGameStep(source: KboClubGame, expectedRevision: nu
   if (source.phase !== 'SEASON_PROGRESS' || !source.days || !source.progress) throw new RangeError('INVALID_CLUB_PHASE');
   if (!Number.isSafeInteger(maxDays) || maxDays < 1 || maxDays > 7) throw new RangeError('INVALID_ADVANCE_DAYS');
   const game = owned ? source : measureEngineClone(source), progress = game.progress!, last = Math.max(...allDays(game)), mine = new Set(game.world.clubs.find(c => c.id === game.userClubId)!.roster);
+  const totals = new Map<KboLeagueKey, { value: RecordTotals; additions: GameContribution[] }>();
+  let totalsSource = game.records, totalsRevision = game.records.revision, totalsSeason = game.world.seasonKey;
+  const context = (leagueKey: KboLeagueKey, world: CompetitionGameWorld) => {
+    if (totalsSource !== game.records || totalsRevision !== game.records.revision || totalsSeason !== game.world.seasonKey) totals.clear();
+    let cached = totals.get(leagueKey);
+    if (!cached) { cached = { value: recordTotals(game.records, { leagueKey, phase: 'REGULAR', seasonKey: game.world.seasonKey }), additions: [] }; totals.set(leagueKey, cached); }
+    // Keep the full reader's failure timing: consume additions only at the next preparation.
+    for (const row of cached.additions) appendRecordTotals(cached.value, row);
+    cached.additions = [];
+    cached.value.revision = game.records.revision;
+    totalsSource = game.records; totalsRevision = game.records.revision; totalsSeason = game.world.seasonKey;
+    return buildKboClubGameContext(game, leagueKey, world, cached.value);
+  };
   const days = new Map<number, ReturnType<typeof scheduledOnDay>>();
   const queue = (day: number) => {
     let scheduled = days.get(day);
@@ -93,7 +106,7 @@ export function advanceKboClubGameStep(source: KboClubGame, expectedRevision: nu
       }
       if (next) {
         const world = projectKboCompetitionGameWorld(game.world, next.leagueKey, '',game.sangmu);
-        progress.pendingGame = { leagueKey: next.leagueKey, job: prepareSchoolCompetitionGame(world, game.records, next.game, buildKboClubGameContext(game, next.leagueKey, world)) };
+        progress.pendingGame = { leagueKey: next.leagueKey, job: prepareSchoolCompetitionGame(world, game.records, next.game, context(next.leagueKey, world)) };
       }
     }
     if (progress.pendingGame) {
@@ -112,7 +125,16 @@ export function advanceKboClubGameStep(source: KboClubGame, expectedRevision: nu
         else if(temporary)temporary.repertoire=book;
         else game.world.repertoires[key]=book;
       }
+      const row = committed.records.games[scheduled.simulationKey]!;
+      const unchangedSource = totalsSource === game.records && totalsRevision === game.records.revision && totalsSeason === game.world.seasonKey;
+      const keyIndex = Number(scheduled.simulationKey);
+      const reordersHistory = Number.isInteger(keyIndex) && keyIndex >= 0 && keyIndex < 0xFFFFFFFF && String(keyIndex) === scheduled.simulationKey;
+      const appended = !committed.duplicate && committed.records.revision === game.records.revision + 1 && !Object.hasOwn(game.records.games, scheduled.simulationKey) && !reordersHistory;
+      const regularScope = row.scope.leagueKey === pending.leagueKey && row.scope.seasonKey === totalsSeason && row.scope.phase === 'REGULAR';
+      if (!unchangedSource || !appended || !regularScope) totals.clear();
+      else totals.get(pending.leagueKey)?.additions.push(row);
       game.records = committed.records; progress.pendingGame = null;
+      totalsSource = game.records; totalsRevision = game.records.revision; totalsSeason = game.world.seasonKey;
       if (queue(day).length > 0) continue;
     }
     const closed = measureEngine('dayClose', () => {
