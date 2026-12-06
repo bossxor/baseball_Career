@@ -1,9 +1,50 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {enrolledCollegeCareer} from './fixtures.js';
-import {advanceCollegeLeagueHost,advanceNpcLeagueHost,createCollegeLeagueHost,npcHostPostseasonEndDay} from '../src/college-national-host.js';
+import {advanceCollegeLeagueHost,advanceNpcLeagueHost,advanceNpcLeagueHostRun,assertNpcLeagueHost,createCollegeLeagueHost,createNpcLeagueHost,npcHostPostseasonEndDay} from '../src/college-national-host.js';
 import {canonicalJson} from '../src/game.js';
 import {closeKboClubSeason} from '../src/kbo-club-year.js';
+
+const continuable=['CHUNK_LIMIT','DAY_CLOSED','HEALTH_CHANGE','STARTED','POSTSEASON_STARTED','GAME_FINAL','POSTSEASON_COMPLETE','SEASON_REVIEW','YEAR_CLOSED','NEXT_YEAR'];
+function regularHost(){
+ const owner={worldKey:'host-owned-fixed',seed:'host-owned-seed',seasonKey:'2030',playerKey:'own',difficulty:'REALISTIC' as const};
+ const host=createNpcLeagueHost(owner,2030,'calendar-2'),first=Math.min(...[...host.game.schedule.KBO,...host.game.schedule.FUTURES].map(g=>g.worldDay));
+ return {owner,host,target:{seasonKey:owner.seasonKey,stopDay:first+2}};
+}
+
+test('owned NPC run matches every detached JSON step and clones the full club root once for twenty games',()=>{
+ const {owner,host,target}=regularHost(),before=canonicalJson(host);
+ let expected=host,reason='',steps=0;
+ do{const result=advanceNpcLeagueHost(JSON.parse(JSON.stringify(expected)) as typeof host,expected.revision,owner,target);expected=result.host;reason=result.stopReason;steps++;}while(continuable.includes(reason)&&steps<100);
+ assert.equal(reason,'TARGET_REACHED');assert.equal(Object.keys(expected.game.records.games).length,20);
+ const clone=globalThis.structuredClone;let rootClones=0,callbacks=0,result:ReturnType<typeof advanceNpcLeagueHostRun>;
+ globalThis.structuredClone=<T>(value:T,options?:Parameters<typeof clone>[1]):T=>{
+  if(value!==null&&typeof value==='object'&&'creationKey' in value&&'records' in value&&'schedule' in value)rootClones++;
+  return clone(value,options);
+ };
+ try{result=advanceNpcLeagueHostRun(host,host.revision,owner,target,()=>{callbacks++;return true;});}finally{globalThis.structuredClone=clone;}
+ assert.equal(result.stopReason,reason);assert.equal(canonicalJson(result.host),canonicalJson(expected));
+ assert.equal(rootClones,1);assert.equal(callbacks,steps-1);assert.equal(canonicalJson(host),before);
+ assertNpcLeagueHost(result.host,owner,result.host.revision);
+ const key=Object.keys(result.host.game.world.players)[0]!;result.host.game.world.players[key]!.fatigue++;
+ assert.equal(canonicalJson(host),before);
+});
+
+test('owned NPC run preserves callback budget, JSON resume, terminal stop and failure atomicity',()=>{
+ const {owner,host,target}=regularHost(),before=canonicalJson(host);let expected=host,reason='';
+ for(let i=0;i<3;i++){const result=advanceNpcLeagueHost(expected,expected.revision,owner,target);expected=result.host;reason=result.stopReason;}
+ let checks=0;const partial=advanceNpcLeagueHostRun(host,host.revision,owner,target,()=>++checks<3);
+ assert.equal(partial.stopReason,reason);assert.equal(canonicalJson(partial.host),canonicalJson(expected));assert.equal(checks,3);
+ const restored=JSON.parse(JSON.stringify(partial.host)) as typeof host;
+ const resumed=advanceNpcLeagueHostRun(restored,restored.revision,owner,target,()=>true);
+ const full=advanceNpcLeagueHostRun(host,host.revision,owner,target,()=>true);
+ assert.equal(canonicalJson(resumed.host),canonicalJson(full.host));assert.equal(resumed.stopReason,'TARGET_REACHED');
+ assert.equal(advanceNpcLeagueHostRun(resumed.host,resumed.host.revision,owner,target,()=>{throw new Error('terminal callback');}).host,resumed.host);
+ assert.throws(()=>advanceNpcLeagueHostRun(host,host.revision+1,owner,target,()=>true),/STALE/);
+ assert.throws(()=>advanceNpcLeagueHostRun({...host,ownerPlayerKey:'foreign'},host.revision,owner,target,()=>true),/STALE/);
+ let callbacks=0;assert.throws(()=>advanceNpcLeagueHostRun(host,host.revision,owner,target,()=>{if(++callbacks===2)throw new Error('abort');return true;}),/abort/);
+ assert.equal(canonicalJson(host),before);
+});
 
 test('college NPC host starts at the actual school origin and advances only owned league state',()=>{
  const c=enrolledCollegeCareer(),before=canonicalJson(c),host=createCollegeLeagueHost(c,c.revision),school=c.previousSeasons!.find(s=>s.world.leagueKey===undefined)!;

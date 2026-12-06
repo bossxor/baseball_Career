@@ -59,10 +59,15 @@ const queue = (g: KboClubGame, day: number): { leagueKey: KboLeagueKey; game: Sc
 /** Bounded worker like the career one: plays the date's KBO then Futures games for the whole league in safe chunks, closes
  * the day once for every club, and stops when one of my club's players is hurt or recovers (05: 부상 자동 중지). */
 export function advanceKboClubGame(source: KboClubGame, expectedRevision: number, maxDays = 1): KboClubProgressResult {
+  return advanceKboClubGameStep(source, expectedRevision, maxDays, false);
+}
+
+/** Internal host-run step. Only a request's already detached draft may be reused. */
+export function advanceKboClubGameStep(source: KboClubGame, expectedRevision: number, maxDays: number, owned: boolean): KboClubProgressResult {
   assertRevision(source, expectedRevision);
   if (source.phase !== 'SEASON_PROGRESS' || !source.days || !source.progress) throw new RangeError('INVALID_CLUB_PHASE');
   if (!Number.isSafeInteger(maxDays) || maxDays < 1 || maxDays > 7) throw new RangeError('INVALID_ADVANCE_DAYS');
-  const game = measureEngineClone(source), progress = game.progress!, last = Math.max(...allDays(game)), mine = new Set(game.world.clubs.find(c => c.id === game.userClubId)!.roster);
+  const game = owned ? source : measureEngineClone(source), progress = game.progress!, last = Math.max(...allDays(game)), mine = new Set(game.world.clubs.find(c => c.id === game.userClubId)!.roster);
   let plateAppearances = 0, completedInnings = 0, daysClosed = 0;
   const finish = (stopReason: KboClubProgressStop): KboClubProgressResult => { game.revision++; return { game, stopReason, plateAppearances, completedInnings, daysClosed }; };
   const block = clubSeasonBlock(game);

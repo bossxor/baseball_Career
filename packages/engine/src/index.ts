@@ -125,7 +125,8 @@ export * from './kbo-transfer-registration.js';
 
 export * from './kbo-offseason-exit.js';
 export * from './kbo-club-game.js';
-export * from './kbo-club-progress.js';
+export {startKboClubSeason,kboClubGameContext,advanceKboClubGame,clubSeasonBlock} from './kbo-club-progress.js';
+export type {KboClubProgressStop,KboClubProgressResult} from './kbo-club-progress.js';
 export * from './kbo-club-import.js';
 export * from './kbo-club-year.js';
 export * from './kbo-club-manage.js';
@@ -201,7 +202,7 @@ export type {UsNationalPhase,UsNationalLedger,UsNationalSession,UsNationalHostHa
 
 export {collegeNationalCandidates,openCollegeNationalSelection,respondCollegeNationalCallup,assertCollegeNationalResponseDeadline,startCollegeNationalTournament,prepareCollegeNationalMatch,advanceCollegeNationalMatch,closeCollegeNationalDay,assertCollegeNationalState,confirmCollegeNationalEligibility,resolveCollegeNationalEvent,returnCollegeNationalTournament,confirmCollegeAthleteService,advanceCollegeAthleteDutySeason} from './college-national.js';
 export type {CollegeNationalPhase,CollegeNationalLedger,CollegeNationalSession,CollegeNationalSources} from './college-national.js';
-export {createCollegeLeagueHost,advanceCollegeLeagueHost,isCollegeLeagueHost,assertNpcLeagueHost,createNpcLeagueHost,advanceNpcLeagueHost,npcHostPostseasonEndDay} from './college-national-host.js';
+export {createCollegeLeagueHost,advanceCollegeLeagueHost,isCollegeLeagueHost,assertNpcLeagueHost,createNpcLeagueHost,advanceNpcLeagueHost,advanceNpcLeagueHostRun,npcHostPostseasonEndDay} from './college-national-host.js';
 export type {CollegeLeagueHost,NpcLeagueOwner} from './college-national-host.js';
 
 export {resolveProHiddenTraitNotice} from './pro-trait-notices.js';

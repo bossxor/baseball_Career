@@ -18,6 +18,20 @@ test('US national Flow starts WBC with the actual stored NPC host and validates 
  const created=applyEngineCommand(raw,command(create.type,create.payload));
  assert.ok(engine.isCollegeLeagueHost(created.nextState.collegeNationalHost));
  assert.equal(created.nextState.collegeNationalHost.game.world.seasonKey,c.amateurHistory.world.seasonKey);
+ const createdHost=created.nextState.collegeNationalHost;
+ const advance=careerFlowScreen(created.nextState).commands[0]!;
+ assert.equal(advance.type,'CAREER_US_NATIONAL_HOST_ADVANCE');
+ const previousBudget=process.env.PLAYBALL_SPAN_BUDGET_MS;
+ process.env.PLAYBALL_SPAN_BUDGET_MS='0';
+ try {
+  const progressed=applyEngineCommand(created.nextState,command(advance.type,advance.payload));
+  const expected=engine.advanceNpcLeagueHost(createdHost,createdHost.revision,engine.usNationalNpcOwner(c),{seasonKey:c.world.seasonKey,stopDay:null});
+  assert.equal(engine.canonicalJson(progressed.nextState.collegeNationalHost),engine.canonicalJson(expected.host));
+  assert.equal(progressed.summary.stopReason,expected.stopReason);
+ } finally {
+  if(previousBudget===undefined)delete process.env.PLAYBALL_SPAN_BUDGET_MS;
+  else process.env.PLAYBALL_SPAN_BUDGET_MS=previousBudget;
+ }
  // Controlled target preseason host isolates the public entry/selection path from replaying an entire prior year.
  const host=engine.createNpcLeagueHost(engine.usNationalNpcOwner(c),Number(c.world.seasonKey),'calendar-2');
  const state:SaveState={...raw,collegeNationalHost:host};
