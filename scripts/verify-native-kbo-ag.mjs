@@ -1,7 +1,4 @@
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
-import { gunzipSync } from 'node:zlib';
 import { applyKboNational, kboNationalStopDay, proNationalFlow } from '../apps/api/src/career-pro-national-shell.ts';
 import { canonicalSha256 as hash } from '../packages/engine/src/canonical-seal.ts';
 import { advanceKboCareerRun, startKboRegularSeason } from '../packages/engine/src/kbo-progress.ts';
@@ -10,28 +7,21 @@ import { auditCareerNationalDays } from '../packages/engine/src/national-day-aud
 import { advanceCareerNationalMatch, closeCareerNationalDay, prepareCareerNationalMatch } from '../packages/engine/src/national-progress.ts';
 import { resolveBlockingEvent } from './m2-native-pitcher.mjs';
 import { loadPitcherCheckpoint, savePitcherCheckpoint } from './m2-pitcher-checkpoint.mjs';
+import {readNativeProof,verifyNativeP15,verifyWbcPrefix,nativeContinuationHash,nativeKboRuntimeManifest} from './native-kbo-proof.mjs';
 
-const [prefixPath, checkpointPath] = process.argv.slice(2);
+const args=process.argv.slice(2);
+const [prefixPath, checkpointPath] = args.filter(arg=>!arg.startsWith('--'));
 assert.ok(prefixPath && checkpointPath, 'Usage: node --import tsx scripts/verify-native-kbo-ag.mjs <WBC state.gz> <AG checkpoint.gz>');
-const sourceProof = 'docs/implementation/evidence/M2-20261127-native-wbc-preseason.json';
-const wbc = JSON.parse(readFileSync(sourceProof, 'utf8'));
-const initial = JSON.parse(gunzipSync(readFileSync(prefixPath)));
-const prefixHash = wbc.receipts.at(-1).resultHash;
-assert.equal(hash(initial), prefixHash);
+const sourceProof=args.find(arg=>arg.startsWith('--wbc-proof='))?.slice('--wbc-proof='.length)??'docs/implementation/evidence/M2-20261127-native-wbc-preseason.json';
+const p15ProofPath=args.find(arg=>arg.startsWith('--p15-proof='))?.slice('--p15-proof='.length)??'docs/implementation/evidence/M2-20261126-P15-native-season.json.gz';
+const wbc=readNativeProof(sourceProof),p15=readNativeProof(p15ProofPath),initial=readNativeProof(prefixPath);
+const explicitProof=args.some(arg=>arg.startsWith('--wbc-proof=')||arg.startsWith('--p15-proof='));
+const {slice,verdict}=verifyNativeP15(p15,{productionOnly:!explicitProof&&wbc.linkage?.version!==1});
+const context=verifyWbcPrefix(wbc,p15,slice,verdict,initial,{requireFresh:explicitProof}),prefixHash=context.prefixHash;
 assert.equal(initial.world.seasonKey, '2034');
 assert.ok(initial.national.returnedCompetitions.some(id => initial.national.competitions.find(r => r.competitionId === id)?.tournament === 'WBC'));
 
-const p15 = JSON.parse(gunzipSync(readFileSync('docs/implementation/evidence/M2-20261126-P15-native-season.json.gz')));
-const sha = file => createHash('sha256').update(readFileSync(file)).digest('hex');
-for (const row of p15.sourceManifest.filter(row => /^packages\/(engine|rules)\/src\//.test(row.file))) {
-  assert.equal(sha(row.file), row.sha256, row.file);
-}
-const sourceHash = hash({
-  prefixHash, engineSources: p15.sourceManifestHash,
-  verifier: sha('scripts/verify-native-kbo-ag.mjs'),
-  calendarBoundary: sha('apps/api/src/career-pro-national-shell.ts'),
-  eventResolver: sha('scripts/m2-native-pitcher.mjs'),
-});
+const sourceHash=nativeContinuationHash('AG',context,p15);
 const checkpoint = { path: checkpointPath, sourceHash };
 const creation = 'KBO_2034_AFTER_WBC';
 const resumed = loadPitcherCheckpoint(checkpoint, creation, initial);
@@ -119,9 +109,11 @@ const scored = selection.scores.find(row => row.playerKey === state.protagonistK
 const benefit = state.national.benefits.some(row => row.competitionId === result.competitionId);
 assert.ok(!benefit || result.officialAppearance && result.medal === 'GOLD');
 assert.equal(trace.rows[0].sourceHash, prefixHash);
+assert.deepEqual(nativeKboRuntimeManifest(),context.runtimeManifest,'AG source changed during execution');
 savePitcherCheckpoint(checkpoint, creation, trace, { phase: state.phaseContext.phase, completed: true });
 console.log(JSON.stringify({
-  scope: 'ACTUAL_KBO_AND_AG_FROM_VERIFIED_WBC_RETURN', sourceProof, prefixHash,
+  scope: 'ACTUAL_KBO_AND_AG_FROM_VERIFIED_WBC_RETURN', sourceProof, p15ProofPath, prefixHash,
+  sourceManifest:context.runtimeManifest,sourceManifestHash:hash(context.runtimeManifest),prefixProofHash:context.wbcProofHash,receiptsHash:hash(trace.rows),
   ag: { registered: result.registered, appeared: result.officialAppearance, finalRank: result.finalRank, medal: result.medal,
     games: result.gameKeys.length, closedDays: bracket.dayReceipts.length, candidate: scored?.score ?? null, benefit },
   returnedDay: state.phaseContext.nextWorldDay, commandCount: trace.rows.length, finalStateHash: trace.rows.at(-1).resultHash, receipts: trace.rows,

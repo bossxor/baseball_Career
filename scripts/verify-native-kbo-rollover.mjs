@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
-import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
-import { gunzipSync, gzipSync } from 'node:zlib';
+import { writeFileSync } from 'node:fs';
+import { gzipSync } from 'node:zlib';
 import { canonicalSha256 as hash } from '../packages/engine/src/canonical-seal.ts';
 import { resolveCareerAgentEvent } from '../packages/engine/src/career-agent.ts';
 import { acceptKboRenewal } from '../packages/engine/src/kbo-renewal.ts';
@@ -11,7 +10,8 @@ import { confirmKboOpeningRoster } from '../packages/engine/src/kbo-opening-rost
 import { confirmKboSeasonSchedule } from '../packages/engine/src/kbo-schedule.ts';
 import { kboNationalCandidates } from '../packages/engine/src/kbo-national-selection.ts';
 import { createNationalSelection } from '../packages/engine/src/national-selection.ts';
-import { PITCHER_CREATIONS, nativeSliceVerdict } from './m2-native-paths.mjs';
+import { PITCHER_CREATIONS } from './m2-native-paths.mjs';
+import {readNativeProof,verifyNativeP15,nativeKboRuntimeManifest,p15ProofLink,verifyNativeReceiptChain} from './native-kbo-proof.mjs';
 import { loadPitcherCheckpoint } from './m2-pitcher-checkpoint.mjs';
 import { applyKboNational, proNationalFlow } from '../apps/api/src/career-pro-national-shell.ts';
 import { advanceCareerNationalMatch, closeCareerNationalDay, prepareCareerNationalMatch } from '../packages/engine/src/national-progress.ts';
@@ -21,28 +21,14 @@ import { auditCareerNationalDays } from '../packages/engine/src/national-day-aud
 const args = process.argv.slice(2);
 const withWbc = args.includes('--wbc');
 const wbcStatePath = args.find(arg => arg.startsWith('--save-wbc-state='))?.slice('--save-wbc-state='.length);
-const [checkpointPath, archivePath = 'docs/implementation/evidence/M2-20261126-P15-native-season.json.gz'] = args.filter(arg => !arg.startsWith('--'));
+const [checkpointPath, positionalProofPath] = args.filter(arg => !arg.startsWith('--'));
+const explicitProofPath=args.find(arg=>arg.startsWith('--p15-proof='))?.slice('--p15-proof='.length)??positionalProofPath;
+const archivePath=explicitProofPath??'docs/implementation/evidence/M2-20261126-P15-native-season.json.gz';
 assert.ok(!wbcStatePath || withWbc, 'WBC state export requires --wbc');
 assert.ok(checkpointPath, 'Usage: node --import tsx scripts/verify-native-kbo-rollover.mjs <P15 checkpoint.gz> [P15 proof.gz]');
-const proof = JSON.parse(gunzipSync(readFileSync(archivePath)));
-const slice = proof.slices.find(row => row.id === 'P15-native-season-renewal-and-counter');
-const required = ['START_KBO_SEASON', 'CLOSE_KBO_SEASON', 'OFFER_KBO_RENEWAL', 'OPEN_CAREER_AGENT_EVENTS', 'REQUEST_SALARY_COUNTER', 'ACCEPT_KBO_RENEWAL'];
-assert.equal(proof.sourceDrift, null);
-assert.equal(hash(proof.sourceManifest), proof.sourceManifestHash);
-assert.ok(slice);
-const verdict = nativeSliceVerdict(slice, required, hash);
-assert.ok(verdict.ok, verdict.problem);
-const production = proof.sourceManifest.filter(({ file }) => /^packages\/(engine|rules)\/src\//.test(file));
-const currentPaths = ['engine', 'rules'].flatMap(packageName => {
-  const directory = `packages/${packageName}/src`;
-  return readdirSync(directory, { recursive: true, withFileTypes: true })
-    .filter(entry => entry.isFile() && /\.(ts|json)$/.test(entry.name))
-    .map(entry => `${entry.parentPath}/${entry.name}`.replaceAll('\\', '/'));
-});
-assert.deepEqual([...currentPaths].sort(), production.map(row => row.file).sort());
-for (const { file, sha256 } of production) {
-  assert.equal(createHash('sha256').update(readFileSync(file)).digest('hex'), sha256, file);
-}
+const proof = readNativeProof(archivePath);
+const {slice,verdict}=verifyNativeP15(proof,{productionOnly:explicitProofPath===undefined});
+const sourceManifest=nativeKboRuntimeManifest();
 
 const creation = slice.prefix.creation;
 const restored = loadPitcherCheckpoint({ path: checkpointPath, sourceHash: proof.sourceManifestHash }, creation, PITCHER_CREATIONS[creation]());
@@ -73,7 +59,7 @@ const oldRecordsHash = hash(before.records);
 const ready = kboYearTransitionReadiness(before);
 assert.equal(ready.ready, true);
 const receipts = [];
-function publish(command, run, { recordMatches = false, batched = false } = {}) {
+function publish(command, run, { recordMatches = false, batched = false, input = {} } = {}) {
   const source = state;
   const sourceHash = hash(source);
   state = run(source, source.revision);
@@ -81,7 +67,7 @@ function publish(command, run, { recordMatches = false, batched = false } = {}) 
   else assert.equal(state.revision, source.revision + 1, command);
   assert.equal(hash(source), sourceHash, command);
   if (!recordMatches) assert.equal(hash(state.records), hash(source.records), command);
-  receipts.push({ command, sourceRevision: source.revision, sourceHash, resultRevision: state.revision, resultHash: hash(state) });
+  receipts.push({ command, input:structuredClone(input), inputHash:hash(input), sourceRevision: source.revision, sourceHash, resultRevision: state.revision, resultHash: hash(state) });
 }
 publish('START_NEXT_KBO_SEASON', startNextKboSeason);
 const key = before.protagonistKey;
@@ -101,7 +87,7 @@ assert.deepEqual(state.proSeasons.at(-1).postseason, before.postseason);
 function takeNational(id) {
   const command = proNationalFlow({ schemaVersion: 1, career: state })?.commands.find(choice => choice.id === id);
   assert.ok(command, 'Expected national flow command ' + id);
-  publish(command.type + ':' + id, c => applyKboNational({ schemaVersion: 1, career: c }, command).nextState.career);
+  publish(command.type + ':' + id, c => applyKboNational({ schemaVersion: 1, career: c }, command).nextState.career,{input:command.payload});
 }
 
 function playWbc() {
@@ -128,7 +114,7 @@ function playWbc() {
         next = out.career;
       }
       return closeCareerNationalDay(next, next.revision, day);
-    }, { recordMatches: true, batched: true });
+    }, { recordMatches: true, batched: true, input:{day} });
     if (state.events.some(e => e.definitionId === 'E46' && e.status === 'OPEN' && e.evidence.fields.competitionId === competitionId)) takeNational('ACK_EVENT');
     console.error(JSON.stringify({ tournament: 'WBC', day, finalGames: bracket(state).results.length }));
   }
@@ -169,9 +155,13 @@ if (ag) {
    role: slot?.role ?? null, score: own?.score ?? null, performanceSeason: own?.performanceSeason ?? null };
  assert.equal(hash(state), receipts.at(-1).resultHash);
 }
+assert.deepEqual(nativeKboRuntimeManifest(),sourceManifest,'Rollover source changed during execution');
+verifyNativeReceiptChain(receipts,verdict.finalStateHash,before.revision,{requireInputs:true});
 if (wbcStatePath) writeFileSync(wbcStatePath, gzipSync(JSON.stringify(state), { level: 1 }), { flag: 'wx' });
 
-console.log(JSON.stringify({ scope: 'NATIVE_KBO_YEAR_ROLLOVER_AND_SCHEDULE_PUBLICATION', fromSeason: before.world.seasonKey, toSeason: state.world.seasonKey,
+console.log(JSON.stringify({ scope: 'NATIVE_KBO_YEAR_ROLLOVER_AND_SCHEDULE_PUBLICATION', linkage:{version:1,p15:p15ProofLink(proof,slice,verdict)},
+  sourceManifest,sourceManifestHash:hash(sourceManifest),receiptsHash:hash(receipts),initialStateHash:verdict.finalStateHash,finalStateHash:hash(state),
+  fromSeason: before.world.seasonKey, toSeason: state.world.seasonKey,
   archivedReceipts: verdict.commands, resumedReceipts: restored.rows.length, archivedFinalHash: verdict.finalStateHash,
   oldRecordsHash, contractSalaryWon: contract.annualSalaryWon, age: state.world.players[key].age, phase: state.phaseContext.phase,
   schedule: { kbo: schedule.leagues.KBO.length, futures: schedule.leagues.FUTURES.length },
