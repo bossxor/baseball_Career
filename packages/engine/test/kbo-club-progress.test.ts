@@ -96,3 +96,26 @@ test('regular worker keeps projected players and books detached and checks the p
   assert.throws(() => advanceKboClubGame(roundTrip(next), next.revision), /STALE_SCHOOL_GAME/);
   assert.equal(canonicalJson(next), changed);
 });
+
+test('regular date queues preserve league and logical-key order for unsorted schedules through JSON resumes', () => {
+  const source = startKboClubSeason(fresh(), 0), shuffled = roundTrip(source), first = source.progress!.nextWorldDay;
+  shuffled.schedule.KBO = [...shuffled.schedule.KBO].reverse();
+  shuffled.schedule.FUTURES = [...shuffled.schedule.FUTURES].reverse();
+  const expected = run(source, 1), actual = run(shuffled, 1);
+  assert.equal(canonicalJson({ ...actual, schedule: expected.schedule }), canonicalJson(expected));
+  const order = (['KBO', 'FUTURES'] as const).flatMap(leagueKey => source.schedule[leagueKey]
+    .filter(game => game.worldDay === first).map(game => ({ leagueKey, key: game.simulationKey })))
+    .sort((a, b) => a.leagueKey === b.leagueKey ? (a.key < b.key ? -1 : 1) : (a.leagueKey < b.leagueKey ? -1 : 1));
+  assert.deepEqual(Object.keys(actual.records.games), order.map(row => row.key));
+});
+
+test('a JSON-resumed pending game still rejects its changed schedule without mutating the source', () => {
+  const started = startKboClubSeason(fresh(), 0), source = roundTrip(advanceKboClubGame(started, started.revision).game);
+  const pending = source.progress!.pendingGame!;
+  assert.ok(pending);
+  const scheduled = source.schedule[pending.leagueKey].find(game => game.simulationKey === pending.job.game.input.simulationKey)!;
+  scheduled.worldDay++;
+  const before = canonicalJson(source);
+  assert.throws(() => advanceKboClubGame(source, source.revision), /SCHOOL_SCHEDULE_MISMATCH/);
+  assert.equal(canonicalJson(source), before);
+});

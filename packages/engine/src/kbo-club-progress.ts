@@ -52,8 +52,8 @@ function buildKboClubGameContext(g: KboClubGame, leagueKey: KboLeagueKey, world:
     recentPitchingOuts: Object.fromEntries(Object.entries(season.pitching).map(([k, p]) => [k, p.outs])), traits: {}, approaches: {},
   };
 }
-const queue = (g: KboClubGame, day: number): { leagueKey: KboLeagueKey; game: ScheduledGame }[] =>
-  LEAGUES.flatMap(leagueKey => g.schedule[leagueKey].filter(x => x.worldDay === day && !Object.hasOwn(g.records.games, x.simulationKey)).map(game => ({ leagueKey, game })))
+const scheduledOnDay = (g: KboClubGame, day: number): { leagueKey: KboLeagueKey; game: ScheduledGame }[] =>
+  LEAGUES.flatMap(leagueKey => g.schedule[leagueKey].filter(x => x.worldDay === day).map(game => ({ leagueKey, game })))
     .sort((a, b) => (a.leagueKey === b.leagueKey ? (a.game.simulationKey < b.game.simulationKey ? -1 : 1) : (a.leagueKey < b.leagueKey ? -1 : 1)));
 
 /** Bounded worker like the career one: plays the date's KBO then Futures games for the whole league in safe chunks, closes
@@ -68,6 +68,13 @@ export function advanceKboClubGameStep(source: KboClubGame, expectedRevision: nu
   if (source.phase !== 'SEASON_PROGRESS' || !source.days || !source.progress) throw new RangeError('INVALID_CLUB_PHASE');
   if (!Number.isSafeInteger(maxDays) || maxDays < 1 || maxDays > 7) throw new RangeError('INVALID_ADVANCE_DAYS');
   const game = owned ? source : measureEngineClone(source), progress = game.progress!, last = Math.max(...allDays(game)), mine = new Set(game.world.clubs.find(c => c.id === game.userClubId)!.roster);
+  const days = new Map<number, ReturnType<typeof scheduledOnDay>>();
+  const queue = (day: number) => {
+    let scheduled = days.get(day);
+    if (!scheduled) { scheduled = scheduledOnDay(game, day); days.set(day, scheduled); }
+    return scheduled.filter(row => !Object.hasOwn(game.records.games, row.game.simulationKey));
+  };
+  let sangmuScheduled: boolean | undefined;
   let plateAppearances = 0, completedInnings = 0, daysClosed = 0;
   const finish = (stopReason: KboClubProgressStop): KboClubProgressResult => { game.revision++; return { game, stopReason, plateAppearances, completedInnings, daysClosed }; };
   const block = clubSeasonBlock(game);
@@ -77,8 +84,8 @@ export function advanceKboClubGameStep(source: KboClubGame, expectedRevision: nu
     const day = progress.nextWorldDay;
     if (day > last) return review();
     if (!progress.pendingGame) {
-      if(game.sangmu?.emergency&&game.schedule.FUTURES.some(g=>g.homeTeamKey==='SANGMU'||g.awayTeamKey==='SANGMU'))game.sangmu=reconcileSangmuEmergency(game.world,game.sangmu,game.health,day);
-      const next = queue(game, day)[0];
+      if(game.sangmu?.emergency&&(sangmuScheduled??=game.schedule.FUTURES.some(g=>g.homeTeamKey==='SANGMU'||g.awayTeamKey==='SANGMU')))game.sangmu=reconcileSangmuEmergency(game.world,game.sangmu,game.health,day);
+      const next = queue(day)[0];
       // 05: validate before every game; an invalid hand-made lineup stops here instead of being replaced silently.
       if (next && next.leagueKey === 'KBO' && (next.game.homeTeamKey === game.userClubId || next.game.awayTeamKey === game.userClubId)) {
         if (game.lineup && validateClubLineup(game, game.lineup.draft).length) return finish('LINEUP_INVALID');
@@ -106,7 +113,7 @@ export function advanceKboClubGameStep(source: KboClubGame, expectedRevision: nu
         else game.world.repertoires[key]=book;
       }
       game.records = committed.records; progress.pendingGame = null;
-      if (queue(game, day).length > 0) continue;
+      if (queue(day).length > 0) continue;
     }
     const closed = measureEngine('dayClose', () => {
       const result = closeKboCompetitionDay(game.world, game.schedule, '', game.records, game.health, game.days!, day,game.sangmu);
