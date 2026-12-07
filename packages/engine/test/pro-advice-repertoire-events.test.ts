@@ -84,6 +84,31 @@ test('E19 requires two actual starts; relief outings cannot replace the starting
  assert.ok(refreshProCareerAdvice(c,24).advice!.checkpoints[0]!.candidateIds.includes('E19'));
 });
 
+test('E16 accepts four legal axes including COMMAND and preserves state on invalid focus or stale revision',()=>{
+ let c=ready('PITCHER');
+ for(let day=1;day<=24;day++){
+  closed(c,day);
+  const row=c.records.games['advice-'+day]!,key=c.protagonistKey;
+  row.pitching[key]={...emptyPitching(),BF:5,outs:3,BB:1,games:1,starts:0,starterOuts:0,loadedBF:0,W:0,L:0,SV:0,HLD:0,BS:0,shutouts:0};
+  const split={BF:0,outs:0,AB:0,H:0,TB:0,HR:0,BB:0,HBP:0,K:0};
+  row.pitcherSplits[key]={L:split,R:{...split,BF:5,outs:3,BB:1}};
+ }
+ c=event(c,'E16');
+ const e=c.advice!.notices[0]!,focus=['VELOCITY','STUFF','COMMAND','COMPOSURE'];
+ const input={eventKey:e.eventKey,eventVersion:e.version,command:'CHOOSE_FOCUS',focus},before=canonicalJson(c);
+ assert.throws(()=>resolveProCareerAdviceEvent(c,c.revision-1,input),/REVISION/);
+ for(const invalid of [['VELOCITY','STUFF','STAMINA','COMPOSURE'],['COMMAND','COMMAND','STUFF','COMPOSURE'],['CONTROL','STUFF','VELOCITY','COMPOSURE']])assert.throws(()=>resolveProCareerAdviceEvent(c,c.revision,{...input,focus:invalid}));
+ assert.equal(canonicalJson(c),before);
+ const next=resolveProCareerAdviceEvent(c,c.revision,input).career;
+ assert.equal(next.revision,c.revision+1);
+ assert.deepEqual(next.world.players[c.protagonistKey]!.focus,focus);
+ assert.deepEqual(next.planHistory.at(-1),{completedTeamGames:24,focus,archetype:c.world.players[c.protagonistKey]!.archetype});
+ assert.equal(next.advice!.notices[0]!.status,'RESOLVED');
+ assert.deepEqual(next.records,c.records);assert.deepEqual(next.health,c.health);
+ assert.equal(canonicalJson(c),before);
+ assert.deepEqual(resolveProCareerAdviceEvent(JSON.parse(before),c.revision,input).career,next);
+});
+
 test('general advice uses a separate stream, one uniform eligible draw per24 games, JSON replay and checkpoint idempotence',()=>{
  let c:AdviceCareer=ready();for(let day=1;day<=24;day++)closed(c,day);
  const l=advice(c);let seed=0;while(nextFloat(seedPcg32(BigInt(seed),1n)).value>=.35)seed++;l.rng=seedPcg32(BigInt(seed),1n);c={...c,advice:l};

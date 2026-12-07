@@ -178,7 +178,7 @@ export function resolveProCareerAdviceEvent<T extends AdviceCareer>(c:T,revision
    if(wins)next.world.players[r.key]!.position=role;
    l.roleReviews=[...l.roleReviews,{receiptKey:JSON.stringify(['career-role-review',event.eventKey,revision+1]),eventKey:event.eventKey,seasonKey:c.world.seasonKey,targetRole:role,candidateScore:own,comparedPlayerKey:compare,comparedScore:other,outcome:wins?'ROLE_CHANGED':'OTHER_CANDIDATE',effectiveAfterDay:nextDay(c)-1}];
   }else if(input.command==='CHOOSE_FOCUS'){
-   if(!input.focus||id==='E16'&&!input.focus.includes('CONTROL'))throw new RangeError('FOCUS_SELECTION_REQUIRED');next=changeFocus(next,input.focus);l=next.advice!;
+   if(!input.focus||id==='E16'&&!input.focus.includes('COMMAND'))throw new RangeError('FOCUS_SELECTION_REQUIRED');next=changeFocus(next,input.focus);l=next.advice!;
   }else if(input.command==='REQUEST_REST'){
    if(l.restRequests.some(x=>x.status==='PENDING'))throw new RangeError('REST_ALREADY_PENDING');l.restRequests=[...l.restRequests,{receiptKey:JSON.stringify(['career-rest',event.eventKey,revision+1]),eventKey:event.eventKey,seasonKey:c.world.seasonKey,requestedAfterDay:nextDay(c)-1,status:'PENDING',skippedGameKey:null}];
   }else throw new RangeError('UNSUPPORTED_ADVICE_COMMAND');

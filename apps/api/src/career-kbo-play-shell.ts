@@ -11,6 +11,7 @@ import type {FlowCommand,FlowScreen} from './career-flow-screen.js';
 const fields=new Map<string,readonly string[]>([
  ['RESOLVE_CAMP',['eventKey','eventVersion']],['CONFIRM_PRESEASON',[]],['CONFIRM_ROSTER',[]],['CONFIRM_SCHEDULE',[]],['START',[]],
  ['ADVANCE',['maxDays']],['ADVANCE_SPAN',['span']],['WINDOW',['eventKey','eventVersion','command']],['TRAIN',['choice']],
+ ['CALLUP',['eventKey','eventVersion','command']],
  ['OPEN_CONTRACT_OFFERS',[]],['ACCEPT_RENEWAL',['eventKey','eventVersion','offerKey']],['ACCEPT_OFFSEASON',['eventKey','eventVersion','offerKey']],
  ['SELECT_FA',['eventKey','eventVersion','offerKey']],['ACCEPT_FA',['eventKey','eventVersion','offerKey']],['DECLINE_FA',['eventKey','eventVersion']],
  ['STYLE',['archetype']],['START_POSTSEASON',[]],['ADVANCE_POSTSEASON',[]],['SETTLE_GROWTH',[]],['CLOSE_SEASON',['forfeitUnusedTraining']],['NEXT_YEAR',[]],
@@ -55,6 +56,7 @@ export function applyKboPlay(state:SaveState,command:CommandBody):AppliedCommand
    case 'ADVANCE':{const d=int(p,'maxDays',1);if(d>7)fail('INVALID_PAYLOAD');const r=advanceKboToNationalBoundary(c,rev,d);next=r.career;stopReason=r.stopReason;break;}
    case 'ADVANCE_SPAN':{if(p.span!=='SEASON'&&p.span!=='MONTH')fail('INVALID_PAYLOAD');const r=advanceSpan(c,rev,p.span);next=r.career;stopReason=r.stopReason;spanStop=spanStopOf(p.span,next.phaseContext.phase,r.stopReason,r.monthDone);break;}
    case 'WINDOW':{const cmd=str(p,'command');if(!WINDOW_COMMANDS.includes(cmd))fail('INVALID_PAYLOAD');next=engine.resolveKboWindowEvent(c,rev,{eventKey:str(p,'eventKey'),eventVersion:int(p,'eventVersion',1),command:cmd}).career;break;}
+   case 'CALLUP':{const action=str(p,'command');if(action!=='ACCEPT_CALLUP'&&action!=='DEFER_CALLUP')fail('INVALID_PAYLOAD');next=engine.resolveKboCallup(c,rev,{...event(),command:action});break;}
    case 'TRAIN':next=engine.trainKboCareer(c,rev,choice(p.choice));break;
    case 'OPEN_CONTRACT_OFFERS':next=engine.kboServiceTimeView(c).registrationThresholds.domesticFa.reached?engine.openKboCareerFa(c,rev):engine.offerKboRenewal(c,rev);break;
    case 'ACCEPT_RENEWAL':next=engine.acceptKboRenewal(c,rev,offer());break;
@@ -151,6 +153,11 @@ export function kboPlayFlow(c:engine.KboCareer):FlowScreen|null{
  }
  if(phase.phase==='EVENT_DECISION'){
   const e=c.events.find(x=>x.eventKey===phase.eventKey&&x.status==='OPEN');
+  if(e?.definitionId==='E09'&&phase.resume.phase==='SEASON_PROGRESS'){
+   const labels={ACCEPT_CALLUP:'1군 콜업 수락',DEFER_CALLUP:'퓨처스에 남기'};
+   const commands=(['ACCEPT_CALLUP','DEFER_CALLUP'] as const).filter(action=>e.offeredChoices.includes(action));
+   return out('1군 콜업',commands.map(action=>cmd(action.toLowerCase(),labels[action],'CALLUP',{eventKey:e.eventKey,eventVersion:e.version,command:action})));
+  }
   if(e&&phase.resume.phase==='SEASON_PROGRESS'&&['E41','E43'].includes(e.definitionId)){
    const allowed=e.definitionId==='E41'?['OPEN_STYLE','ACK_EVENT']:['OPEN_TRAINING','DEFER_TRAINING','FORFEIT_TRAINING'];
    return out(e.definitionId==='E43'?'연간 훈련 창':'시즌 중반 점검',e.offeredChoices.filter(x=>allowed.includes(x)).map(command=>cmd(command.toLowerCase(),LABELS[command]!,'WINDOW',{eventKey:e.eventKey,eventVersion:e.version,command},command==='FORFEIT_TRAINING'?'올해 훈련 기회가 사라집니다. 포기할까요?':undefined)),null);
