@@ -21,7 +21,7 @@ export function nativeKboRuntimeManifest(){
   'packages/engine/package.json','packages/rules/package.json',
   'scripts/native-kbo-proof.mjs','scripts/m2-pitcher-checkpoint.mjs','scripts/m2-native-pitcher.mjs',
   'scripts/m2-native-paths.mjs','scripts/verify-native-kbo-rollover.mjs','scripts/verify-native-kbo-ag.mjs',
-  'scripts/verify-native-kbo-p11.mjs','package.json','package-lock.json'];
+  'scripts/verify-native-kbo-p11.mjs','scripts/p11-development-policy.mjs','package.json','package-lock.json'];
  return files.sort().map(file=>({file,sha256:nativeFileHash(file)}));
 }
 

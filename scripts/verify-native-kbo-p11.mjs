@@ -9,7 +9,8 @@ import { closeKboSeason } from '../packages/engine/src/kbo-year-end.ts';
 import { settleKboSeasonGrowth } from '../packages/engine/src/kbo-season-growth.ts';
 import { acceptKboRenewal, kboContractDecisionRequired, offerKboRenewal } from '../packages/engine/src/kbo-renewal.ts';
 import { kboYearTransitionReadiness, startNextKboSeason } from '../packages/engine/src/kbo-year-transition.ts';
-import { confirmKboPreseasonPlan } from '../packages/engine/src/kbo-preseason.ts';
+import { confirmKboPreseasonPlan,setKboPreseasonFocus } from '../packages/engine/src/kbo-preseason.ts';
+import {resolveKboWindowEvent,trainKboCareer} from '../packages/engine/src/kbo-windows.ts';
 import { confirmKboOpeningRoster } from '../packages/engine/src/kbo-opening-roster.ts';
 import { confirmKboSeasonSchedule } from '../packages/engine/src/kbo-schedule.ts';
 import { nextNationalMatch } from '../packages/engine/src/national-bracket.ts';
@@ -18,12 +19,14 @@ import { advanceCareerNationalMatch, closeCareerNationalDay, prepareCareerNation
 import { resolveBlockingEvent } from './m2-native-pitcher.mjs';
 import { loadPitcherCheckpoint, savePitcherCheckpoint } from './m2-pitcher-checkpoint.mjs';
 import {readNativeProof,verifyNativeP15,verifyWbcPrefix,nativeContinuationHash,nativeKboRuntimeManifest,nativeFileHash,nativeP11Observations} from './native-kbo-proof.mjs';
+import {p11DevelopmentOption,p11DevelopmentAction,p11DevelopmentSourceHash} from './p11-development-policy.mjs';
 
 const args = process.argv.slice(2);
+const development=p11DevelopmentOption(args);
 const stopAfter = Number(args.find(a => a.startsWith('--last-season='))?.slice(14) ?? 2035);
 const [prefixPath, agCheckpointPath, checkpointPath] = args.filter(a => !a.startsWith('--'));
 assert.ok(prefixPath && agCheckpointPath && checkpointPath,
-  'Usage: node --import tsx scripts/verify-native-kbo-p11.mjs <WBC state.gz> <AG checkpoint.gz> <P11 checkpoint.gz> [--last-season=2035]');
+  'Usage: node --import tsx scripts/verify-native-kbo-p11.mjs <WBC state.gz> <AG checkpoint.gz> <P11 checkpoint.gz> [--last-season=2035] [--development=CP_FOCUS]');
 const wbcProof=args.find(arg=>arg.startsWith('--wbc-proof='))?.slice('--wbc-proof='.length)??'docs/implementation/evidence/M2-20261127-native-wbc-preseason.json';
 const p15ProofPath=args.find(arg=>arg.startsWith('--p15-proof='))?.slice('--p15-proof='.length)??'docs/implementation/evidence/M2-20261126-P15-native-season.json.gz';
 const initial=readNativeProof(prefixPath),wbc=readNativeProof(wbcProof),p15=readNativeProof(p15ProofPath);
@@ -37,7 +40,7 @@ const fixedSources = Object.fromEntries(FIX_FILES.map(file => [file, nativeFileH
 const creation = 'KBO_2034_AFTER_WBC';
 // The AG checkpoint was sealed by verify-native-kbo-ag.mjs; reuse its source-hash formula to resume from it once.
 const agSourceHash=nativeContinuationHash('AG',context,p15);
-const sourceHash=nativeContinuationHash('P11',context,p15);
+const sourceHash=p11DevelopmentSourceHash(nativeContinuationHash('P11',context,p15),development);
 const checkpoint = { path: checkpointPath, sourceHash };
 const resumed = loadPitcherCheckpoint(checkpoint, creation, initial)
   ?? loadPitcherCheckpoint({ path: agCheckpointPath, sourceHash: agSourceHash }, creation, initial);
@@ -81,6 +84,13 @@ for (let step = 0; ; step++) {
   const action = ['national-select', 'ACK_EVENT', 'ACCEPT_NATIONAL', 'national-start', 'CONFIRM_SERVICE_ELIGIBILITY', 'CONFIRM_NATIONAL_RETURN']
     .map(id => national?.commands.find(c => c.id === id)).find(Boolean);
   if (action) { takeNational(action); continue; }
+  const pilot=p11DevelopmentAction(state,development);
+  if(pilot){
+    if(pilot.command==='SET_KBO_PRESEASON_FOCUS')record(pilot.command,pilot.input,c=>setKboPreseasonFocus(c,c.revision,pilot.input.focus));
+    else if(pilot.command==='OPEN_KBO_TRAINING')record(pilot.command,pilot.input,c=>resolveKboWindowEvent(c,c.revision,pilot.input));
+    else record(pilot.command,pilot.input,c=>trainKboCareer(c,c.revision,pilot.input.choice));
+    continue;
+  }
   if (phase.phase === 'EVENT_DECISION') { resolveBlockingEvent({ state, command: record }); continue; }
   if (phase.phase === 'INTERNATIONAL_PROGRESS') { record('PLAY_NATIONAL_DAY', { day: phase.nextWorldDay }, c => playNationalDay(c, phase.nextWorldDay)); continue; }
   const season = state.world.seasonKey;
@@ -122,6 +132,7 @@ assert.deepEqual(nativeKboRuntimeManifest(),context.runtimeManifest,'P11 source 
 const { tournaments, result, proofComplete } = nativeP11Observations(state);
 savePitcherCheckpoint(checkpoint, creation, trace, { phase: state.phaseContext.phase, completed: proofComplete, stopReason });
 console.log(JSON.stringify({ scope: 'NATIVE_KBO_CONTINUATION_TO_NATIONAL_SELECTION', prefixHash, fixedSources, tournaments, proofComplete, stopReason,
+  development,checkpointSourceHash:sourceHash,
   requiredCriteria: ['selected', 'registered', 'appeared', 'returned', 'qualifying AG gold or OLY medal', 'ATHLETE_ELIGIBLE receipt for the same competition'],
   sourceProof:wbcProof,p15ProofPath,sourceManifest:context.runtimeManifest,sourceManifestHash:hash(context.runtimeManifest),prefixProofHash:context.wbcProofHash,receiptsHash:hash(trace.rows),
   result,
