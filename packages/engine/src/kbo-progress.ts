@@ -161,7 +161,7 @@ function advanceKboCareerStep(source:KboCareer,expectedRevision:number,maxDays:n
  // Regular-season close: T16 starter streaks settle once per season (107 §7), then the season review phase.
  const interruptHidden=(day:number)=>{const notice=raiseProHiddenTraitNotice(career,day,progress);if(!notice)return false;Object.assign(career,notice);return true;};
  const review=():KboProgressResult=>{career.traits=settleStarterSeasonTraits(career,last);if(interruptHidden(last))return finish('MAJOR_EVENT');career.phaseContext={phase:'SEASON_REVIEW'};return finish('SEASON_REVIEW');};
- let dateGames:ReturnType<typeof gamesOnDate>|undefined,pitchLearningSchedule:ScheduledGame[]|undefined;
+ let dateGames:ReturnType<typeof gamesOnDate>|undefined,pitchLearningSchedule:ScheduledGame[]|undefined,repairedFuturesDay:number|undefined;
  const unplayed=({game}:{game:ScheduledGame})=>!Object.hasOwn(career.records.games,game.simulationKey);
  while(plateAppearances<1000 && completedInnings<20 && daysClosed<maxDays){
   const day=progress.nextWorldDay;
@@ -173,7 +173,8 @@ function advanceKboCareerStep(source:KboCareer,expectedRevision:number,maxDays:n
    const next=dateGames.find(unplayed);
    if(next){
     // Every club, protagonist's included: the game context needs a healthy starter in each projected squad, not only the two playing.
-    if(next.leagueKey==='FUTURES')for(const t of career.world.clubs)repairKboFuturesGameDepth(career,t.id);
+    // Club registration and health stay fixed until day close. Keep this proof private to this invocation so saved pending games recheck on their next preparation.
+    if(next.leagueKey==='FUTURES'&&repairedFuturesDay!==day){for(const t of career.world.clubs)repairKboFuturesGameDepth(career,t.id);repairedFuturesDay=day;}
     const world=projectKboCompetitionGameWorld(career.world,next.leagueKey,career.protagonistKey,career.sangmu);
     const context=measureEngine('gameContext',()=>buildKboGameContext(career,next.leagueKey,world));
     const reviewed=consumeCareerRoleReview(career,world,next.game,context);Object.assign(career,reviewed.career);
