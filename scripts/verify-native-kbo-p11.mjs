@@ -1,5 +1,5 @@
 // P11: continue the verified native KBO career (after the AG return) season by season until the protagonist is
-// really selected for a national team, then play the tournament and record roster / appearance / medal / military benefit.
+// selected, registered, officially appeared, returned and received a qualifying medal's military benefit.
 import assert from 'node:assert/strict';
 import { applyKboNational, kboNationalStopDay, proNationalFlow } from '../apps/api/src/career-pro-national-shell.ts';
 import { canonicalSha256 as hash } from '../packages/engine/src/canonical-seal.ts';
@@ -17,7 +17,7 @@ import { auditCareerNationalDays } from '../packages/engine/src/national-day-aud
 import { advanceCareerNationalMatch, closeCareerNationalDay, prepareCareerNationalMatch } from '../packages/engine/src/national-progress.ts';
 import { resolveBlockingEvent } from './m2-native-pitcher.mjs';
 import { loadPitcherCheckpoint, savePitcherCheckpoint } from './m2-pitcher-checkpoint.mjs';
-import {readNativeProof,verifyNativeP15,verifyWbcPrefix,nativeContinuationHash,nativeKboRuntimeManifest,nativeFileHash} from './native-kbo-proof.mjs';
+import {readNativeProof,verifyNativeP15,verifyWbcPrefix,nativeContinuationHash,nativeKboRuntimeManifest,nativeFileHash,nativeP11Observations} from './native-kbo-proof.mjs';
 
 const args = process.argv.slice(2);
 const stopAfter = Number(args.find(a => a.startsWith('--last-season='))?.slice(14) ?? 2035);
@@ -43,7 +43,7 @@ const resumed = loadPitcherCheckpoint(checkpoint, creation, initial)
   ?? loadPitcherCheckpoint({ path: agCheckpointPath, sourceHash: agSourceHash }, creation, initial);
 assert.ok(resumed,'Verified AG or P11 checkpoint missing');
 const trace = { state: resumed.state, rows: resumed.rows };
-const tournaments = [];
+let stopReason;
 
 function record(command, input, run) {
   const before = trace.state, srcHash = trace.rows.at(-1)?.resultHash ?? prefixHash;
@@ -72,26 +72,11 @@ function playNationalDay(c, day) {
   }
   return closeCareerNationalDay(next, next.revision, day);
 }
-const selectionId = (c, r) => JSON.stringify(['national-selection', c.world.worldKey, r.seasonKey, r.tournament]);
-function noteSelection(c) {
-  for (const sel of c.national.selections) {
-    if (tournaments.some(t => t.selectionId === sel.selectionId)) continue;
-    const own = sel.scores.find(r => r.playerKey === c.protagonistKey);
-    const cut = Math.min(...sel.roster.slots.map(s => sel.scores.find(r => r.playerKey === s.playerKey).score));
-    tournaments.push({ selectionId: sel.selectionId, tournament: sel.tournament, season: sel.seasonKey,
-      selected: sel.roster.slots.some(s => s.playerKey === c.protagonistKey), score: own?.score ?? null, cutoff: cut,
-      ovr: own?.roleOVR ?? null, performanceIndex: own?.performanceIndex ?? null });
-  }
-}
-const returnedSelected = c => c.national.competitions.some(r => c.national.returnedCompetitions?.includes(r.competitionId)
-  && tournaments.some(t => t.selected && t.selectionId === selectionId(c, r)));
-
 for (let step = 0; ; step++) {
-  assert.ok(step < 1500, 'P11 command budget exceeded');
   const state = trace.state, phase = state.phaseContext;
-  noteSelection(state);
-  if (returnedSelected(state)) break;
-  if (Number(state.world.seasonKey) > stopAfter && phase.phase === 'PRESEASON_SETUP') break;
+  if (nativeP11Observations(state).proofComplete) { stopReason = 'PROOF_COMPLETE'; break; }
+  if (step >= 1500) { stopReason = 'COMMAND_BUDGET'; break; }
+  if (Number(state.world.seasonKey) > stopAfter && phase.phase === 'PRESEASON_SETUP') { stopReason = 'LAST_SEASON'; break; }
   const national = proNationalFlow({ schemaVersion: 1, career: state });
   const action = ['national-select', 'ACK_EVENT', 'ACCEPT_NATIONAL', 'national-start', 'CONFIRM_SERVICE_ELIGIBILITY', 'CONFIRM_NATIONAL_RETURN']
     .map(id => national?.commands.find(c => c.id === id)).find(Boolean);
@@ -134,12 +119,10 @@ for (let step = 0; ; step++) {
 const state = trace.state;
 auditCareerNationalDays(state);
 assert.deepEqual(nativeKboRuntimeManifest(),context.runtimeManifest,'P11 source changed during execution');
-savePitcherCheckpoint(checkpoint, creation, trace, { phase: state.phaseContext.phase, completed: true });
-const selected = tournaments.find(t => t.selected);
-const result = selected && state.national.competitions.find(r => selectionId(state, r) === selected.selectionId);
-console.log(JSON.stringify({ scope: 'NATIVE_KBO_CONTINUATION_TO_NATIONAL_SELECTION', prefixHash, fixedSources, tournaments,
+const { tournaments, result, proofComplete } = nativeP11Observations(state);
+savePitcherCheckpoint(checkpoint, creation, trace, { phase: state.phaseContext.phase, completed: proofComplete, stopReason });
+console.log(JSON.stringify({ scope: 'NATIVE_KBO_CONTINUATION_TO_NATIONAL_SELECTION', prefixHash, fixedSources, tournaments, proofComplete, stopReason,
+  requiredCriteria: ['selected', 'registered', 'appeared', 'returned', 'qualifying AG gold or OLY medal', 'ATHLETE_ELIGIBLE receipt for the same competition'],
   sourceProof:wbcProof,p15ProofPath,sourceManifest:context.runtimeManifest,sourceManifestHash:hash(context.runtimeManifest),prefixProofHash:context.wbcProofHash,receiptsHash:hash(trace.rows),
-  result: result && { tournament: result.tournament, registered: result.registered, appeared: result.officialAppearance,
-    finalRank: result.finalRank, medal: result.medal, games: result.gameKeys.length,
-    benefit: state.national.benefits.some(b => b.competitionId === result.competitionId), militaryStatus: state.military?.status ?? null },
+  result,
   commandCount: trace.rows.length, finalStateHash: trace.rows.at(-1).resultHash, receipts: trace.rows }, null, 2));

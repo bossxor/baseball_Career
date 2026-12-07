@@ -95,3 +95,29 @@ export function nativeContinuationHash(kind,context,p15){
   verifier:kind==='AG'?nativeFileHash('scripts/verify-native-kbo-ag.mjs'):'p11-driver-resumable',
   calendarBoundary:nativeFileHash('apps/api/src/career-pro-national-shell.ts'),eventResolver:nativeFileHash('scripts/m2-native-pitcher.mjs')});
 }
+
+/** Reconstruct reporting from the checkpoint's sealed national ledger, never from transient driver memory. */
+export function nativeP11Observations(c){
+ const national=c.national??{},competitions=national.competitions??[],benefits=national.benefits??[];
+ const tournaments=(national.selections??[]).map(sel=>{
+  const own=sel.scores.find(row=>row.playerKey===c.protagonistKey);
+  const scores=sel.roster.slots.map(slot=>sel.scores.find(row=>row.playerKey===slot.playerKey)?.score).filter(Number.isFinite);
+  const result=competitions.find(row=>sel.selectionId===JSON.stringify(['national-selection',c.world.worldKey,row.seasonKey,row.tournament]));
+  const benefitReceipt=result&&benefits.find(row=>row.competitionId===result.competitionId&&row.benefitType==='ATHLETE_ELIGIBLE'&&row.resultVersion===result.resultVersion);
+  const selected=sel.roster.slots.some(slot=>slot.playerKey===c.protagonistKey);
+  const registered=result?.registered===true,appeared=result?.officialAppearance===true;
+  const returned=!!result&&national.returnedCompetitions?.includes(result.competitionId)===true;
+  const qualifyingMedal=!!result&&(result.tournament==='AG'&&result.medal==='GOLD'||result.tournament==='OLY'&&['GOLD','SILVER','BRONZE'].includes(result.medal));
+  const benefit=!!benefitReceipt;
+  return {selectionId:sel.selectionId,tournament:sel.tournament,season:sel.seasonKey,selected,
+   score:own?.score??null,cutoff:scores.length?Math.min(...scores):null,ovr:own?.roleOVR??null,performanceIndex:own?.performanceIndex??null,
+   competitionId:result?.competitionId??null,registered,appeared,returned,finalRank:result?.finalRank??null,
+   medal:result?.medal??null,games:result?.gameKeys?.length??0,benefit,
+   benefitReceipt:benefitReceipt??null,
+   proofComplete:selected&&registered&&appeared&&returned&&qualifyingMedal&&benefit};
+ });
+ // Prefer the actual qualifying event to an earlier selected WBC or a no-appearance tournament.
+ const result=tournaments.find(row=>row.proofComplete)??[...tournaments].reverse().find(row=>row.selected);
+ return {tournaments,result:result?{...result,militaryStatus:c.military?.status??null}:null,
+  proofComplete:tournaments.some(row=>row.proofComplete)};
+}
