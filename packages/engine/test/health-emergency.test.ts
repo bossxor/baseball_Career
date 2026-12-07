@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createHealthLedger,injuryProbability,settleTeamGameHealth,closeSeasonHealth} from '../src/health.js';
+import {createHealthLedger,injuryProbability,settleTeamGameHealth,settleTeamGamesHealth,closeSeasonHealth} from '../src/health.js';
 import type {HealthGame} from '../src/health.js';
 import {seedPcg32,nextFloat} from '../src/rng.js';
 import {planEmergencyRoster} from '../src/emergency-roster.js';
@@ -31,6 +31,26 @@ test('registered team games heal once, diagnosis game excluded; JSON retry exact
  for(let day=2;day<=duration+1;day++){const settled=settleTeamGameHealth(ledger,{...game(day),appearances:[]});ledger=settled.ledger;assert.deepEqual(settled.result.recovered,day===duration+1?['a']:[]);}
  assert.equal(Object.hasOwn(ledger.injuries,'a'),false);
  const last=game(duration+1);assert.throws(()=>settleTeamGameHealth(ledger,{...last,gameKey:'other',teamKey:'H02',appearances:[]}));
+});
+test('health batch retains exact results, duplicate semantics and atomic rejection',()=>{
+ const source=createHealthLedger(injurySeed(0,.8)),snapshot=JSON.stringify(source);
+ const first=game(),other={...game(),teamKey:'H02',roster:['c'],appearances:[]};
+ const steps=[first,other,first,{...game(2),appearances:[]}];
+ let ledger=source;
+ const result={injured:[] as string[],recovered:[] as string[]};
+ for(const input of steps){
+  const settled=settleTeamGameHealth(ledger,input);
+  ledger=settled.ledger;
+  result.injured.push(...settled.result.injured);
+  result.recovered.push(...settled.result.recovered);
+ }
+ assert.deepEqual(settleTeamGamesHealth(source,steps),{ledger,result});
+ assert.throws(()=>settleTeamGamesHealth(source,[first,{...first,teamKey:'H03'}]),/NON_CHRONOLOGICAL_PLAYER_TEAM_GAME/);
+ assert.equal(JSON.stringify(source),snapshot);
+ assert.throws(()=>settleTeamGamesHealth({...source,schemaVersion:2 as 1},steps),/INVALID_HEALTH_LEDGER/);
+ const later=settleTeamGameHealth(source,{...game(9),appearances:[]}).ledger;
+ assert.throws(()=>settleTeamGamesHealth(later,[{...game(2),appearances:[]},{...game(),day:NaN}]),/NON_CHRONOLOGICAL_TEAM_GAME/);
+ assert.throws(()=>settleTeamGamesHealth(later,[{...game(9),seasonKey:'2033',appearances:[]}]),/CHANGED_HEALTH_EVIDENCE/);
 });
 test('major persists through team games, closes only at season end; repeated closure no return event',()=>{
  let ledger=settleTeamGameHealth(createHealthLedger(injurySeed(.98,1)),game()).ledger;

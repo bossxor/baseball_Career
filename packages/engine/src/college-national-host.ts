@@ -5,7 +5,7 @@ import type {HighSchoolCareer} from './high-school-career.js';
 import {assertCollegeCareerRevision} from './high-school-career.js';
 import type {KboClubGame} from './kbo-club-game.js';
 import {createKboClubGame} from './kbo-club-game.js';
-import {startKboClubSeason,advanceKboClubGame} from './kbo-club-progress.js';
+import {startKboClubSeason,advanceKboClubGameStep} from './kbo-club-progress.js';
 import {closeKboClubSeason,startNextKboClubSeason} from './kbo-club-year.js';
 import {startKboClubPostseason,advanceKboClubPostseason} from './kbo-club-postseason.js';
 import type {NationalLedger,NationalHostReturn,NationalCompetitionResult} from './kbo-national.js';
@@ -56,11 +56,23 @@ export function createNpcLeagueHost(owner:NpcLeagueOwner,startYear:number,calend
  return {kind:'COLLEGE_NPC_KBO',revision:game.revision,ownerPlayerKey:owner.playerKey,game,national:{invitations:[],competitions:[],benefits:[]}};
 }
 /** One bounded engine step; a save commits every partial game/day and each year transition. */
-export function advanceCollegeLeagueHost(c:HighSchoolCareer,revision:number,host:CollegeLeagueHost,hostRevision:number,stopDay:number):{host:CollegeLeagueHost;stopReason:string} {
+export function advanceCollegeLeagueHost(c:HighSchoolCareer,revision:number,host:CollegeLeagueHost,hostRevision:number,stopDay:number,shouldContinue?:()=>boolean):{host:CollegeLeagueHost;stopReason:string} {
  assertCollegeCareerRevision(c,revision);
- return advanceNpcLeagueHost(host,hostRevision,collegeOwner(c),{seasonKey:c.world.seasonKey,stopDay});
+ const owner=collegeOwner(c),target={seasonKey:c.world.seasonKey,stopDay};
+ return shouldContinue?advanceNpcLeagueHostRun(host,hostRevision,owner,target,shouldContinue):advanceNpcLeagueHost(host,hostRevision,owner,target);
 }
 export function advanceNpcLeagueHost(host:CollegeLeagueHost,hostRevision:number,owner:NpcLeagueOwner,target:{seasonKey:string;stopDay:number|null|'POSTSEASON_COMPLETE'}):{host:CollegeLeagueHost;stopReason:string} {
+ return advanceNpcLeagueHostStep(host,hostRevision,owner,target,false);
+}
+/** One request owns the first detached result; each later step keeps its normal audit and revision boundary. */
+export function advanceNpcLeagueHostRun(host:CollegeLeagueHost,hostRevision:number,owner:NpcLeagueOwner,target:{seasonKey:string;stopDay:number|null|'POSTSEASON_COMPLETE'},shouldContinue:()=>boolean):{host:CollegeLeagueHost;stopReason:string} {
+ let result=advanceNpcLeagueHostStep(host,hostRevision,owner,target,false);
+ while(['CHUNK_LIMIT','DAY_CLOSED','HEALTH_CHANGE','STARTED','POSTSEASON_STARTED','GAME_FINAL','POSTSEASON_COMPLETE','SEASON_REVIEW','YEAR_CLOSED','NEXT_YEAR'].includes(result.stopReason)&&shouldContinue()){
+  result=advanceNpcLeagueHostStep(result.host,result.host.revision,owner,target,true);
+ }
+ return result;
+}
+function advanceNpcLeagueHostStep(host:CollegeLeagueHost,hostRevision:number,owner:NpcLeagueOwner,target:{seasonKey:string;stopDay:number|null|'POSTSEASON_COMPLETE'},owned:boolean):{host:CollegeLeagueHost;stopReason:string} {
  if(!/^\d{4}$/.test(target.seasonKey)||Number(target.seasonKey)>Number(owner.seasonKey)+1)throw new RangeError('INVALID_NATIONAL_HOST_YEAR');
  assertNpcLeagueHost(host,owner,hostRevision,target.seasonKey);
  const {stopDay}=target;
@@ -75,7 +87,7 @@ export function advanceNpcLeagueHost(host:CollegeLeagueHost,hostRevision:number,
    if(game.progress.nextWorldDay!==stopDay||game.progress.pendingGame)throw new RangeError('NATIONAL_HOST_PASSED_WINDOW');
    return {host,stopReason:'TARGET_REACHED'};
   }
-  const result=advanceKboClubGame(game,game.revision,1);game=result.game;stopReason=result.stopReason;
+  const result=advanceKboClubGameStep(game,game.revision,1,owned);game=result.game;stopReason=result.stopReason;
  }else if(game.phase==='SEASON_REVIEW'){
   if(game.world.seasonKey===target.seasonKey){
    if(stopDay!=='POSTSEASON_COMPLETE'||game.seasonClose||game.postseasonProgress)throw new RangeError('NATIONAL_HOST_PASSED_WINDOW');

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createWorldEvent,eventDefinition} from '@playball/engine';
+import {advanceCollegeLeagueHost,canonicalJson,createWorldEvent,eventDefinition,isCollegeLeagueHost} from '@playball/engine';
 import {completedCollegeAcademicYear,enrolledCollegeCareer} from '../../../packages/engine/test/fixtures.js';
 import {applyCollege,collegeFlow} from '../src/career-college-shell.js';
 
@@ -37,5 +37,20 @@ test('college AG creates an owned NPC host only at the academic break',()=>{
  assert.equal(result.summary.hostRevision,0);
  assert.throws(()=>applyCollege(result.nextState,command),/NATIONAL_HOST_ALREADY_EXISTS/);
  assert.throws(()=>applyCollege(state,{...command,payload:{...action.payload,seed:'forged'}}),/INVALID_PAYLOAD/);
- assert.ok(host);
+ assert.ok(isCollegeLeagueHost(host));
+ const slot=career.world.calendar?.international.find(window=>window.type==='AG');
+ assert.ok(slot);
+ const actionAdvance=collegeFlow(career,host).commands[0]!;
+ assert.equal(actionAdvance.type,'CAREER_COLLEGE_NATIONAL_HOST_ADVANCE');
+ const previousBudget=process.env.PLAYBALL_SPAN_BUDGET_MS;
+ process.env.PLAYBALL_SPAN_BUDGET_MS='0';
+ try {
+  const next=applyCollege(result.nextState,{...command,...actionAdvance});
+  const expected=advanceCollegeLeagueHost(career,career.revision,host,host.revision,slot.startDay-6);
+  assert.equal(canonicalJson(next.nextState.collegeNationalHost),canonicalJson(expected.host));
+  assert.equal(next.summary.stopReason,expected.stopReason);
+ } finally {
+  if(previousBudget===undefined)delete process.env.PLAYBALL_SPAN_BUDGET_MS;
+  else process.env.PLAYBALL_SPAN_BUDGET_MS=previousBudget;
+ }
 });

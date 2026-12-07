@@ -1,9 +1,6 @@
 // P11: continue the verified native KBO career (after the AG return) season by season until the protagonist is
 // really selected for a national team, then play the tournament and record roster / appearance / medal / military benefit.
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
-import { gunzipSync } from 'node:zlib';
 import { applyKboNational, kboNationalStopDay, proNationalFlow } from '../apps/api/src/career-pro-national-shell.ts';
 import { canonicalSha256 as hash } from '../packages/engine/src/canonical-seal.ts';
 import { advanceKboCareerRun, startKboRegularSeason } from '../packages/engine/src/kbo-progress.ts';
@@ -20,34 +17,31 @@ import { auditCareerNationalDays } from '../packages/engine/src/national-day-aud
 import { advanceCareerNationalMatch, closeCareerNationalDay, prepareCareerNationalMatch } from '../packages/engine/src/national-progress.ts';
 import { resolveBlockingEvent } from './m2-native-pitcher.mjs';
 import { loadPitcherCheckpoint, savePitcherCheckpoint } from './m2-pitcher-checkpoint.mjs';
+import {readNativeProof,verifyNativeP15,verifyWbcPrefix,nativeContinuationHash,nativeKboRuntimeManifest,nativeFileHash} from './native-kbo-proof.mjs';
 
 const args = process.argv.slice(2);
 const stopAfter = Number(args.find(a => a.startsWith('--last-season='))?.slice(14) ?? 2035);
 const [prefixPath, agCheckpointPath, checkpointPath] = args.filter(a => !a.startsWith('--'));
 assert.ok(prefixPath && agCheckpointPath && checkpointPath,
   'Usage: node --import tsx scripts/verify-native-kbo-p11.mjs <WBC state.gz> <AG checkpoint.gz> <P11 checkpoint.gz> [--last-season=2035]');
-const wbcProof = 'docs/implementation/evidence/M2-20261127-native-wbc-preseason.json';
-const initial = JSON.parse(gunzipSync(readFileSync(prefixPath)));
-const prefixHash = JSON.parse(readFileSync(wbcProof, 'utf8')).receipts.at(-1).resultHash;
-assert.equal(hash(initial), prefixHash);
-const p15 = JSON.parse(gunzipSync(readFileSync('docs/implementation/evidence/M2-20261126-P15-native-season.json.gz')));
-const sha = file => createHash('sha256').update(readFileSync(file)).digest('hex');
+const wbcProof=args.find(arg=>arg.startsWith('--wbc-proof='))?.slice('--wbc-proof='.length)??'docs/implementation/evidence/M2-20261127-native-wbc-preseason.json';
+const p15ProofPath=args.find(arg=>arg.startsWith('--p15-proof='))?.slice('--p15-proof='.length)??'docs/implementation/evidence/M2-20261126-P15-native-season.json.gz';
+const initial=readNativeProof(prefixPath),wbc=readNativeProof(wbcProof),p15=readNativeProof(p15ProofPath);
 // Engine sources must equal the P15 manifest, except the two files of the 2036 Futures-depth fix (hashes recorded in the output).
 const FIX_FILES = ['packages/engine/src/kbo-progress.ts', 'packages/engine/src/kbo-npc-military.ts'];
-for (const row of p15.sourceManifest.filter(r => /^packages\/(engine|rules)\/src\//.test(r.file) && !FIX_FILES.includes(r.file))) assert.equal(sha(row.file), row.sha256, row.file);
-const fixedSources = Object.fromEntries(FIX_FILES.map(file => [file, sha(file)]));
+const explicitProof=args.some(arg=>arg.startsWith('--wbc-proof=')||arg.startsWith('--p15-proof='));
+const legacy=!explicitProof&&wbc.linkage?.version!==1;
+const {slice,verdict}=verifyNativeP15(p15,{allowChangedFiles:legacy?FIX_FILES:[],productionOnly:legacy});
+const context=verifyWbcPrefix(wbc,p15,slice,verdict,initial,{requireFresh:explicitProof}),prefixHash=context.prefixHash;
+const fixedSources = Object.fromEntries(FIX_FILES.map(file => [file, nativeFileHash(file)]));
 const creation = 'KBO_2034_AFTER_WBC';
 // The AG checkpoint was sealed by verify-native-kbo-ag.mjs; reuse its source-hash formula to resume from it once.
-const agSourceHash = hash({ prefixHash, engineSources: p15.sourceManifestHash, verifier: sha('scripts/verify-native-kbo-ag.mjs'),
-  calendarBoundary: sha('apps/api/src/career-pro-national-shell.ts'), eventResolver: sha('scripts/m2-native-pitcher.mjs') });
-const sourceHash = hash({ prefixHash, engineSources: p15.sourceManifestHash, verifier: 'p11-driver-resumable',
-  calendarBoundary: sha('apps/api/src/career-pro-national-shell.ts'), eventResolver: sha('scripts/m2-native-pitcher.mjs') });
-// ponytail: the first P11 checkpoint was sealed by an earlier edit of this file; keep its header hash once (chain and state are still verified).
-let ownHash = sourceHash;
-try { ownHash = JSON.parse(gunzipSync(readFileSync(checkpointPath))).header.sourceHash; } catch { /* no checkpoint yet: keep the fresh hash */ }
-const checkpoint = { path: checkpointPath, sourceHash: ownHash };
+const agSourceHash=nativeContinuationHash('AG',context,p15);
+const sourceHash=nativeContinuationHash('P11',context,p15);
+const checkpoint = { path: checkpointPath, sourceHash };
 const resumed = loadPitcherCheckpoint(checkpoint, creation, initial)
   ?? loadPitcherCheckpoint({ path: agCheckpointPath, sourceHash: agSourceHash }, creation, initial);
+assert.ok(resumed,'Verified AG or P11 checkpoint missing');
 const trace = { state: resumed.state, rows: resumed.rows };
 const tournaments = [];
 
@@ -139,10 +133,12 @@ for (let step = 0; ; step++) {
 }
 const state = trace.state;
 auditCareerNationalDays(state);
+assert.deepEqual(nativeKboRuntimeManifest(),context.runtimeManifest,'P11 source changed during execution');
 savePitcherCheckpoint(checkpoint, creation, trace, { phase: state.phaseContext.phase, completed: true });
 const selected = tournaments.find(t => t.selected);
 const result = selected && state.national.competitions.find(r => selectionId(state, r) === selected.selectionId);
 console.log(JSON.stringify({ scope: 'NATIVE_KBO_CONTINUATION_TO_NATIONAL_SELECTION', prefixHash, fixedSources, tournaments,
+  sourceProof:wbcProof,p15ProofPath,sourceManifest:context.runtimeManifest,sourceManifestHash:hash(context.runtimeManifest),prefixProofHash:context.wbcProofHash,receiptsHash:hash(trace.rows),
   result: result && { tournament: result.tournament, registered: result.registered, appeared: result.officialAppearance,
     finalRank: result.finalRank, medal: result.medal, games: result.gameKeys.length,
     benefit: state.national.benefits.some(b => b.competitionId === result.competitionId), militaryStatus: state.military?.status ?? null },

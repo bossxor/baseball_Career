@@ -37,12 +37,44 @@ function canonicalGame(input:HealthGame):HealthGame {
 }
 /** Caller supplies FINAL game evidence and the once-per-day post-appearance fatigue snapshot. */
 export function settleTeamGameHealth(source:HealthLedger,input:HealthGame):{ledger:HealthLedger;result:HealthResult;duplicate:boolean} {
+  return settleHealthGame(source,input);
+}
+
+/** Subsequent games in this batch only read ledgers produced by the same reducer. */
+export function settleTeamGamesHealth(source:HealthLedger,inputs:readonly HealthGame[]):{ledger:HealthLedger;result:HealthResult} {
+  let ledger=source;
+  const result:HealthResult={injured:[],recovered:[]};
+  if(inputs.length===0)return {ledger,result};
+  const gameKeys=new Set<string>(),earliestDay=new Map<string,number>();
+  for(const input of inputs){
+    gameKeys.add(input.gameKey);
+    if(Number.isSafeInteger(input.day)&&input.day>=0){
+      earliestDay.set(input.seasonKey,Math.min(earliestDay.get(input.seasonKey)??Infinity,input.day));
+    }
+  }
+  // Duplicate keys can come from any season. Only same-season dates at or after an input can break chronology.
+  const history=source.games.filter(({evidence})=>gameKeys.has(evidence.gameKey)||
+    evidence.day>=(earliestDay.get(evidence.seasonKey)??Infinity));
+  const batch={validated:false,history,games:[...source.games]};
+  for(const input of inputs){
+    const settled=settleHealthGame(ledger,input,batch);
+    ledger=settled.ledger;
+    batch.validated=true;
+    result.injured.push(...settled.result.injured);
+    result.recovered.push(...settled.result.recovered);
+  }
+  return {ledger,result};
+}
+
+type HealthBatch={validated:boolean;history:HealthLedger['games'][number][];games:HealthLedger['games'][number][]};
+function settleHealthGame(source:HealthLedger,input:HealthGame,batch?:HealthBatch):{ledger:HealthLedger;result:HealthResult;duplicate:boolean} {
   const evidence=canonicalGame(input);
-  validateHealthLedger(source);
-  const old=source.games.find(g=>g.evidence.gameKey===input.gameKey && g.evidence.teamKey===input.teamKey);
+  if(!batch?.validated)validateHealthLedger(source);
+  const history=batch?.history??source.games;
+  const old=history.find(g=>g.evidence.gameKey===input.gameKey && g.evidence.teamKey===input.teamKey);
   if(old){if(JSON.stringify(old.evidence)!==JSON.stringify(evidence))throw new RangeError('CHANGED_HEALTH_EVIDENCE');return {ledger:source,result:structuredClone(old.result),duplicate:true};}
   if(source.closedSeasons.includes(input.seasonKey))throw new RangeError('SEASON_HEALTH_CLOSED');
-  for(const previous of source.games)if(previous.evidence.seasonKey===input.seasonKey){
+  for(const previous of history)if(previous.evidence.seasonKey===input.seasonKey){
     if(previous.evidence.teamKey===input.teamKey && previous.evidence.day>=input.day)throw new RangeError('NON_CHRONOLOGICAL_TEAM_GAME');
     if(previous.evidence.day>=input.day && previous.evidence.roster.some(p=>input.roster.includes(p)))throw new RangeError('NON_CHRONOLOGICAL_PLAYER_TEAM_GAME');
   }
@@ -60,7 +92,13 @@ export function settleTeamGameHealth(source:HealthLedger,input:HealthGame):{ledg
     else injury={severity:'MAJOR',remainingTeamGames:null,diagnosedGameKey:input.gameKey,seasonKey:input.seasonKey};
     injuries[appearance.playerKey]=injury;result.injured.push(appearance.playerKey);
   }
-  ledger.games=[...ledger.games,{evidence,result:structuredClone(result)}];return {ledger,result,duplicate:false};
+  const row={evidence,result:structuredClone(result)};
+  if(batch){
+    batch.history.push(row);
+    batch.games.push(row);
+    ledger.games=batch.games;
+  }else ledger.games=[...ledger.games,row];
+  return {ledger,result,duplicate:false};
 }
 /** Season closure is a domain operation; calendar rest days never call this or the game reducer. */
 export function closeSeasonHealth(source:HealthLedger,seasonKey:string):{ledger:HealthLedger;recovered:string[]} {

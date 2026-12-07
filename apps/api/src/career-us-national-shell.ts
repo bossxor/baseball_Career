@@ -98,10 +98,9 @@ export function applyUsNational(state:SaveState,body:CommandBody):AppliedCommand
    case 'HOST_ADVANCE':{
     if(!window||!host||e)fail('NATIONAL_HOST_NOT_AVAILABLE');
     const deadline=spanDeadline(),authority=engine.usNationalNpcOwner(c);
-    do {
-     const result=engine.advanceNpcLeagueHost(host,host.revision,authority,{seasonKey:c.world.seasonKey,stopDay:window.stopDay});
-     host=result.host;stopReason=result.stopReason;
-    }while(['CHUNK_LIMIT','DAY_CLOSED','HEALTH_CHANGE','STARTED','POSTSEASON_STARTED','GAME_FINAL','POSTSEASON_COMPLETE','SEASON_REVIEW','YEAR_CLOSED','NEXT_YEAR'].includes(stopReason)&&Date.now()<deadline);
+    const result=engine.advanceNpcLeagueHostRun(host,host.revision,authority,
+     {seasonKey:c.world.seasonKey,stopDay:window.stopDay},()=>Date.now()<deadline);
+    host=result.host;stopReason=result.stopReason;
     break;
    }
    case 'SELECT':

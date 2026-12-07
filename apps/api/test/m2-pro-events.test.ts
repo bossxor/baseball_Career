@@ -123,12 +123,12 @@ test('KBO flow serves eligible E14 and E15 choices through the normal saved care
   const c = controlled(24, 'PITCHER'), player = c.world.players[c.protagonistKey]!;
   const club = c.world.clubs.find(row => row.id === c.protagonistClubId)!;
   player.position = 'RP';
-  player.abilities[ability] = 600_000;
+  player.abilities = { ...player.abilities, [ability]: 600_000 };
   for (const key of club.firstTeam) {
    const other = c.world.players[key]!;
    if (key === c.protagonistKey || other.kind !== 'PITCHER') continue;
    other.position = 'RP';
-   other.abilities[ability] = 599_999;
+   other.abilities = { ...other.abilities, [ability]: 599_999 };
   }
   const definition = eventDefinition(id);
   const event = createWorldEvent({

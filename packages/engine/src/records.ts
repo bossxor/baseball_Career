@@ -106,17 +106,24 @@ export function putGameContribution(source:RecordLedger,contribution:GameContrib
   return {ledger:{revision:source.revision+1,games},duplicate:false,corrected:!!old};
 }
 function sum<T extends object>(target:T,delta:T):void {for(const key of Object.keys(delta) as (keyof T)[]){const next=Number(target[key])+Number(delta[key]);if(!Number.isSafeInteger(next) || next<0)throw new RangeError('INVALID_RECORD_SUM');target[key]=next as T[keyof T];}}
+export type RecordTotals=Pick<GameContribution,'teams'|'batting'|'pitching'|'matchups'|'batterSplits'|'pitcherSplits'>&{revision:number};
+/** Internal accumulation into private totals, in the original filtered ledger order. */
+export function appendRecordTotals(totals:RecordTotals,c:GameContribution):void {
+  const {teams,batting,pitching,matchups,batterSplits,pitcherSplits}=totals;
+  for(const [id,line] of Object.entries(c.teams)){teams[id]??={games:0,W:0,L:0,T:0,R:0,RA:0};sum(teams[id]!,line);}
+  for(const [id,line] of Object.entries(c.batting)){batting[id]??={...emptyBatting(),twoB:0,threeB:0,games:0,fieldingGames:0,loadedHits:0,walkoffHits:0,extraHomeSuccesses:0};sum(batting[id]!,line);batterSplits[id]??={L:matchup(),R:matchup()};sum(batterSplits[id]!.L,c.batterSplits[id]!.L);sum(batterSplits[id]!.R,c.batterSplits[id]!.R);}
+  for(const [id,line] of Object.entries(c.pitching)){pitching[id]??={...emptyPitching(),games:0,starts:0,starterOuts:0,loadedBF:0,W:0,L:0,SV:0,HLD:0,BS:0,shutouts:0};sum(pitching[id]!,line);pitcherSplits[id]??={L:pitchSplit(),R:pitchSplit()};sum(pitcherSplits[id]!.L,c.pitcherSplits[id]!.L);sum(pitcherSplits[id]!.R,c.pitcherSplits[id]!.R);}
+  for(const [key,pair] of Object.entries(c.matchups)){matchups[key]??={batterKey:pair.batterKey,pitcherKey:pair.pitcherKey,stats:matchup()};sum(matchups[key]!.stats,pair.stats);}
+}
 export function recordTotals(source:RecordLedger,filter:{leagueKey:string;phase:RecordScope['phase'];seasonKey?:string}) {
   if(!filter.leagueKey || !['REGULAR','POSTSEASON','INTERNATIONAL'].includes(filter.phase))throw new RangeError('INVALID_RECORD_FILTER');
   const batting:GameContribution['batting']=dictionary(),pitching:GameContribution['pitching']=dictionary(),matchups:GameContribution['matchups']=dictionary(),batterSplits:GameContribution['batterSplits']=dictionary(),pitcherSplits:GameContribution['pitcherSplits']=dictionary();
   const teams:GameContribution['teams']=dictionary();
+  const totals={revision:source.revision,teams,batting,pitching,matchups,batterSplits,pitcherSplits};
   for(const c of Object.values(source.games).filter(c=>c.scope.leagueKey===filter.leagueKey && c.scope.phase===filter.phase && (filter.seasonKey===undefined || c.scope.seasonKey===filter.seasonKey))) {
-    for(const [id,line] of Object.entries(c.teams)){teams[id]??={games:0,W:0,L:0,T:0,R:0,RA:0};sum(teams[id]!,line);}
-    for(const [id,line] of Object.entries(c.batting)){batting[id]??={...emptyBatting(),twoB:0,threeB:0,games:0,fieldingGames:0,loadedHits:0,walkoffHits:0,extraHomeSuccesses:0};sum(batting[id]!,line);batterSplits[id]??={L:matchup(),R:matchup()};sum(batterSplits[id]!.L,c.batterSplits[id]!.L);sum(batterSplits[id]!.R,c.batterSplits[id]!.R);}
-    for(const [id,line] of Object.entries(c.pitching)){pitching[id]??={...emptyPitching(),games:0,starts:0,starterOuts:0,loadedBF:0,W:0,L:0,SV:0,HLD:0,BS:0,shutouts:0};sum(pitching[id]!,line);pitcherSplits[id]??={L:pitchSplit(),R:pitchSplit()};sum(pitcherSplits[id]!.L,c.pitcherSplits[id]!.L);sum(pitcherSplits[id]!.R,c.pitcherSplits[id]!.R);}
-    for(const [key,pair] of Object.entries(c.matchups)){matchups[key]??={batterKey:pair.batterKey,pitcherKey:pair.pitcherKey,stats:matchup()};sum(matchups[key]!.stats,pair.stats);}
+    appendRecordTotals(totals,c);
   }
-  return {revision:source.revision,teams,batting,pitching,matchups,batterSplits,pitcherSplits};
+  return totals;
 }
 export function splitPitchingRates(line:PitchSplit) {
   const avg=line.AB?line.H/line.AB:null,obp=line.BF?(line.H+line.BB+line.HBP)/line.BF:null,slg=line.AB?line.TB/line.AB:null;
