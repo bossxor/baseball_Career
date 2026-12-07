@@ -1,0 +1,62 @@
+{
+  "scope": "REAL_CHECKPOINT_TARGETED_FUTURES_REPAIR",
+  "targetCommit": "75f6f78b3171c2ea979f4ad016fd545d34ea0244",
+  "oldSourceManifestHash": "44448c5c67155908e895af6d3e7a80945df7cb54efaf7cd463d2707dc93f9a2a",
+  "sourceHash": "ea4aa713afc93bf92acf30bed52434ba2c70320511addb32e7a1f1931797d9fb",
+  "sourceCommands": 348,
+  "season": "2038",
+  "previousError": "NO_HEALTHY_KBO_PITCHER",
+  "failedRequestFirstDay": 142,
+  "closedDay": 148,
+  "additions": [
+    {
+      "clubId": "HH",
+      "kind": "PITCHER"
+    },
+    {
+      "clubId": "LT",
+      "kind": "HITTER"
+    }
+  ],
+  "receipts": [
+    {
+      "command": "resolve:E43",
+      "input": {
+        "eventKey": "[\"event-1\",\"m2-closure-native\",\"E43\",\"{\\\"fields\\\":{\\\"playerOrTeamSimulationKey\\\":\\\"own\\\",\\\"windowType\\\":\\\"TRAINING\\\",\\\"worldSeasonId\\\":\\\"2038\\\"},\\\"type\\\":\\\"SEASON_WINDOW\\\",\\\"version\\\":1}\"]",
+        "eventVersion": 1,
+        "command": "DEFER_TRAINING"
+      },
+      "sourceRevision": 4145,
+      "sourceHash": "ea4aa713afc93bf92acf30bed52434ba2c70320511addb32e7a1f1931797d9fb",
+      "resultRevision": 4146,
+      "resultHash": "0db08bb8b790f5e42d0ff567daf2dd29c007d292045dfda25fcffb025affb60b",
+      "day": 134,
+      "stopReason": null
+    },
+    {
+      "command": "ADVANCE_KBO",
+      "input": {
+        "dayBudget": 7
+      },
+      "sourceRevision": 4146,
+      "sourceHash": "0db08bb8b790f5e42d0ff567daf2dd29c007d292045dfda25fcffb025affb60b",
+      "resultRevision": 4164,
+      "resultHash": "b7f6694959bfd77d3d96f8c974d207c5c0ab0f8180e0dcf377c37f323fe6115d",
+      "day": 141,
+      "stopReason": "DAY_CLOSED"
+    },
+    {
+      "command": "ADVANCE_KBO",
+      "input": {
+        "dayBudget": 7
+      },
+      "sourceRevision": 4164,
+      "sourceHash": "b7f6694959bfd77d3d96f8c974d207c5c0ab0f8180e0dcf377c37f323fe6115d",
+      "resultRevision": 4181,
+      "resultHash": "65c0877ec0a3e792981e7582a4eec29a17ea4fbf5755d70de62ab080fe0688f8",
+      "day": 148,
+      "stopReason": "DAY_CLOSED"
+    }
+  ],
+  "finalStateHash": "65c0877ec0a3e792981e7582a4eec29a17ea4fbf5755d70de62ab080fe0688f8"
+}
