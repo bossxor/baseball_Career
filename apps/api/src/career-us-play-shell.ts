@@ -66,7 +66,11 @@ export function applyUsPlay(state:SaveState,command:CommandBody):AppliedCommand 
  const c=owner(state);let next:engine.UsCareer,stopReason:string|undefined,rosterIssue:unknown,navigation:unknown,spanStop:SpanStop|undefined;
  try{
   switch(name){
-   case 'RESOLVE_CAMP':next=engine.resolveUsFirstCampNotice(c,revision,{eventKey:string('eventKey'),eventVersion:number('eventVersion'),command:string('command'),...(p.focus?{focus:p.focus as string[]}: {})});break;
+   case 'RESOLVE_CAMP':{
+    const action=string('command');
+    if(!['ACK_EVENT','CHOOSE_FOCUS'].includes(action)||!string('eventKey')||number('eventVersion')<1||action==='ACK_EVENT'&&p.focus!==undefined||action==='CHOOSE_FOCUS'&&p.focus===undefined)fail('INVALID_PAYLOAD');
+    next=engine.resolveUsFirstCampNotice(c,revision,{eventKey:string('eventKey'),eventVersion:number('eventVersion'),command:action,...(action==='CHOOSE_FOCUS'?{focus:p.focus as string[]}: {})});break;
+   }
    case 'CONFIRM_PRESEASON':next=engine.confirmUsPreseasonPlan(c,revision);break;
    case 'PUBLISH_SCHEDULE':next=engine.publishUsSeasonSchedule(c,revision);break;
    case 'START':next=engine.startUsRegularSeason(c,revision);break;

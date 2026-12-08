@@ -18,7 +18,7 @@ export function currentFlowCommand(commands: readonly FlowCommand[], selected: F
 export function Flow({ view, state = 'ready', seasonJob, chronicle, onCommand, onBack, onReload }: FlowProps) {
   const [asking, setAsking] = useState<FlowCommand | null>(null), [signing, setSigning] = useState<FlowCommand | null>(null), [pressed, setPressed] = useState<string | null>(null);
   const busy = isBusy(state), banner = seasonJob || state === 'ready' || state === 'empty' ? null : stateText('S03', state);
-  const focusCommands = view?.commands.filter(c => ((c.type === 'CAREER_SCHOOL_RESOLVE_FOCUS' || c.type === 'CAREER_PRO_EVENT_ADVICE') && c.payload.command === 'CHOOSE_FOCUS' || c.type === 'CAREER_CHOICE_COLLEGE_FOCUS') && Array.isArray(c.payload.focus) && c.payload.focus.length === 4 && c.payload.focus.every(k => typeof k === 'string')) ?? [];
+  const focusCommands = view?.commands.filter(c => (['CAREER_SCHOOL_RESOLVE_FOCUS','CAREER_PRO_EVENT_ADVICE','CAREER_KBO_PLAY_RESOLVE_CAMP','CAREER_US_PLAY_RESOLVE_CAMP'].includes(c.type) && c.payload.command === 'CHOOSE_FOCUS' || c.type === 'CAREER_CHOICE_COLLEGE_FOCUS') && Array.isArray(c.payload.focus) && c.payload.focus.length === 4 && c.payload.focus.every(k => typeof k === 'string')) ?? [];
   const showFocusChoice=focusCommands.length===15||focusCommands.length===10&&focusCommands.every(c=>c.type==='CAREER_PRO_EVENT_ADVICE'&&Array.isArray(c.payload.focus)&&c.payload.focus.includes('COMMAND'));
   const focusKey = JSON.stringify(focusCommands);
   const pending = currentFlowCommand(view?.commands ?? [], asking), signCmd = currentFlowCommand(view?.commands ?? [], signing), confirmRef = useRef<HTMLElement>(null), signRef = useRef<HTMLElement>(null);

@@ -62,15 +62,16 @@ export function beginUsPreseasonPitchLearning(s:UsCareer,revision:number,pitchId
  assertSource(s,revision);const key=s.protagonistKey;if(s.world.players[key]!.kind!=='PITCHER')throw new RangeError('PITCHER_REQUIRED');const next=structuredClone(s);next.world.repertoires[key]=beginPitchLearning(s.world.repertoires[key]!,pitchId,true,replacedPitchId?{pitchId:replacedPitchId,windowId:windowKey(s)}:undefined);next.world.repertoires[key]=registerPitchLearning(next.world.repertoires[key]!,s.world.worldKey,key,US_SEASON_GAMES[s.registration.level],Object.hasOwn(s.health.injuries,key));return written(next);
 }
 export function unreadUsFirstCampNotices(s:UsCareer){
- assertSource(s,s.revision,true);const notices=s.campNotices??[];if(notices.length>1)throw new RangeError('DUPLICATE_US_FIRST_CAMP');return notices.flatMap(e=>{campSource(s,e);if(e.status!=='OPEN')return [];const d=eventDefinition('E58');return [{eventKey:e.eventKey,eventVersion:e.version,definitionId:'E58' as const,title:d.title,body:d.body,offeredCommands:s.preseasonPlan?['ACK_EVENT']:['CHOOSE_FOCUS','ACK_EVENT']}];});
+ // First-year drafts can predate the stored notice. Preview its deterministic key without writing the save.
+ assertSource(s,s.revision,true);const notices=s.campNotices??queueUsFirstCampNotices(s);if(notices.length>1)throw new RangeError('DUPLICATE_US_FIRST_CAMP');return notices.flatMap(e=>{campSource(s,e);if(e.status!=='OPEN')return [];const d=eventDefinition('E58');return [{eventKey:e.eventKey,eventVersion:e.version,definitionId:'E58' as const,title:d.title,body:d.body,offeredCommands:s.preseasonPlan?['ACK_EVENT']:['CHOOSE_FOCUS','ACK_EVENT']}];});
 }
 export function resolveUsFirstCampNotice(s:UsCareer,revision:number,input:{eventKey:string;eventVersion:number;command:string;focus?:readonly string[]}):UsCareer {
  assertUsMilitaryPlayable(s);
- assertSource(s,revision,true);const matches=(s.campNotices??[]).filter(e=>e.eventKey===input.eventKey);if(matches.length!==1)throw new RangeError('UNKNOWN_US_FIRST_CAMP');const e=matches[0]!;campSource(s,e);
+ assertSource(s,revision,true);const notices=s.campNotices??queueUsFirstCampNotices(s),matches=notices.filter(e=>e.eventKey===input.eventKey);if(matches.length!==1)throw new RangeError('UNKNOWN_US_FIRST_CAMP');const e=matches[0]!;campSource(s,e);
  const context={worldKey:s.world.worldKey,seasonKey:s.world.seasonKey,worldDay:e.occurredWorldDay,eligibleCommands:s.preseasonPlan?['ACK_EVENT']:['CHOOSE_FOCUS','ACK_EVENT']};
  if(input.command==='ACK_EVENT' && input.focus!==undefined)throw new RangeError('UNEXPECTED_FOCUS');const chosen=resolveEventChoice(e,input.eventVersion,input.command,input.focus?{focus:[...input.focus]}:null,context);let next=structuredClone(s),resolved=chosen.event;
  if(chosen.domain){if(!input.focus)throw new RangeError('FOCUS_REQUIRED');assertFocus(s.world.players[s.protagonistKey]!.kind,input.focus);next=updatePlan(s,input.focus,s.world.players[s.protagonistKey]!.archetype);resolved=completeEventDomain(e,chosen.domain,JSON.stringify(['us-first-camp-focus',s.activation.receiptKey,s.revision+1]),context);}
- next.campNotices=next.campNotices!.map(event=>event.eventKey===e.eventKey?resolved:event);return written(next);
+ next.campNotices=notices.map(event=>event.eventKey===e.eventKey?resolved:structuredClone(event));return written(next);
 }
 /** Locks the plan for later roster/schedule activation. Does not create a game or claim a1st-team slot. */
 export function confirmUsPreseasonPlan(s:UsCareer,revision:number):UsCareer {assertUsMilitaryPlayable(s);return confirmUsPreseasonPlanOwned(s,revision);}

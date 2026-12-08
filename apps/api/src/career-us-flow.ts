@@ -54,7 +54,18 @@ export function usFlow(c:engine.UsCareer):FlowScreen{
  };
  if(phase.phase==='PRESEASON_SETUP'){
   let notices:ReturnType<typeof engine.unreadUsFirstCampNotices>;try{notices=engine.unreadUsFirstCampNotices(c);}catch{notices=[];}
-  if(notices.length)return out('첫 캠프',notices.map(n=>cmd('camp-ack','현재 육성 계획 유지','RESOLVE_CAMP',{eventKey:n.eventKey,eventVersion:n.eventVersion,command:'ACK_EVENT'})));
+  if(notices.length)return out('첫 캠프',notices.flatMap(n=>{
+   const payload={eventKey:n.eventKey,eventVersion:n.eventVersion},commands:FlowCommand[]=[];
+   if(n.offeredCommands.includes('ACK_EVENT'))commands.push(cmd('camp-ack','현재 육성 계획 유지','RESOLVE_CAMP',{...payload,command:'ACK_EVENT'}));
+   if(n.offeredCommands.includes('CHOOSE_FOCUS')){
+    const keys=abilityKeys(p.kind);
+    for(let first=0;first<keys.length;first++)for(let second=first+1;second<keys.length;second++){
+     const focus=keys.filter((_,index)=>index!==first&&index!==second);
+     commands.push(cmd('camp-focus-'+focus.join('-'),focus.map(key=>ABILITY_LABELS[key]).join(' · '),'RESOLVE_CAMP',{...payload,command:'CHOOSE_FOCUS',focus}));
+    }
+   }
+   return commands;
+  }));
   if(!c.preseasonPlan)return out('시즌 준비',[cmd('preseason','시즌 계획 확정','CONFIRM_PRESEASON')]);
   if(!c.seasonSchedule)return out('시즌 준비',[cmd('schedule','일정 확정','PUBLISH_SCHEDULE')]);
   return out('시즌 준비',[cmd('start','정규시즌 시작','START')]);

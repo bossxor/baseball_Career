@@ -9,7 +9,7 @@ import type {FlowCommand,FlowScreen} from './career-flow-screen.js';
 
 /** Thin owned dispatch for the KBO pro season loop. The engine decides every rule; the flow below only reflects its previews/readiness. */
 const fields=new Map<string,readonly string[]>([
- ['RESOLVE_CAMP',['eventKey','eventVersion']],['CONFIRM_PRESEASON',[]],['CONFIRM_ROSTER',[]],['CONFIRM_SCHEDULE',[]],['START',[]],
+ ['RESOLVE_CAMP',['eventKey','eventVersion','command','focus']],['CONFIRM_PRESEASON',[]],['CONFIRM_ROSTER',[]],['CONFIRM_SCHEDULE',[]],['START',[]],
  ['ADVANCE',['maxDays']],['ADVANCE_SPAN',['span']],['WINDOW',['eventKey','eventVersion','command']],['TRAIN',['choice']],
  ['CALLUP',['eventKey','eventVersion','command']],
  ['OPEN_CONTRACT_OFFERS',[]],['ACCEPT_RENEWAL',['eventKey','eventVersion','offerKey']],['ACCEPT_OFFSEASON',['eventKey','eventVersion','offerKey']],
@@ -48,7 +48,11 @@ export function applyKboPlay(state:SaveState,command:CommandBody):AppliedCommand
  const offer=()=>({...event(),offerKey:str(p,'offerKey')});
  try{
   switch(name){
-   case 'RESOLVE_CAMP':next=engine.resolveKboFirstCampNotice(c,rev,{eventKey:str(p,'eventKey'),eventVersion:int(p,'eventVersion',1),command:'KEEP_FOCUS'});break;
+   case 'RESOLVE_CAMP':{
+    const action=p.command===undefined?'KEEP_FOCUS':str(p,'command');
+    if(!['KEEP_FOCUS','CHOOSE_FOCUS'].includes(action)||action==='KEEP_FOCUS'&&p.focus!==undefined||action==='CHOOSE_FOCUS'&&(!Array.isArray(p.focus)||!p.focus.every(x=>typeof x==='string')))fail('INVALID_PAYLOAD');
+    next=engine.resolveKboFirstCampNotice(c,rev,{...event(),command:action,...(action==='CHOOSE_FOCUS'?{focus:p.focus as string[]}: {})});break;
+   }
    case 'CONFIRM_PRESEASON':next=engine.confirmKboPreseasonPlan(c,rev);break;
    case 'CONFIRM_ROSTER':next=engine.confirmKboOpeningRoster(c,rev);break;
    case 'CONFIRM_SCHEDULE':next=engine.confirmKboSeasonSchedule(c,rev);break;
@@ -103,7 +107,18 @@ export function kboPlayFlow(c:engine.KboCareer):FlowScreen|null{
  }
  if(phase.phase==='PRESEASON_SETUP'){
   let notices:ReturnType<typeof engine.unreadKboFirstCampNotices>;try{notices=engine.unreadKboFirstCampNotices(c);}catch{notices=[];}
-  if(notices.length)return out('첫 캠프',notices.map(n=>cmd('camp-ack','현재 육성 계획 유지','RESOLVE_CAMP',{eventKey:n.eventKey,eventVersion:n.eventVersion})));
+  if(notices.length)return out('첫 캠프',notices.flatMap(n=>{
+   const payload={eventKey:n.eventKey,eventVersion:n.eventVersion},commands:FlowCommand[]=[];
+   if(n.offeredCommands.includes('KEEP_FOCUS'))commands.push(cmd('camp-ack','현재 육성 계획 유지','RESOLVE_CAMP',{...payload,command:'KEEP_FOCUS'}));
+   if(n.offeredCommands.includes('CHOOSE_FOCUS')){
+    const keys=abilityKeys(p.kind);
+    for(let first=0;first<keys.length;first++)for(let second=first+1;second<keys.length;second++){
+     const focus=keys.filter((_,index)=>index!==first&&index!==second);
+     commands.push(cmd('camp-focus-'+focus.join('-'),focus.map(key=>ABILITY_LABELS[key]).join(' · '),'RESOLVE_CAMP',{...payload,command:'CHOOSE_FOCUS',focus}));
+    }
+   }
+   return commands;
+  }));
   if(!c.preseasonPlan)return out('시즌 준비',[cmd('preseason','시즌 계획 확정','CONFIRM_PRESEASON')]);
   if(!c.openingRoster)return out('시즌 준비',[cmd('roster','개막 엔트리 확정','CONFIRM_ROSTER')]);
   if(!c.competitionSchedule)return out('시즌 준비',[cmd('schedule','일정 확정','CONFIRM_SCHEDULE')]);

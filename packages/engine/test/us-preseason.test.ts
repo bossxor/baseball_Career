@@ -22,6 +22,20 @@ function ready(kind:'HITTER'|'PITCHER'){if(!cache.has(kind))cache.set(kind,fixtu
 
 
 function active(kind:'HITTER'|'PITCHER'){const {signed,world}=ready(kind),closed=closeSchoolSeasonForUs(signed,signed.revision,true);return startSignedUsCareer(closed,closed.revision,world);}
+test('an unconfirmed US entry can choose the first-camp focus before any previous camp write',()=>{
+ const source=active('PITCHER'),before=canonicalJson(source),restored=JSON.parse(JSON.stringify(source));
+ assert.equal(source.campNotices,undefined);
+ const [notice]=unreadUsFirstCampNotices(source);
+ assert.ok(notice);assert.deepEqual(notice.offeredCommands,['CHOOSE_FOCUS','ACK_EVENT']);
+ assert.deepEqual(unreadUsFirstCampNotices(restored),[notice]);
+ const focus=Object.keys(source.world.players[source.protagonistKey]!.abilities).slice(-4);
+ const chosen=resolveUsFirstCampNotice(restored,restored.revision,{eventKey:notice.eventKey,eventVersion:notice.eventVersion,command:'CHOOSE_FOCUS',focus});
+ assert.deepEqual(chosen.world.players[chosen.protagonistKey]!.focus,focus);
+ assert.equal(chosen.campNotices?.[0]?.status,'RESOLVED');
+ assert.equal(chosen.revision,source.revision+1);
+ assert.equal(unreadUsFirstCampNotices(chosen).length,0);
+ assert.equal(canonicalJson(source),before);
+});
 test('US first camp updates four focus and seals plan once without games, money, population or growth',()=>{
  const c=active('HITTER'),raw=canonicalJson(c),keys=Object.keys(c.world.players.own!.abilities),n=setUsPreseasonFocus(c,c.revision,keys.slice(0,4));assert.equal(canonicalJson(c),raw);assert.equal(n.revision,c.revision+1);const notice=unreadUsFirstCampNotices(n)[0]!;assert.equal(notice.definitionId,'E58');const ack=resolveUsFirstCampNotice(n,n.revision,{eventKey:notice.eventKey,eventVersion:notice.eventVersion,command:'ACK_EVENT'}),done=confirmUsPreseasonPlan(ack,ack.revision);assert.equal(usPreseasonPlanView(done).status,'CONFIRMED');assert.deepEqual(done.records,c.records);assert.deepEqual(done.income,c.income);assert.deepEqual(done.inventory,c.inventory);assert.equal(done.seasonGrowth.entries.length,0);assert.deepEqual(done.world.rng,c.world.rng);assert.deepEqual(confirmUsPreseasonPlan(done,done.revision),done);assert.throws(()=>setUsPreseasonFocus(done,done.revision,keys.slice(0,4)));assert.deepEqual(usPreseasonPlanView(JSON.parse(JSON.stringify(done))),usPreseasonPlanView(done));
 });

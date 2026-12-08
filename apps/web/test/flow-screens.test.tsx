@@ -118,6 +118,30 @@ test('focus choice matches only a served four-ability command', () => {
   assert.equal(matchingFocusCommand([command], ['A', 'B', 'C', 'E']), undefined);
 });
 
+test('KBO and US first camp group saved focus choices and keep their separate acknowledgement',()=>{
+  const abilities=['VELOCITY','STUFF','COMMAND','COMPOSURE','STAMINA','PICKOFF'];
+  for(const [type,ack] of [['CAREER_KBO_PLAY_RESOLVE_CAMP','KEEP_FOCUS'],['CAREER_US_PLAY_RESOLVE_CAMP','ACK_EVENT']]){
+    const choices:FlowView['commands']=[];
+    for(let a=0;a<abilities.length;a++)for(let b=a+1;b<abilities.length;b++){
+      const focus=abilities.filter((_,index)=>index!==a&&index!==b);
+      choices.push({id:'camp-focus-'+choices.length,type:type!,label:focus.join(' · '),payload:{careerRevision:5,eventKey:'camp',eventVersion:1,command:'CHOOSE_FOCUS',focus}});
+    }
+    const keep={id:'camp-keep',type:type!,label:'현재 계획 유지',payload:{careerRevision:5,eventKey:'camp',eventVersion:1,command:ack}};
+    const view={...flow,title:'첫 캠프',commands:[...choices,keep]},html=renderToStaticMarkup(<Flow view={view}/>);
+    assert.equal(choices.length,15);
+    assert.equal((html.match(/type="checkbox"/g)??[]).length,6);
+    assert.match(html,/<legend>집중 육성 능력 4개 선택<\/legend>/);
+    assert.match(html,/<button[^>]*>현재 계획 유지<\/button>/);
+    assert.equal((html.match(/class="btn/g)??[]).length,2);
+    const offered=choices[0]!;
+    assert.equal(matchingFocusCommand(choices,[...(offered.payload.focus as string[])].reverse()),offered);
+    assert.equal(offered.type,type);
+    assert.equal(offered.payload.eventVersion,1);
+    const busy=renderToStaticMarkup(<Flow view={view} state="saving"/>);
+    assert.match(busy,/<fieldset disabled=""/);
+  }
+});
+
 test('E16 renders one accessible focus picker with server-completable selections and a separate keep button',()=>{
   const abilities=['VELOCITY','STUFF','COMPOSURE','STAMINA','PICKOFF'],names:Record<string,string>={COMMAND:'제구',VELOCITY:'구속',STUFF:'구위',COMPOSURE:'위기관리',STAMINA:'체력',PICKOFF:'견제'};
   const commands:FlowView['commands']=[];
