@@ -2,7 +2,7 @@
 
 P11의 `--development=CP_FOCUS`는 같은 생성 선수와 시드에서 프리시즌에 구위·제구·평정·구속을 선택하고, E43 이후 기존 엔진이 허용하는 확정 훈련을 사용한다. 옵션과 해당 코드를 중간 저장 출처에 묶는다. 제한 실험은 `--last-season=2035`로 2035시즌까지만 진행하며 실제 경기·출장·대표 점수를 비교한다. 정책·출처 집중 검사 9건 통과. 선수 능력이나 선발 컷을 직접 바꾸지 않는다.
 
-`75f6f78` 고정 작업본 `C:/Users/OJT/.codex/worktrees/tf-p11-development-1207/baseball_career`에서 P02 → P15 → WBC → 아시안게임 → P11 육성 비교를 시작했다. 규칙·엔진 빌드가 통과했고 P02의 고교 공식 216경기를 완료했다. `.local-verification/p11-development-75f6f78/`의 단계별 `.exit.txt`·`.log`·보고서와 `p11-cp-focus.gz`를 확인한다. 전체 린트와 테스트 타입 검사는 통과했다.
+`75f6f78` 고정 작업본 `C:/Users/OJT/.codex/worktrees/tf-p11-development-1207/baseball_career`에서 규칙·엔진 빌드 및 P02가 통과했다. 실제 139개 명령의 체인과 최종 상태 해시는 `bf9ffa2`와 일치했다. 검증된 138개 명령 직후 저장에서 P15 → WBC → 아시안게임 → P11 육성 비교를 계속 실행한다. `.local-verification/p11-development-75f6f78/`의 `run-pilot.ps1`, `pipeline.pid`, 단계별 `.exit.txt`·`.log`·보고서와 `p11-cp-focus.gz`를 확인한다. 전체 린트와 테스트 타입 검사는 통과했다. [P02 실행 원본](evidence/M2-P02-native-75f6f78.json.gz)
 
 # 2026-12-07 퓨처스 일자별 선수 보충과 이전 P11 종료
 
