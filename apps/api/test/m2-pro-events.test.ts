@@ -50,11 +50,14 @@ test('KBO E10 normal flow exposes native first-callup review and acknowledgment 
  for(const command of choices){
   const next=applyEngineCommand({schemaVersion:1,career:c},{commandId:command.id,expectedRevision:0,type:command.type,payload:command.payload}).nextState.career as KboCareer;
   assert.equal(next.advice!.notices[0]!.status,'RESOLVED');assert.deepEqual(next.world,c.world);assert.deepEqual(next.records,c.records);
+  const nextFlow=kboPlayFlow(next)!,display=nextFlow.lines.find(row=>row.label==='첫 콜업 역할 평가');
   if(command.payload.command==='REQUEST_ROLE_REVIEW'){
    assert.equal(next.advice!.usageReviews!.length,1);assert.equal(next.advice!.usageReviews![0]!.appearanceGuaranteed,false);
-   assert.ok(next.advice!.usageReviews![0]!.rank>=1);
-  }else assert.equal(next.advice!.usageReviews?.length??0,0);
-  assert.ok(!kboPlayFlow(next)!.commands.some(row=>row.payload.command==='REQUEST_ROLE_REVIEW'));
+   const review=next.advice!.usageReviews![0]!;assert.ok(review.rank>=1);
+   assert.equal(display?.value,`같은 포지션 ${review.competitors.length}명 중 ${review.rank}위`);
+  }else{assert.equal(next.advice!.usageReviews?.length??0,0);assert.equal(display,undefined);}
+  assert.doesNotMatch(JSON.stringify(nextFlow),/competitors|candidateScore|"rng"|"seed"|potential/);
+  assert.ok(!nextFlow.commands.some(row=>row.payload.command==='REQUEST_ROLE_REVIEW'));
  }
  const ineligible=structuredClone(c);ineligible.events=ineligible.events.filter(row=>row.definitionId!=='E09');
  assert.deepEqual(kboPlayFlow(ineligible)!.commands.filter(command=>command.type==='CAREER_PRO_EVENT_ADVICE').map(command=>command.payload.command),['ACK_EVENT']);

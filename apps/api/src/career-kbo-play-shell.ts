@@ -131,6 +131,8 @@ export function kboPlayFlow(c:engine.KboCareer):FlowScreen|null{
    const role = lastReview.targetRole === 'SP' ? '선발' : '마무리';
    lines.push({ label: '최근 보직 심사', value: lastReview.outcome === 'ROLE_CHANGED' ? role + ' 보직 확정' : role + ' 경쟁에서 다른 선수가 선택됐습니다.' });
   }
+  const usageReview=c.advice?.usageReviews?.at(-1);
+  if(usageReview?.seasonKey===c.world.seasonKey)lines.push({label:'첫 콜업 역할 평가',value:`같은 포지션 ${usageReview.competitors.length}명 중 ${usageReview.rank}위`});
   const commands:FlowCommand[]=[];
   if (!phase.pendingGame && c.advice?.notices.some(event => event.status === 'OPEN' && ['E10','E14','E15','E16'].includes(event.definitionId))) {
    for (const event of engine.proCareerAdviceView(c).notices) {
