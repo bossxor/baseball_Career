@@ -117,3 +117,41 @@ test('focus choice matches only a served four-ability command', () => {
   assert.equal(matchingFocusCommand([command], ['A', 'B', 'C', 'C']), undefined);
   assert.equal(matchingFocusCommand([command], ['A', 'B', 'C', 'E']), undefined);
 });
+
+test('E16 renders one accessible focus picker with server-completable selections and a separate keep button',()=>{
+  const abilities=['VELOCITY','STUFF','COMPOSURE','STAMINA','PICKOFF'],names:Record<string,string>={COMMAND:'제구',VELOCITY:'구속',STUFF:'구위',COMPOSURE:'위기관리',STAMINA:'체력',PICKOFF:'견제'};
+  const commands:FlowView['commands']=[];
+  for(let a=0;a<abilities.length;a++)for(let b=a+1;b<abilities.length;b++)for(let c=b+1;c<abilities.length;c++){
+    const focus=['COMMAND',abilities[a]!,abilities[b]!,abilities[c]!];
+    commands.push({id:'focus-'+commands.length,type:'CAREER_PRO_EVENT_ADVICE',label:focus.map(key=>names[key]).join(' · '),payload:{careerRevision:9,eventKey:'e16',eventVersion:1,command:'CHOOSE_FOCUS',focus}});
+  }
+  const keep={id:'keep',type:'CAREER_PRO_EVENT_ADVICE',label:'현재 계획 유지',payload:{careerRevision:9,eventKey:'e16',eventVersion:1,command:'KEEP_FOCUS'}};
+  const view={...flow,title:'구속보다 안정',commands:[...commands,keep]},html=renderToStaticMarkup(<Flow view={view}/>);
+  assert.equal(commands.length,10);
+  assert.equal((html.match(/type="checkbox"/g)??[]).length,6);
+  assert.match(html,/<legend>제구를 포함해 집중 육성 능력 4개 선택<\/legend>/);
+  assert.match(html,/aria-live="polite">0\/4개 선택/);
+  assert.match(html,/<button[^>]*disabled=""[^>]*>선택 완료<\/button>/);
+  assert.match(html,/<button[^>]*>현재 계획 유지<\/button>/);
+  assert.equal((html.match(/class="btn/g)??[]).length,2);
+  assert.ok(matchingFocusCommand(commands,['VELOCITY','STUFF','COMPOSURE'],true));
+  assert.equal(matchingFocusCommand(commands,['VELOCITY','STUFF','COMPOSURE','STAMINA'],true),undefined);
+  const match=matchingFocusCommand(commands,['VELOCITY','STUFF','COMPOSURE','COMMAND']);
+  assert.equal(match,commands[0]);
+  assert.equal(match?.payload.command,'CHOOSE_FOCUS');
+  assert.equal(matchingFocusCommand(commands,['COMMAND','COMMAND'],true),undefined);
+  const busy=renderToStaticMarkup(<Flow view={view} state="saving"/>);
+  assert.match(busy,/<fieldset disabled=""/);
+  const all=['COMMAND',...abilities];
+  for(const type of ['CAREER_SCHOOL_RESOLVE_FOCUS','CAREER_CHOICE_COLLEGE_FOCUS']){
+    const complete:FlowView['commands']=[];
+    for(let a=0;a<all.length;a++)for(let b=a+1;b<all.length;b++){
+      const focus=all.filter((_,index)=>index!==a&&index!==b);
+      complete.push({id:'full-'+complete.length,type,label:focus.map(key=>names[key]).join(' · '),payload:{command:'CHOOSE_FOCUS',focus}});
+    }
+    const original=renderToStaticMarkup(<Flow view={{...flow,commands:complete}}/>);
+    assert.equal(complete.length,15);
+    assert.match(original,/<legend>집중 육성 능력 4개 선택<\/legend>/);
+    assert.equal((original.match(/type="checkbox"/g)??[]).length,6);
+  }
+});

@@ -18,7 +18,8 @@ export function currentFlowCommand(commands: readonly FlowCommand[], selected: F
 export function Flow({ view, state = 'ready', seasonJob, chronicle, onCommand, onBack, onReload }: FlowProps) {
   const [asking, setAsking] = useState<FlowCommand | null>(null), [signing, setSigning] = useState<FlowCommand | null>(null), [pressed, setPressed] = useState<string | null>(null);
   const busy = isBusy(state), banner = seasonJob || state === 'ready' || state === 'empty' ? null : stateText('S03', state);
-  const focusCommands = view?.commands.filter(c => (c.type === 'CAREER_SCHOOL_RESOLVE_FOCUS' && c.payload.command === 'CHOOSE_FOCUS' || c.type === 'CAREER_CHOICE_COLLEGE_FOCUS') && Array.isArray(c.payload.focus) && c.payload.focus.length === 4 && c.payload.focus.every(k => typeof k === 'string')) ?? [];
+  const focusCommands = view?.commands.filter(c => ((c.type === 'CAREER_SCHOOL_RESOLVE_FOCUS' || c.type === 'CAREER_PRO_EVENT_ADVICE') && c.payload.command === 'CHOOSE_FOCUS' || c.type === 'CAREER_CHOICE_COLLEGE_FOCUS') && Array.isArray(c.payload.focus) && c.payload.focus.length === 4 && c.payload.focus.every(k => typeof k === 'string')) ?? [];
+  const showFocusChoice=focusCommands.length===15||focusCommands.length===10&&focusCommands.every(c=>c.type==='CAREER_PRO_EVENT_ADVICE'&&Array.isArray(c.payload.focus)&&c.payload.focus.includes('COMMAND'));
   const focusKey = JSON.stringify(focusCommands);
   const pending = currentFlowCommand(view?.commands ?? [], asking), signCmd = currentFlowCommand(view?.commands ?? [], signing), confirmRef = useRef<HTMLElement>(null), signRef = useRef<HTMLElement>(null);
   // Move focus into the confirmation so keyboard and screen-reader users land on the question.
@@ -65,8 +66,8 @@ export function Flow({ view, state = 'ready', seasonJob, chronicle, onCommand, o
             </section>
           ) : (
             <div className="actions" role="group" aria-label="다음 행동">
-              {focusCommands.length === 15 ? <FocusChoice key={focusKey} commands={focusCommands} busy={busy} onCommand={onCommand} /> : null}
-              {view.commands.filter(c => focusCommands.length !== 15 || !focusCommands.includes(c)).map((c, i) => (
+              {showFocusChoice ? <FocusChoice key={focusKey} commands={focusCommands} busy={busy} onCommand={onCommand} /> : null}
+              {view.commands.filter(c => !showFocusChoice || !focusCommands.includes(c)).map((c, i) => (
                 <div key={c.id} className="cmd">
                   <Button primary={i === 0 && !c.confirm} busy={busy} describedBy={c.facts?.length ? `facts-${c.id}` : undefined} onClick={() => (c.confirm ? setAsking(structuredClone(c)) : c.sign ? setSigning(structuredClone(c)) : (setPressed(c.id), onCommand?.(c)))}>{busy && pressed === c.id ? '진행 중…' : c.label}</Button>
                   {c.facts?.length ? <dl id={`facts-${c.id}`} className="cmd-facts">{c.facts.map(f => <div key={f.label}><dt>{f.label}</dt><dd>{f.value}</dd></div>)}</dl> : null}
@@ -82,9 +83,12 @@ export function Flow({ view, state = 'ready', seasonJob, chronicle, onCommand, o
   );
 }
 
-export function matchingFocusCommand(commands: readonly FlowCommand[], selected: readonly string[]): FlowCommand | undefined {
-  if (selected.length !== 4 || new Set(selected).size !== 4) return undefined;
-  return commands.find(c => Array.isArray(c.payload.focus) && c.payload.focus.length === 4 && c.payload.focus.every(k => typeof k === 'string' && selected.includes(k)));
+export function matchingFocusCommand(commands: readonly FlowCommand[], selected: readonly string[], allowPartial=false): FlowCommand | undefined {
+  if ((allowPartial ? selected.length > 4 : selected.length !== 4) || new Set(selected).size !== selected.length) return undefined;
+  return commands.find(c => {
+    const focus=c.payload.focus;
+    return Array.isArray(focus)&&focus.length===4&&focus.every(k=>typeof k==='string')&&selected.every(k=>focus.includes(k));
+  });
 }
 
 function FocusChoice({ commands, busy, onCommand }: { commands: readonly FlowCommand[]; busy: boolean; onCommand?: ((command: FlowCommand) => void) | undefined }) {
@@ -96,10 +100,10 @@ function FocusChoice({ commands, busy, onCommand }: { commands: readonly FlowCom
   }
   const match = matchingFocusCommand(commands, selected);
   return <fieldset disabled={busy} className="panel">
-    <legend>집중 육성 능력 4개 선택</legend>
+    <legend>{commands.length===10?'제구를 포함해 집중 육성 능력 4개 선택':'집중 육성 능력 4개 선택'}</legend>
     <p aria-live="polite">{selected.length}/4개 선택</p>
     {[...labels].map(([key, label]) => <label key={key} style={{ display: 'block' }}>
-      <input type="checkbox" checked={selected.includes(key)} disabled={!selected.includes(key) && selected.length >= 4}
+      <input type="checkbox" checked={selected.includes(key)} disabled={!selected.includes(key) && !matchingFocusCommand(commands,[...selected,key],true)}
         onChange={() => setSelected(previous => previous.includes(key) ? previous.filter(k => k !== key) : [...previous, key])} /> {label}
     </label>)}
     <Button primary busy={busy} disabled={!match} onClick={() => { if (match) onCommand?.(match); }}>선택 완료</Button>

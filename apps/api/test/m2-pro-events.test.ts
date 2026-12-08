@@ -16,7 +16,9 @@ import {proCareerAdviceView} from '../../../packages/engine/src/pro-career-advic
 import {refreshProCareerAwards} from '../../../packages/engine/src/pro-career-awards.js';
 import {createWorldEvent,eventDefinition} from '../../../packages/engine/src/events.js';
 import {createStreams} from '../../../packages/engine/src/rng.js';
-import {emptyBatting} from '../../../packages/engine/src/stats.js';
+import {emptyBatting,emptyPitching} from '../../../packages/engine/src/stats.js';
+import {kboPlayFlow} from '../src/career-kbo-play-shell.js';
+import {ABILITY_LABELS,abilityKeys} from '@playball/rules';
 import type {KboCareer} from '@playball/engine';
 
 // Controlled registration/contribution/medical prefix; real native choice writers below.
@@ -170,5 +172,57 @@ test('KBO flow serves eligible E14 and E15 choices through the normal saved care
   assert.deepEqual(resolved.lines.find(line => line.label === '최근 보직 심사'), {
    label: '최근 보직 심사', value: (role === 'SP' ? '선발' : '마무리') + ' 보직 확정',
   });
+ }
+});
+
+test('KBO E16 flow offers all ten COMMAND focus combinations and keeps the existing plan through the owned API',async t=>{
+ const {db,client}=await createTestDb();t.after(()=>client.close());
+ const owner='e16-owner',foreign='e16-foreign';
+ await seedAllowedSubject(db,owner);await seedAllowedSubject(db,foreign);
+ const app=createApp({db,auth:{allowDevBearer:true}}),headers={Authorization:'Bearer dev:'+owner,'Content-Type':'application/json'};
+ const c=controlled(24,'PITCHER'),key=c.protagonistKey;
+ for(const row of Object.values(c.records.games)){
+  row.pitching[key]={...emptyPitching(),games:1,outs:3,BF:4,BB:1,K:3};
+  const split={BF:0,outs:0,AB:0,H:0,TB:0,HR:0,BB:0,HBP:0,K:0};
+  row.pitcherSplits[key]={L:{...split},R:{...split,BF:4,outs:3,AB:3,BB:1,K:3}};
+ }
+ const definition=eventDefinition('E16'),event=createWorldEvent({definitionId:'E16',worldKey:c.world.worldKey,seasonKey:c.world.seasonKey,
+  evidence:{version:1,type:definition.evidenceDomain,fields:{playerSimulationKey:key,worldSeasonId:c.world.seasonKey,adviceWindowId:'api-e16-window'}},
+  resume:{worldKey:c.world.worldKey,seasonKey:c.world.seasonKey,phase:'SEASON_PROGRESS',competitionKey:'KBO',registrationKey:c.protagonistClubId,sourceRevision:c.revision},sourceSequence:1,worldDay:24});
+ c.advice={schemaVersion:1,worldKey:c.world.worldKey,playerKey:key,rng:createStreams(c.world.seed,'api-e16-control').event,checkpoints:[],notices:[event],positionPlans:[],positionFits:null,roleReviews:[],restRequests:[]};
+ const before=canonicalJson(c),flow=kboPlayFlow(c)!,choices=flow.commands.filter(command=>command.payload.command==='CHOOSE_FOCUS'),keep=flow.commands.find(command=>command.payload.command==='KEEP_FOCUS')!;
+ assert.equal(choices.length,10);assert.ok(keep);assert.equal(keep.type,'CAREER_PRO_EVENT_ADVICE');
+ const expected=abilityKeys('PITCHER').flatMap((_,a,keys)=>keys.slice(a+1).map((_,offset)=>keys.filter((_,i)=>i!==a&&i!==a+1+offset))).filter(focus=>focus.includes('COMMAND'));
+ assert.deepEqual(choices.map(command=>command.payload.focus),expected);
+ assert.equal(new Set(choices.map(command=>command.id)).size,10);
+ for(const command of choices){
+  const focus=command.payload.focus as (keyof typeof ABILITY_LABELS)[];
+  assert.equal(command.label,focus.map(ability=>ABILITY_LABELS[ability]).join(' · '));
+  assert.equal(command.type,'CAREER_PRO_EVENT_ADVICE');
+  const next=applyEngineCommand({schemaVersion:1,career:c},{commandId:command.id,expectedRevision:0,type:command.type,payload:command.payload}).nextState.career as KboCareer;
+  assert.deepEqual(next.world.players[key]!.focus,focus);
+  assert.deepEqual(next.records,c.records);
+ }
+ assert.equal(canonicalJson(c),before);
+ assert.throws(()=>dispatch(c,'ADVICE',event,'CHOOSE_FOCUS',{focus:abilityKeys('PITCHER').filter(ability=>ability!=='COMMAND').slice(0,4)}),/FOCUS_SELECTION_REQUIRED/);
+ const ineligible=structuredClone(c);for(const row of Object.values(ineligible.records.games))row.pitching[key]!.BB=0;
+ assert.ok(!kboPlayFlow(ineligible)!.commands.some(command=>command.payload.command==='CHOOSE_FOCUS'));
+ if(c.phaseContext.phase!=='SEASON_PROGRESS')throw new Error('fixture phase');
+ const pending={...c,phaseContext:{...c.phaseContext,pendingGame:{} as NonNullable<typeof c.phaseContext.pendingGame>}};
+ assert.ok(!kboPlayFlow(pending)!.commands.some(command=>command.type==='CAREER_PRO_EVENT_ADVICE'));
+ for(const [index,command] of [choices[0]!,keep].entries()){
+  const saveId='controlled-e16-'+index;
+  await seedSave(db,{id:saveId,ownerId:owner,revision:0n,phase:'SEASON_PROGRESS',state:{schemaVersion:1,career:c}});
+  const path='/api/saves/'+saveId,foreignHeaders={...headers,Authorization:'Bearer dev:'+foreign};
+  const screen=await app.request(path+'/screens/CAREER_FLOW',{headers});assert.equal(screen.status,200);
+  const body=await screen.text();assert.doesNotMatch(body,/"seed"|"rng"|potential|candidateScore/);
+  assert.equal((await app.request(path+'/screens/CAREER_FLOW',{headers:foreignHeaders})).status,404);
+  const post=(requestHeaders:typeof headers,extra:Record<string,unknown>={})=>app.request(path+'/commands',{method:'POST',headers:requestHeaders,body:JSON.stringify({commandId:'e16-choice',expectedRevision:0,type:command.type,payload:{...command.payload,...extra}})});
+  assert.equal((await post(foreignHeaders)).status,404);
+  assert.equal((await post(headers,{eventVersion:event.version+1})).status,400);
+  const first=await post(headers);assert.equal(first.status,200);assert.deepEqual(await json(await post(headers)),await json(first));
+  const [saved]=await storedSave(db,saveId),next=(saved!.state as {career:KboCareer}).career;
+  assert.deepEqual(next.world.players[key]!.focus,command.payload.focus??c.world.players[key]!.focus);
+  assert.equal(next.advice!.notices[0]!.status,'RESOLVED');assert.deepEqual(next.records,c.records);
  }
 });

@@ -117,8 +117,23 @@ export function kboPlayFlow(c:engine.KboCareer):FlowScreen|null{
    lines.push({ label: '최근 보직 심사', value: lastReview.outcome === 'ROLE_CHANGED' ? role + ' 보직 확정' : role + ' 경쟁에서 다른 선수가 선택됐습니다.' });
   }
   const commands:FlowCommand[]=[];
-  if (!phase.pendingGame && c.advice?.notices.some(event => event.status === 'OPEN' && (event.definitionId === 'E14' || event.definitionId === 'E15'))) {
+  if (!phase.pendingGame && c.advice?.notices.some(event => event.status === 'OPEN' && ['E14','E15','E16'].includes(event.definitionId))) {
    for (const event of engine.proCareerAdviceView(c).notices) {
+    if (event.definitionId === 'E16') {
+     const adviceCommand = (command:string,label:string,focus?:readonly string[]):FlowCommand => ({
+      id: JSON.stringify([event.eventKey,command,...(focus??[])]),label,type:'CAREER_PRO_EVENT_ADVICE',
+      payload:{careerRevision:c.revision,eventKey:event.eventKey,eventVersion:event.eventVersion,command,...(focus?{focus}:{})},
+     });
+     if(event.commands.includes('KEEP_FOCUS'))commands.push(adviceCommand('KEEP_FOCUS','현재 육성 계획 유지'));
+     if(event.commands.includes('CHOOSE_FOCUS')){
+      const keys=abilityKeys(p.kind);
+      for(let first=0;first<keys.length;first++)for(let second=first+1;second<keys.length;second++){
+       const focus=keys.filter((_,index)=>index!==first&&index!==second);
+       if(focus.includes('COMMAND'))commands.push(adviceCommand('CHOOSE_FOCUS',focus.map(key=>ABILITY_LABELS[key]).join(' · '),focus));
+      }
+     }
+     continue;
+    }
     if (event.definitionId !== 'E14' && event.definitionId !== 'E15') continue;
     const starter = event.definitionId === 'E14';
     const review = starter ? 'REQUEST_SP_REVIEW' : 'REQUEST_CP_REVIEW';
