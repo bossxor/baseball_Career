@@ -1,0 +1,3730 @@
+{
+  "scope": "NATIVE_KBO_CONTINUATION_TO_NATIONAL_SELECTION",
+  "prefixHash": "587fb4429224ff901b82c03c8e27c0414a04e883156a825925ffd95bd53d0868",
+  "fixedSources": {
+    "packages/engine/src/kbo-progress.ts": "f466ac8fa6c87f27277649e7f772452793fda22d80dd9e8607409c487640d884",
+    "packages/engine/src/kbo-npc-military.ts": "042acd8af624676bceda06b85e38741a085ae6ca179989f555cacc4fce7b67ec"
+  },
+  "tournaments": [
+    {
+      "selectionId": "[\"national-selection\",\"m2-closure-native\",\"2034\",\"WBC\"]",
+      "tournament": "WBC",
+      "season": "2034",
+      "selected": false,
+      "score": 55.63437935294118,
+      "cutoff": 57.70478,
+      "ovr": 56.547495,
+      "performanceIndex": 54.26470588235294,
+      "competitionId": "[\"national-wbc\",\"m2-closure-native\",\"2034\"]",
+      "registered": false,
+      "appeared": false,
+      "returned": true,
+      "finalRank": 2,
+      "medal": "SILVER",
+      "games": 47,
+      "benefit": false,
+      "benefitReceipt": null,
+      "proofComplete": false
+    },
+    {
+      "selectionId": "[\"national-selection\",\"m2-closure-native\",\"2034\",\"AG\"]",
+      "tournament": "AG",
+      "season": "2034",
+      "selected": false,
+      "score": 58.63437935294118,
+      "cutoff": 60.70478,
+      "ovr": 56.547495,
+      "performanceIndex": 54.26470588235294,
+      "competitionId": "[\"national-ag\",\"m2-closure-native\",\"2034\"]",
+      "registered": false,
+      "appeared": false,
+      "returned": true,
+      "finalRank": 1,
+      "medal": "GOLD",
+      "games": 16,
+      "benefit": false,
+      "benefitReceipt": null,
+      "proofComplete": false
+    },
+    {
+      "selectionId": "[\"national-selection\",\"m2-closure-native\",\"2035\",\"P12\"]",
+      "tournament": "P12",
+      "season": "2035",
+      "selected": false,
+      "score": null,
+      "cutoff": 58.21691,
+      "ovr": null,
+      "performanceIndex": null,
+      "competitionId": "[\"national-p12\",\"m2-closure-native\",\"2035\"]",
+      "registered": false,
+      "appeared": false,
+      "returned": true,
+      "finalRank": 1,
+      "medal": "GOLD",
+      "games": 34,
+      "benefit": false,
+      "benefitReceipt": null,
+      "proofComplete": false
+    }
+  ],
+  "proofComplete": false,
+  "stopReason": "LAST_SEASON",
+  "development": "CP_FOCUS",
+  "checkpointSourceHash": "538378375c6c80f1469e235e444a9ae093c5826ddc8ca0686b051a902e008f89",
+  "requiredCriteria": [
+    "selected",
+    "registered",
+    "appeared",
+    "returned",
+    "qualifying AG gold or OLY medal",
+    "ATHLETE_ELIGIBLE receipt for the same competition"
+  ],
+  "sourceProof": ".local-verification/p11-development-75f6f78/wbc.json",
+  "p15ProofPath": ".local-verification/p11-development-75f6f78/p15.json.gz",
+  "sourceManifest": [
+    {
+      "file": "apps/api/src/app.ts",
+      "sha256": "aef97da6e197572ed9eaf6b0dc6e31c21debaa128f53166449995dd735fa60e0"
+    },
+    {
+      "file": "apps/api/src/auth.ts",
+      "sha256": "84166cbcb0e63236a0f6b298b8ff1a1a9c8597b7fa7bb11d6a475bb8e2f1e20f"
+    },
+    {
+      "file": "apps/api/src/canonical-json.ts",
+      "sha256": "2efbc863fb86ff28c7ec2e7c33eabfa3c4c132889564e407a51ad8e006128435"
+    },
+    {
+      "file": "apps/api/src/career-amateur-preparation-shell.ts",
+      "sha256": "0d29d8544476d1967d9a06a20873ede6f64a8ca97b340046294699f7887580e0"
+    },
+    {
+      "file": "apps/api/src/career-choice-shell.ts",
+      "sha256": "2a483e65da6d911305de752ce1ab9b81d74ee9602319f33658984bf304826401"
+    },
+    {
+      "file": "apps/api/src/career-college-shell.ts",
+      "sha256": "f7b1a0f69ca338606897c57839bf909d3454e85941aaab22862afa3d37d26601"
+    },
+    {
+      "file": "apps/api/src/career-draft-lines.ts",
+      "sha256": "d12870631badd19dd65a0d33311283d8aa20250a9c3fc01216e61a32a669bea6"
+    },
+    {
+      "file": "apps/api/src/career-flow-screen.ts",
+      "sha256": "3a5367bdf3c2bc2f9246cb981dbf7694444f5ec10775eebf30961aeb3115f2fc"
+    },
+    {
+      "file": "apps/api/src/career-kbo-departure-shell.ts",
+      "sha256": "63d4f0069fc343cb1bce009eb2bb463fe343b04eea6e4dc27ef1859beb649daf"
+    },
+    {
+      "file": "apps/api/src/career-kbo-entry-shell.ts",
+      "sha256": "7ca9c85679b8ebc71ca1fbdf2c8c92f2c3a6714ec24065da2f84405065c35d1f"
+    },
+    {
+      "file": "apps/api/src/career-kbo-play-shell.ts",
+      "sha256": "042dd22b87395e14614175d69104d2e77540b30b97cef00f951ffd84c35ee125"
+    },
+    {
+      "file": "apps/api/src/career-pro-events-shell.ts",
+      "sha256": "1b9831d4d367e56d16a6a72ea212f2d3f4ab7f053817979fcc88e6b0cc04731b"
+    },
+    {
+      "file": "apps/api/src/career-pro-national-shell.ts",
+      "sha256": "d2fb37140fbda21a4cd7cfcbfc2c9f43c85afc906a2bb5f6cc4e48e69a8cf0a1"
+    },
+    {
+      "file": "apps/api/src/career-pro-retirement-shell.ts",
+      "sha256": "64accdfaf77a392e7e6ca62bc4b3f54386b873020e4287191d7a4cd6032a9fa5"
+    },
+    {
+      "file": "apps/api/src/career-relations-shell.ts",
+      "sha256": "971e74d9024ad528222cdf637facde85e7f9441f64316b98f13f2e22b4583aef"
+    },
+    {
+      "file": "apps/api/src/career-retirement-summary.ts",
+      "sha256": "61ac1d10ce9af2b4fa9b1449f473d2375ab0d28eb074f4ac6be7baa5dee67283"
+    },
+    {
+      "file": "apps/api/src/career-retry-shell.ts",
+      "sha256": "4a453335929bc63e5ed07582b8e8d75680fe63e65b8aa6478cf6213f537383ae"
+    },
+    {
+      "file": "apps/api/src/career-school-shell.ts",
+      "sha256": "631835af673ddca624894a8bac88cc7c91155379cc4f5a965f1182ce3e0ac8be"
+    },
+    {
+      "file": "apps/api/src/career-season-review.ts",
+      "sha256": "96bae16967fb99483eac9bab14b7651bf89051fa6ee861314a5e42a0028fe803"
+    },
+    {
+      "file": "apps/api/src/career-support-shell.ts",
+      "sha256": "d4e579503f2d85002cdd3726c7f72628ad93388da97d912525eb8567ffd739aa"
+    },
+    {
+      "file": "apps/api/src/career-us-entry-shell.ts",
+      "sha256": "780fc54e8ad7bd8a2441f9eb8ad1006aa536ccb49592fcb7a2c060e1c061d781"
+    },
+    {
+      "file": "apps/api/src/career-us-flow.ts",
+      "sha256": "14d9a0db45836ea9f8d18278e171fc303729b6cc8c66e9fbeb96b69fe4a2b2d3"
+    },
+    {
+      "file": "apps/api/src/career-us-kbo-return-shell.ts",
+      "sha256": "268efa98b8437931ffaff0e2063c3c15ed0756cc62a33d42d0471a7871df4338"
+    },
+    {
+      "file": "apps/api/src/career-us-military-shell.ts",
+      "sha256": "d0259485529665436383b2a6fa02e82d6ea69aa01fdd031a2104d830aaa14c2c"
+    },
+    {
+      "file": "apps/api/src/career-us-national-shell.ts",
+      "sha256": "0d8e493a5c6e3c279ffa075479dead5c21af4da4c10bf4537fa86cd5f83be6ef"
+    },
+    {
+      "file": "apps/api/src/career-us-play-shell.ts",
+      "sha256": "7cd443610a88fc73398e6ceef4cfbf483d4222bb41f96550ffea06213deeaba3"
+    },
+    {
+      "file": "apps/api/src/career-us-return-flow.ts",
+      "sha256": "f0d660846b78f1cb0be98c93685cbd4729c3d53a05c7050139f70c768860d35e"
+    },
+    {
+      "file": "apps/api/src/career-us-return-retry-flow.ts",
+      "sha256": "1045716106eea348c316731ffae9cd88f74858e7d8bc6e8c86c74d90de653a54"
+    },
+    {
+      "file": "apps/api/src/career-us-return-retry-shell.ts",
+      "sha256": "734df5e631c371839ba64f07668960bfe44f4c3211b1b49408c5ee2a1bc537b7"
+    },
+    {
+      "file": "apps/api/src/career-us-return-shell.ts",
+      "sha256": "f399a6d035b891832dbbf0e31d8c4b4bb1f820dccaf83487da6d5fa5e525d8fd"
+    },
+    {
+      "file": "apps/api/src/career-views.ts",
+      "sha256": "f28a3fe5c61dbf78f445f064a953db1c93b21e5558f92c6249c03dbb43ccc24e"
+    },
+    {
+      "file": "apps/api/src/club-shell.ts",
+      "sha256": "0634e554c3638c9f79864941c9dadfafd4f3af6fc55f0a51618a863c5f28e4a8"
+    },
+    {
+      "file": "apps/api/src/commands.ts",
+      "sha256": "35da65681434448cbf0c41945888f012fc53e642c390e87c9a6c18331235bb82"
+    },
+    {
+      "file": "apps/api/src/device-backups.ts",
+      "sha256": "b3e3480fab4ef8e5baba284ab79316abb1f7baa0a66ac254a74d57eea59dd8d7"
+    },
+    {
+      "file": "apps/api/src/device-save-copy.ts",
+      "sha256": "382454f4f5e1b6633e953df1973407fb575f79faefff56587800a532ae80a3de"
+    },
+    {
+      "file": "apps/api/src/engine-command.ts",
+      "sha256": "ee401ad8254ef683dfbc72c5e6b39b0ce41bf030015a83e5c69427a11c0f394d"
+    },
+    {
+      "file": "apps/api/src/game-creations.ts",
+      "sha256": "20a390a7b7683f66a404a9c460659fa2d09bf2559cd5e061b5d4a07e6ced6c78"
+    },
+    {
+      "file": "apps/api/src/game-view-projections.ts",
+      "sha256": "283480bb03e6c9c984a1871e437f2924362e49212e3845799aec8d4ebf91c650"
+    },
+    {
+      "file": "apps/api/src/m5-screens.json",
+      "sha256": "a5410473fa5d6c02afdaf15ca876632b4f09ae340c97bcedea5162fc711fadd4"
+    },
+    {
+      "file": "apps/api/src/neon-auth-client.ts",
+      "sha256": "549af2f235612b0277ae5d4e6e7e2dc63b2605600deb379f45afb1f149c6f582"
+    },
+    {
+      "file": "apps/api/src/private-files.ts",
+      "sha256": "980e8557da64ef3cacff99a738a2986213dff078f882fa37bfc1434617c6b335"
+    },
+    {
+      "file": "apps/api/src/restores.ts",
+      "sha256": "dc9f1e76689cf8b38cb0b343602d2dd7cfa0e0d6056013d2e4f8c4347d215aa3"
+    },
+    {
+      "file": "apps/api/src/save-state.ts",
+      "sha256": "1c67b6e2b84fe55d212bc7d949b28238bad95727520e27cc92fcdf4654961ea6"
+    },
+    {
+      "file": "apps/api/src/saves.ts",
+      "sha256": "2603d765538d9899a3737190b9677de55f209f0bd5240fa604fb5ce521256125"
+    },
+    {
+      "file": "apps/api/src/season-job-routes.ts",
+      "sha256": "9c81302a46aea1fcc6821094810221e94b48cdfb3a9f08dfa11ce3db00b17897"
+    },
+    {
+      "file": "apps/api/src/season-job-worker.ts",
+      "sha256": "22fbad403f7edab41505545a59ace2a24fe216d255e94701e7e03d6ac78b5ef0"
+    },
+    {
+      "file": "apps/api/src/season-jobs.ts",
+      "sha256": "9f2f83b04725797c00d59e4113e09fe08f15dc111246b2c273f7af0d3dec24a7"
+    },
+    {
+      "file": "apps/api/src/server.ts",
+      "sha256": "4d2066714d51f9a868d693c4b9aff388251b879b3cb06a5c962f35e30df54062"
+    },
+    {
+      "file": "apps/api/src/span-budget.ts",
+      "sha256": "378ace8a2f9551f6ded9982380666bdbebdefde9c321e28a8964ec186a9126d5"
+    },
+    {
+      "file": "apps/api/src/ui-shell.ts",
+      "sha256": "313eeb00882e16bfe427e32a2012b3ed5ff4dd879442516d7730e9b95e898700"
+    },
+    {
+      "file": "package-lock.json",
+      "sha256": "211ce9fc1d38c18f9b0f2adcc712788a4412e7da25c2722c2b57f257f5bf2d75"
+    },
+    {
+      "file": "package.json",
+      "sha256": "94294d695fb845dcd6bc6c4952410312eca5130f891e1ab2dba08091b0366590"
+    },
+    {
+      "file": "packages/engine/dist/amateur-retirement.js",
+      "sha256": "3eeb98ffb8e691dd9d24cad3bb17812e2e1293e0628af040da7ac3c3cf70ad2f"
+    },
+    {
+      "file": "packages/engine/dist/assessment.js",
+      "sha256": "06f7a2b07e38bdc305bd488597141975565d87d6d629cd247cd1b5448d79b601"
+    },
+    {
+      "file": "packages/engine/dist/bases.js",
+      "sha256": "f50996e55f34954e77babada36765e71c6f9c9fc085c617f012b8231b8dfa3f2"
+    },
+    {
+      "file": "packages/engine/dist/canonical-seal.js",
+      "sha256": "78a523f3501acba87730ca145811969ef0e6a5815dca7ea9abc8e9d004affb55"
+    },
+    {
+      "file": "packages/engine/dist/career-achievements.js",
+      "sha256": "baf21e795088c534ec60bd659ac77ffae0a6e16074fd8358d554f050a5a8a8cd"
+    },
+    {
+      "file": "packages/engine/dist/career-agent.js",
+      "sha256": "a6144378f2a65d65e20590457a4be86a4ec4a9fbf67f5c3e0fdd727227bd38bd"
+    },
+    {
+      "file": "packages/engine/dist/career-alias.js",
+      "sha256": "aa51d1d61107546e2192e06bb5e2bce44e0bfd7b850ba0945a2d26108b62dec2"
+    },
+    {
+      "file": "packages/engine/dist/career-growth-summary.js",
+      "sha256": "18fa29ac42292f0fbd035cf49f5eafb5e497d4e8eee05acd8d2ae9468a789e3d"
+    },
+    {
+      "file": "packages/engine/dist/career-kbo.js",
+      "sha256": "cb2ca73b94808fa0ca28e04c5120b95d1cb68132709b6874d02a2b3e72a8b746"
+    },
+    {
+      "file": "packages/engine/dist/career-payroll.js",
+      "sha256": "902eef5d87f22fe2700ab290bcba58ec9929e6fd466e7c8da54f1f83e4b50f02"
+    },
+    {
+      "file": "packages/engine/dist/career-preparation.js",
+      "sha256": "e935e8460044ae16ccab7b6630345f2a092ec752ec1b7d47dd1ef53a3c5e2c6d"
+    },
+    {
+      "file": "packages/engine/dist/career-pro-retry.js",
+      "sha256": "df9ca6758dc042c7855487fafb8b12dc41601bf596d39abfc37df3d11cc04604"
+    },
+    {
+      "file": "packages/engine/dist/career-record-correction.js",
+      "sha256": "b46d18700b7233e304f2746d41ba25b97e004f779f009d158565b5b0860f9280"
+    },
+    {
+      "file": "packages/engine/dist/career-retirement-event.js",
+      "sha256": "badf92b7b5e13dbb999f55227b1c038730a68112bc5cb8f4560696f7a1607fe9"
+    },
+    {
+      "file": "packages/engine/dist/career-retry-exhaustion.js",
+      "sha256": "af8609884d8e97a1e94ae41cbbf4e5842c746357ab44685cac5e73ca18388c3e"
+    },
+    {
+      "file": "packages/engine/dist/career-route-notices.js",
+      "sha256": "a84ff6c30f1d19a540a3512c7569321564b61a7a77d88cf86ad7c361be470840"
+    },
+    {
+      "file": "packages/engine/dist/career-trait-view.js",
+      "sha256": "14793ef6d767c22ab105b93cb1c6e5ac40f4bb40baca9747994643593c5606a1"
+    },
+    {
+      "file": "packages/engine/dist/career-us.js",
+      "sha256": "e87b398f48c63f6f175fde397eb7f4119cbcae1618dde083dc6d266c21dd28e7"
+    },
+    {
+      "file": "packages/engine/dist/college-career.js",
+      "sha256": "56dbbdaf0bb00d70ae983a373795722dc94edd7d63dfddbccaf28f87311989c0"
+    },
+    {
+      "file": "packages/engine/dist/college-cup.js",
+      "sha256": "491e5a59bea6d215fbd5fdbcd30547b411752a0659f6a5c4b25a851e341016f1"
+    },
+    {
+      "file": "packages/engine/dist/college-entry.js",
+      "sha256": "57cb9ffac78242603951f5cc21600fce00a0d205d93262befc2921efee2e130c"
+    },
+    {
+      "file": "packages/engine/dist/college-graduation.js",
+      "sha256": "63c017002df68567f99d8d1148fb1d32e6769a812d336ec179ac1cec33600fb6"
+    },
+    {
+      "file": "packages/engine/dist/college-national-host.js",
+      "sha256": "f1f25241458a2ac44031797b9f858790710d6ffe194ebb509a30d342ef4e5679"
+    },
+    {
+      "file": "packages/engine/dist/college-national.js",
+      "sha256": "db5d5d4f1311835d03f8485c1d68b541299335981f6d0994519ebf37f2bee07f"
+    },
+    {
+      "file": "packages/engine/dist/college-result.js",
+      "sha256": "357b02736a3597135c94de7ac47caccf7a8eba2abb337a2268390c92a722e55a"
+    },
+    {
+      "file": "packages/engine/dist/college-route.js",
+      "sha256": "679a3bca54403f2637d39548e5e784bfaffb1453e497fdc0454b7e15df9ff6ad"
+    },
+    {
+      "file": "packages/engine/dist/college-service.js",
+      "sha256": "9d3f8ea3b13ae8a6ce66e1e29763f2670aef10bee8d8243950ff8dbb59d4815f"
+    },
+    {
+      "file": "packages/engine/dist/college-world.js",
+      "sha256": "74af911260876d84fa4b83c1c058643a2b15ed325ba5d5a4359c5b556c072a57"
+    },
+    {
+      "file": "packages/engine/dist/college-year.js",
+      "sha256": "fb3858a75a644f554e152012129ca63dfa3732a66a69dfc129d386055c355de8"
+    },
+    {
+      "file": "packages/engine/dist/development.js",
+      "sha256": "174792029b976f9da4930a4157c52741b5d5acd6a3c3550aae4d3cbfd8aaa3ba"
+    },
+    {
+      "file": "packages/engine/dist/draft.js",
+      "sha256": "f425132f85a10f2ccc59be5d769626082b590d764b13d19f03d3cce1e677069c"
+    },
+    {
+      "file": "packages/engine/dist/emergency-roster.js",
+      "sha256": "6e50bbc0f3d8c8277018f312dbfd8bbbe5a1dd752e95addd25ce71d44a8074b2"
+    },
+    {
+      "file": "packages/engine/dist/engine-timing.js",
+      "sha256": "f144a333ab183ca49f36a3e8e2d59f1e198f38d8ae5a4595cc940992d4539e7e"
+    },
+    {
+      "file": "packages/engine/dist/event-catalogue.js",
+      "sha256": "1d1bba7b5ef643520f241bc7f03b1609dc28d31d857401f1514a30873c22434f"
+    },
+    {
+      "file": "packages/engine/dist/events.js",
+      "sha256": "0723fcb5e0d30a74bed6d6262c863f328b25c9dde551c6d0a54ca73a44a29fa2"
+    },
+    {
+      "file": "packages/engine/dist/game.js",
+      "sha256": "46873e2a8ca5174304ee3562ace7e852e32de24014aadfefb247f37a5ed9b6ca"
+    },
+    {
+      "file": "packages/engine/dist/growth-ledger.js",
+      "sha256": "e5c1988af5cf2e37065e94e7b5dcecc9c1440a98ba48b7bc7470ab4b65ca33d2"
+    },
+    {
+      "file": "packages/engine/dist/health.js",
+      "sha256": "884aa5ab61c6c28df7dc98589b84c57774ed6ba7ac86f3d258fb95bba9f68500"
+    },
+    {
+      "file": "packages/engine/dist/high-school-assessment.js",
+      "sha256": "d1d7c2a70876c3ebbe35b79f35f5ce2a2240fbd1aca329c6c93de8cf83a962aa"
+    },
+    {
+      "file": "packages/engine/dist/high-school-career.js",
+      "sha256": "ae93c3f7315d0f9332fa3d43772ea9d64b79e8983cadba5357b6d71841232c97"
+    },
+    {
+      "file": "packages/engine/dist/high-school-day.js",
+      "sha256": "0fe09a8d9af9c5488e7d6567a1c46107beea005467600a8262442b31e1454438"
+    },
+    {
+      "file": "packages/engine/dist/high-school-emergency.js",
+      "sha256": "fefbdf171c0fc52a5ca02ed304d3e67cd533a87a4e5b5dc568aea1b66b9edcdc"
+    },
+    {
+      "file": "packages/engine/dist/high-school-game.js",
+      "sha256": "e7f2acdf0fc655aa9ad41d493201c97104b5545b2a1ba0e598ba66639ce4e0a7"
+    },
+    {
+      "file": "packages/engine/dist/high-school-growth.js",
+      "sha256": "3b61da274485ef04cfdb135ffe2fc0772677629e6987279f31a39ae96224e9d3"
+    },
+    {
+      "file": "packages/engine/dist/high-school-progress.js",
+      "sha256": "7f35fd74cb7269dd27072042e941dc550ab2e417f78dcc4550736b13f5b1d3d0"
+    },
+    {
+      "file": "packages/engine/dist/high-school-route.js",
+      "sha256": "73870794f11e8c386b975e0f0b75e3ac04ed191b92b809895b1c95e1c3c2d74c"
+    },
+    {
+      "file": "packages/engine/dist/high-school-training.js",
+      "sha256": "7dde5bf87dcc2f9a0b311eb95318e7a6a747c584d24bb1db16295888382cd898"
+    },
+    {
+      "file": "packages/engine/dist/high-school-traits.js",
+      "sha256": "e59be9848b391780ec569976d1e266cbf64a043fd38231035d47fd76cdb8ab6b"
+    },
+    {
+      "file": "packages/engine/dist/high-school-world.js",
+      "sha256": "cbfcf427546f7fc25e982b4bd0caf3cd8f626651047e8ae2cdeb04c93362ded9"
+    },
+    {
+      "file": "packages/engine/dist/index.js",
+      "sha256": "2518c3891a98dbd0f110fd119c2cd3a7224d9cc3fc464b53058bcf7dcf1a5435"
+    },
+    {
+      "file": "packages/engine/dist/initial-abilities.js",
+      "sha256": "5003f533b9ddf4e3d3397ac5779972d71e1f610481a9454736b1a16b2d1c3911"
+    },
+    {
+      "file": "packages/engine/dist/kbo-active-service.js",
+      "sha256": "a3ceb114fbd126eced3d0f5cea9f616973197159e17604d2050607b74962b3bb"
+    },
+    {
+      "file": "packages/engine/dist/kbo-ai-offseason.js",
+      "sha256": "75e3d55b174964b7fbcccd910a4c47752b7a354e3c1912e6872c4d7c716ad9cb"
+    },
+    {
+      "file": "packages/engine/dist/kbo-archive-view.js",
+      "sha256": "3b2e50e218de0ac587fff4c31defb41cba5b71110bdb95955c3a23ed055c43ab"
+    },
+    {
+      "file": "packages/engine/dist/kbo-callup.js",
+      "sha256": "8b38f61dbfa7b95fa57d036e08dbee4c35571bfc0e0874255eec5135a356f10e"
+    },
+    {
+      "file": "packages/engine/dist/kbo-career-entry.js",
+      "sha256": "70b9406c506338ff581f1b52bfef6cbc541572a89cfbbad703a2a0220d0edf86"
+    },
+    {
+      "file": "packages/engine/dist/kbo-career-fa.js",
+      "sha256": "b9e2881c727bb2e6e562bb9edd33cbe7a928879254ae406fd0b9c9c0fb32f379"
+    },
+    {
+      "file": "packages/engine/dist/kbo-career-version.js",
+      "sha256": "87d9a11793a3cfecffe1ad227b618470758e5e0ff28b4d4979b428ef4f1e4e96"
+    },
+    {
+      "file": "packages/engine/dist/kbo-club-command.js",
+      "sha256": "1901f209d2c32877ec544bb2564d8915fed831aabd73425b702195fc14c6903c"
+    },
+    {
+      "file": "packages/engine/dist/kbo-club-game.js",
+      "sha256": "94e7fd1e9fe0440ebe1dc4a43379e0df22be1d059e93250085b97017765f1022"
+    },
+    {
+      "file": "packages/engine/dist/kbo-club-import.js",
+      "sha256": "9b9411a2870725eabb706176a432df8e9e62eea6b1a2b5652dd1874f2bfd629b"
+    },
+    {
+      "file": "packages/engine/dist/kbo-club-labels.js",
+      "sha256": "e4ddf4e3ebc988526c808d2116ef89b0ba4558929eba469dbaee4a7bbb50d15e"
+    },
+    {
+      "file": "packages/engine/dist/kbo-club-long-run.js",
+      "sha256": "3df5053e03ea4a7c9b3e1551ca5e67c9fc6c3d03db09a698fd371930616baf6a"
+    },
+    {
+      "file": "packages/engine/dist/kbo-club-manage.js",
+      "sha256": "03c1154f43ed938882c2291664e8bdd609fce53df473375035112e59dc6b77bc"
+    },
+    {
+      "file": "packages/engine/dist/kbo-club-national.js",
+      "sha256": "26143739147c963bebc0c0140b7e199846a2ba64f4d539af53642bff5409971e"
+    },
+    {
+      "file": "packages/engine/dist/kbo-club-postseason.js",
+      "sha256": "e7ecd16f2f673a4357d7cb9089aefb8c32dbbcb75ff8ddef4abff4bbfeb6e6a9"
+    },
+    {
+      "file": "packages/engine/dist/kbo-club-progress.js",
+      "sha256": "4acb300efb19cf5e604ae5901249b803efc29e4971e99ad9910974fc9267077e"
+    },
+    {
+      "file": "packages/engine/dist/kbo-club-year.js",
+      "sha256": "9cb00e00d21b88f10c373854ec555657ec6c0ff8adc24c6b5aaab32ee518da7c"
+    },
+    {
+      "file": "packages/engine/dist/kbo-contract-payments.js",
+      "sha256": "03297f94ee79069e4e63a8df218b01d8421e115d9620272eb3a7aad76142448e"
+    },
+    {
+      "file": "packages/engine/dist/kbo-contract-value.js",
+      "sha256": "0ef6b933015f2700789d74d5982944f262efec0a5e4679df66922a87b9ab1e06"
+    },
+    {
+      "file": "packages/engine/dist/kbo-day.js",
+      "sha256": "e219c8b8fdb0de14a4fabc0d9a5b36f5084dc3e8d05b5537c9816d006630a6bb"
+    },
+    {
+      "file": "packages/engine/dist/kbo-departure-host.js",
+      "sha256": "5befbc78598f689101065d9b176ff307a3180298b328e213934455595fa8f2df"
+    },
+    {
+      "file": "packages/engine/dist/kbo-draft.js",
+      "sha256": "5be4ac4b0b7d27fbba66d76727e7561e27ab66814c5cf30c387172a3cd092eca"
+    },
+    {
+      "file": "packages/engine/dist/kbo-entry.js",
+      "sha256": "5cf108159fbba14809bcdb6b1f2ba49fe20ebd77ca6dc53ed615131963beae12"
+    },
+    {
+      "file": "packages/engine/dist/kbo-fa-market.js",
+      "sha256": "bdb2d94b979bbfe583e5758422aff5bba8a8a1a2f521822c25c975f27a2183e6"
+    },
+    {
+      "file": "packages/engine/dist/kbo-finance.js",
+      "sha256": "35d95708b6db321006c9443df9e9769ddd91d1307d7a22ad25e494cc2fdd6f14"
+    },
+    {
+      "file": "packages/engine/dist/kbo-free-agents.js",
+      "sha256": "8784d82180783c3c5c9eb86f42070473f32badd291004099ce281cc4b306262b"
+    },
+    {
+      "file": "packages/engine/dist/kbo-futures-schedule.js",
+      "sha256": "bad261d66d71c1d077967652cb9c56627c7133f262379ce6db74840f0ee21e1a"
+    },
+    {
+      "file": "packages/engine/dist/kbo-game-world.js",
+      "sha256": "d00a303ccec1c823b27e870c0206b587826193895b2e0381d70340ba03d681a5"
+    },
+    {
+      "file": "packages/engine/dist/kbo-growth-health.js",
+      "sha256": "aeafbea942b2c27770b171fadb5f3270e92134840e8298f4234ff3ec2f900c90"
+    },
+    {
+      "file": "packages/engine/dist/kbo-military-events.js",
+      "sha256": "0ee9a42842151d3cf630a81af41ec76ad6c2e8b6d87a2961272829c4b63b9d0f"
+    },
+    {
+      "file": "packages/engine/dist/kbo-military-growth.js",
+      "sha256": "b5221c8f7a95ab81c6f283745418d90ada5673a1652a8b5aa1c9747917318379"
+    },
+    {
+      "file": "packages/engine/dist/kbo-military-planning.js",
+      "sha256": "bf540de8018dae97ed8d9737c512f63cb2aeeb2d42f43319beadabbecdbead52"
+    },
+    {
+      "file": "packages/engine/dist/kbo-military-program.js",
+      "sha256": "bb0f0419a9e0260749e05b36fd09eafef3f9b90cda5b1fe6c7afdb9b465766b8"
+    },
+    {
+      "file": "packages/engine/dist/kbo-military-state.js",
+      "sha256": "fb1002b50dbf2ce8f9268960b3246c92d5da4b640b8b480941f63fc462d94336"
+    },
+    {
+      "file": "packages/engine/dist/kbo-national-selection.js",
+      "sha256": "c18d22cef9f4778047630c5b28c1e09e3a82413b40624f66d4e3b83077f3b23c"
+    },
+    {
+      "file": "packages/engine/dist/kbo-national.js",
+      "sha256": "88a89b9928dc58177d2b4a2e45717a0bf7065f20e2a25ef090916f1765ea5f5a"
+    },
+    {
+      "file": "packages/engine/dist/kbo-npc-military-growth.js",
+      "sha256": "be29bc2613b149cc3dc2987f5ca223102f8038f8696aaba5c06b9355594f290a"
+    },
+    {
+      "file": "packages/engine/dist/kbo-npc-military.js",
+      "sha256": "1a3a5faa1d37b2c2afac56759a40b4c03809ffd1a5615ce4115c3e199188a272"
+    },
+    {
+      "file": "packages/engine/dist/kbo-offseason-exit.js",
+      "sha256": "614582d603fdbcfedb43b710c9a0e6f8bb09557b76e126b246901fa02fe048d3"
+    },
+    {
+      "file": "packages/engine/dist/kbo-opening-roster.js",
+      "sha256": "55847191cbdd823adced2fa66f00e6a446df3e0deaf27ebb4d23b3ce61b12a71"
+    },
+    {
+      "file": "packages/engine/dist/kbo-overseas-fa.js",
+      "sha256": "f507fd0e406ddcc049264cc53288e1319ce1feed6ba0b2811f7e1f0bd4764497"
+    },
+    {
+      "file": "packages/engine/dist/kbo-p12-window.js",
+      "sha256": "dafbcbfdeb99be67a7d3d52a2b70c92f96a4194c2e80677745b6c93d9ee52fae"
+    },
+    {
+      "file": "packages/engine/dist/kbo-posting.js",
+      "sha256": "b4802e58a8e9ee8593ee9033fa110cf6bdab2abc9566640db4d9eb33b54a4109"
+    },
+    {
+      "file": "packages/engine/dist/kbo-postseason-progress.js",
+      "sha256": "2cf02f75e36d73c0a26b4d830b0e9875dce685d252b764300ddf3e2fac4e0696"
+    },
+    {
+      "file": "packages/engine/dist/kbo-postseason.js",
+      "sha256": "7f9a332a0b2cc4a2afaa7475e06daa73cd8a48f9395c84667323eaa691ba3cea"
+    },
+    {
+      "file": "packages/engine/dist/kbo-preseason.js",
+      "sha256": "f5d14e8cc9178a94f0a48e6cf5d27462209fe53c1278a80c53c904fc3decb931"
+    },
+    {
+      "file": "packages/engine/dist/kbo-progress.js",
+      "sha256": "0b014b95d4fbe1d3d6acd8ebb220d83d031f3bc20ef9463461f2e44ff1a702df"
+    },
+    {
+      "file": "packages/engine/dist/kbo-relation-transfer.js",
+      "sha256": "fa0e83713ae2d236aa3844611432973c0a3c33668aa790b5ac5ccdd6b770f1c3"
+    },
+    {
+      "file": "packages/engine/dist/kbo-relations.js",
+      "sha256": "5d920145a18f343d071cc0c703987f921eecad744e676e7a1d8fa45baf45fc0f"
+    },
+    {
+      "file": "packages/engine/dist/kbo-remainder-pay.js",
+      "sha256": "3f48419371dac6871013f5a1809adae4c9c8fb70cd89dad41f25e5b48cf553c0"
+    },
+    {
+      "file": "packages/engine/dist/kbo-remainder-renewal.js",
+      "sha256": "8c974f01149959edfe13b81c0da7d9066779692d8078531316b937841ce32b7f"
+    },
+    {
+      "file": "packages/engine/dist/kbo-remainder-transfer.js",
+      "sha256": "76323127083dbb6c97c63257a15f7154aac5fd4e26c890eeb6378d25e149e90a"
+    },
+    {
+      "file": "packages/engine/dist/kbo-renewal.js",
+      "sha256": "1259fa4ed476be84974179167cf2a0ab73b2b0e5d86d5ecced709ba7d30b4edf"
+    },
+    {
+      "file": "packages/engine/dist/kbo-retirement-review.js",
+      "sha256": "e5a26d031edd256bd2324d8d33405ef7a77ce96c59b004e24cf3c7f054a95687"
+    },
+    {
+      "file": "packages/engine/dist/kbo-retirement.js",
+      "sha256": "cc918f34dcf53b262827662a5658d87797a50d7f840b13c4fbb2f11801ae3ce5"
+    },
+    {
+      "file": "packages/engine/dist/kbo-return-condition.js",
+      "sha256": "dfcde0cce0d28bbfc73c2475289bb11a91e9f6dcf872468d9ea35dc0bf913bd0"
+    },
+    {
+      "file": "packages/engine/dist/kbo-return.js",
+      "sha256": "e26c8b89c622590335e22aef2214c1ed4bc8a5c7567cc703da7ebc06b4a4912f"
+    },
+    {
+      "file": "packages/engine/dist/kbo-reunion-events.js",
+      "sha256": "a2bcc77a10cc445b1219db4f65a1e942f5ca69de3ea6c768b7d9053c694ff118"
+    },
+    {
+      "file": "packages/engine/dist/kbo-roster-repair.js",
+      "sha256": "eb63a77a9d33c893bcf40d919ac5bd78eb55d29c1bedc2ded45e5d4c6b79c02e"
+    },
+    {
+      "file": "packages/engine/dist/kbo-sangmu-emergency.js",
+      "sha256": "53c357defad6daf583e0b672e8bcc6d937f6c06494bd588a8ea46db94d2b9154"
+    },
+    {
+      "file": "packages/engine/dist/kbo-sangmu-start.js",
+      "sha256": "c6a2dcda0752a819a2b0e59ec83fdbb96597e47c20313f182c61f3282664e259"
+    },
+    {
+      "file": "packages/engine/dist/kbo-sangmu-unit.js",
+      "sha256": "22c8e8d55857e0b1818cbf90abf0f4b197cea99c6ff19694645ce9b142c6203d"
+    },
+    {
+      "file": "packages/engine/dist/kbo-sangmu.js",
+      "sha256": "27bdcc33adc9683d74b3bd931673f6586e38cc6f7ee060b83c1008648404f6c2"
+    },
+    {
+      "file": "packages/engine/dist/kbo-schedule.js",
+      "sha256": "aa3cee07b3d1b78c75c00314878ecd25d63cca943df227680c59b2048374f4fc"
+    },
+    {
+      "file": "packages/engine/dist/kbo-season-growth.js",
+      "sha256": "98b057d3ce4233c53b3f78c388d35ed420d0da85254ea68f6ee984853068c4c6"
+    },
+    {
+      "file": "packages/engine/dist/kbo-service-payroll.js",
+      "sha256": "693a1d99de411b9d5e9582994c0089e7fa6137b4fdec82b0b0e39a4ebc0f0700"
+    },
+    {
+      "file": "packages/engine/dist/kbo-service-time.js",
+      "sha256": "67894a9e48dfab14387e68d250a9c2d505704075c6ba0da5eaf269acb50aaf82"
+    },
+    {
+      "file": "packages/engine/dist/kbo-supply.js",
+      "sha256": "e825f367e8ce937aee5a9b63c24d3d5a2d8c49d4ad81d0bccd86cbc868a0710e"
+    },
+    {
+      "file": "packages/engine/dist/kbo-team-reunions.js",
+      "sha256": "52ba699eb6d1fb9a72cfc8115a8279ccbe33bdee37f83200e73ef08b2b97e375"
+    },
+    {
+      "file": "packages/engine/dist/kbo-transfer-registration.js",
+      "sha256": "842073d4cc74dfb5f520b2c07756cdbbe5981620618affc7cc45b444464ac461"
+    },
+    {
+      "file": "packages/engine/dist/kbo-us-activation.js",
+      "sha256": "703dc54c132b39795f0a73f3b2ef42a2e233dd086932906b2429002535ed216a"
+    },
+    {
+      "file": "packages/engine/dist/kbo-windows.js",
+      "sha256": "d0d783365811266545eeb7f0d3ba7defa48858f7339e7ef205f307bc3c7e2168"
+    },
+    {
+      "file": "packages/engine/dist/kbo-world.js",
+      "sha256": "34a98e0b465721a5a9944e1b70f1a3b896725c38b5de80c540a89f2785fd92ca"
+    },
+    {
+      "file": "packages/engine/dist/kbo-year-end.js",
+      "sha256": "f01dd7bf2464db50b75abc7d861d4fb7d1c8daf583d5eae956ecdd759ae71e2c"
+    },
+    {
+      "file": "packages/engine/dist/kbo-year-transition.js",
+      "sha256": "61aadf6a0c40737ad0402252ed35673b30a9c7c6e06c3b3d3f6fe5cfe908b417"
+    },
+    {
+      "file": "packages/engine/dist/lineup.js",
+      "sha256": "cb75d60271f489710016ce88fb54c30ec373ad6f1bd6def3d0278e5423e61b20"
+    },
+    {
+      "file": "packages/engine/dist/national-bracket.js",
+      "sha256": "50981f98da70a49be978029d14abe25e3d8e7565b081399875acad443c72eff4"
+    },
+    {
+      "file": "packages/engine/dist/national-day-audit.js",
+      "sha256": "04b14dcecd5174c6c8411f9757c94f1c8ec6dfaac22efef6cc8fc7881d5cbc73"
+    },
+    {
+      "file": "packages/engine/dist/national-host-return.js",
+      "sha256": "bacdd4a40150928f6ffbead510b64b89b2a277b1b8c74dfd82ef3d204c8a90bb"
+    },
+    {
+      "file": "packages/engine/dist/national-inheritance.js",
+      "sha256": "f07588bfec702d2c97c7cf041584039f62ee6a937df96c25bd8ce65c2ca1ae23"
+    },
+    {
+      "file": "packages/engine/dist/national-injury-replacement.js",
+      "sha256": "8a2e0f001f76e63003165e5e8e953f82d4328080bf4092912d3696a26d0a5367"
+    },
+    {
+      "file": "packages/engine/dist/national-progress.js",
+      "sha256": "c2df69ee1e8f63d6820b3412b4ba50c2452af72049e65a6e4d9f8a5a4760c33a"
+    },
+    {
+      "file": "packages/engine/dist/national-selection.js",
+      "sha256": "75e29b0c8a2775fa83073fa4986e086ea0c17119a66a2e0467d014566091df69"
+    },
+    {
+      "file": "packages/engine/dist/national-tournament.js",
+      "sha256": "f263070204c29fbc0cbc08dd97305fb80e4b2cd2fe0e736acc7e521575de8584"
+    },
+    {
+      "file": "packages/engine/dist/national-us-candidates.js",
+      "sha256": "0c683b0e306ff71f4884aa52907f1a1ad628b9641d3070e6868391cf267e909c"
+    },
+    {
+      "file": "packages/engine/dist/npc.js",
+      "sha256": "0989d919dfd6dcc32b8c01e69d74482151f4270b2547faf076a91b8a344abdc2"
+    },
+    {
+      "file": "packages/engine/dist/pitch-learning-progress.js",
+      "sha256": "240bb863789829c15e4ad77e246604aa40353ae370b3be06415e755ebc1381ed"
+    },
+    {
+      "file": "packages/engine/dist/pitch-xp.js",
+      "sha256": "d012231d54002c8e7026a705c2ebb09551ccc5c2187ae7da99fa216bd9b5f386"
+    },
+    {
+      "file": "packages/engine/dist/pitcher-rival.js",
+      "sha256": "2036c92fcfb52245720a6130b94bf5d71eba5e0f3e722ef55ebe9487ad5c8e1b"
+    },
+    {
+      "file": "packages/engine/dist/player.js",
+      "sha256": "5f5bc4416fd7174e346e76efae440578545699b1d898baf68549127a9468c32c"
+    },
+    {
+      "file": "packages/engine/dist/preparation-season.js",
+      "sha256": "4989b5dcc8ac3fb547c18275fa776c05547fb54e33dbf5f40bd755e9165f091b"
+    },
+    {
+      "file": "packages/engine/dist/pro-career-advice.js",
+      "sha256": "d0b6b318e999a3a210201066e3605ac4f469bcff1df5364e39628dea0dcdeb7e"
+    },
+    {
+      "file": "packages/engine/dist/pro-career-awards.js",
+      "sha256": "11e96c8853247ca078b46c7175029e1c2c2f52cd9d216142ab9bbcc5f823711a"
+    },
+    {
+      "file": "packages/engine/dist/pro-career-results.js",
+      "sha256": "f120ffef6e576e76a11c466a933704f36c15ecce0303e5a1e87a63b3cd011cb9"
+    },
+    {
+      "file": "packages/engine/dist/pro-trait-notices.js",
+      "sha256": "a066fb5c280002f844ce7f85527e4caad2897fdae9247c3919c4e85b86d267bd"
+    },
+    {
+      "file": "packages/engine/dist/pro-trait-summary.js",
+      "sha256": "09b4a4f10c1e5430ffeb2feff53ac36d4ec19604af5810c8c22cce7e9eebfc4e"
+    },
+    {
+      "file": "packages/engine/dist/probabilities.js",
+      "sha256": "db1f83b1beb2c96beb8284087ce2ad198ff23c153eaab06ecbad4b9242ecd176"
+    },
+    {
+      "file": "packages/engine/dist/records.js",
+      "sha256": "2182ae8f4ea79f843aa5590fa4fa7ffdc0b35c4208d624fdbd7c7530d43d3a06"
+    },
+    {
+      "file": "packages/engine/dist/recruitment.js",
+      "sha256": "3d5161f065a2f73e879acf6a6edcd0de085462da4f98cd9ce1568124a7f59ba6"
+    },
+    {
+      "file": "packages/engine/dist/relation-notices.js",
+      "sha256": "52d1ee50cae2479a5048a74aef9d474761fc97726fd75ea71ce1d67e5df24f25"
+    },
+    {
+      "file": "packages/engine/dist/relationship-history.js",
+      "sha256": "2621c54918c39ba6fb0ca2268e06f044d37b5756b61be6ac73e7d7c391de0af4"
+    },
+    {
+      "file": "packages/engine/dist/relationships.js",
+      "sha256": "e0f9a9afb9e804bc5e5f4ebd093d38d47526e9ce84156cb461890ec2e4ecfb79"
+    },
+    {
+      "file": "packages/engine/dist/repertoire-events.js",
+      "sha256": "15b1b31bb2cd207bf6e1abc48dc67f48c15b2669af14b696ffdde0d8f3e04831"
+    },
+    {
+      "file": "packages/engine/dist/repertoire.js",
+      "sha256": "f60c4d91658c9e12bf885cc075ad06bd60f24f7245f7ca9d0e3fc822247610b9"
+    },
+    {
+      "file": "packages/engine/dist/retry-career.js",
+      "sha256": "3f0a1f579dc38ffec16efe0ab759a7408e047c6f490b3099ec24a97c08b464c0"
+    },
+    {
+      "file": "packages/engine/dist/retry-kbo-world.js",
+      "sha256": "4a8a00c41b411837baa89aeab1032f8fae62f820575ff8401ff0985c2a63657d"
+    },
+    {
+      "file": "packages/engine/dist/rng.js",
+      "sha256": "969501fbe93168bac4cd67d103cce332963a8c01c29088b8396d874190eb744a"
+    },
+    {
+      "file": "packages/engine/dist/schedule.js",
+      "sha256": "7b5c78eb33fa05390805a84616e1e07c6b2c18d3dd4e05cd16b8f860dcd993ac"
+    },
+    {
+      "file": "packages/engine/dist/school-repertoire.js",
+      "sha256": "fe9f557248a309562083c34c691bab0e0f1a7c562548edd589ddf0f9b0181ff0"
+    },
+    {
+      "file": "packages/engine/dist/school-roster.js",
+      "sha256": "0519d52bec608e66866467a014fa7ae8d5cb234f687d3e113c4c5e65df2c8c13"
+    },
+    {
+      "file": "packages/engine/dist/season-calendar.js",
+      "sha256": "4cffc4e57dfdb56c22f0de5395b99a15c3c5a8b78acc5a3a2b9e8672ab4d8b0d"
+    },
+    {
+      "file": "packages/engine/dist/season-goals.js",
+      "sha256": "3746db3df5c15ef3cfda24a284406e45a424235408226621e85aeb7b3f59c2f0"
+    },
+    {
+      "file": "packages/engine/dist/standings.js",
+      "sha256": "17f93579115c4531c07157c62333c7b6461694cf5e8f8389c3a1238681743633"
+    },
+    {
+      "file": "packages/engine/dist/stats.js",
+      "sha256": "a63f1a9a5cecd2fdf34fba528f394db79be093315763f8540e3ead6dfa6d4b96"
+    },
+    {
+      "file": "packages/engine/dist/team-teammates.js",
+      "sha256": "86f796848bbce423a02ca9759ba7ee7c2f730e30ced6301e37d36f8cd2a82899"
+    },
+    {
+      "file": "packages/engine/dist/training.js",
+      "sha256": "6de481025bdf189af7b7e612ca98d68f1fc0784eb2342b20584f1e90d3655052"
+    },
+    {
+      "file": "packages/engine/dist/trait-notices.js",
+      "sha256": "5a023c48aa2431e3c5dfa3111e2feb6ebbd2357df7e2fe45450fb7aa1bb07728"
+    },
+    {
+      "file": "packages/engine/dist/traits.js",
+      "sha256": "66c7c309a7a19629914cc0672c451ac56f2c04de79cb0cf3d262aef46856f9e0"
+    },
+    {
+      "file": "packages/engine/dist/types.js",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    },
+    {
+      "file": "packages/engine/dist/us-amateur-return-career.js",
+      "sha256": "f3c4a86bd1d8ba9412f630535083bf552b0986ce6eb599ef957051fc64a81bc4"
+    },
+    {
+      "file": "packages/engine/dist/us-amateur-return.js",
+      "sha256": "9c21402b354c7584bfa0e73590fd36e220454c3a8ad4433ad90fcecc3bdd3ecc"
+    },
+    {
+      "file": "packages/engine/dist/us-archive-view.js",
+      "sha256": "a2e354f7b3b0fc78b7d2a4271c925fc89d85109e5cc3022f7e8d8cedb20b2e87"
+    },
+    {
+      "file": "packages/engine/dist/us-career-entry.js",
+      "sha256": "468eb253b266a798a455e8a7752e6cd974cbb60fa07a22eae2ba877765a3bb03"
+    },
+    {
+      "file": "packages/engine/dist/us-conference-registry.js",
+      "sha256": "d9f118db923fa9d6775747fb847e63bc25943a6c53fab98aecac280544deb9dc"
+    },
+    {
+      "file": "packages/engine/dist/us-contract-origin.js",
+      "sha256": "4971ed53d06f42bbe224189fb57221b7ad2cfbbed65a881c84795434e2a95655"
+    },
+    {
+      "file": "packages/engine/dist/us-contract-value.js",
+      "sha256": "293e81eb1989dc3a2a6ac121af8d16b2ebfcef5307271961f4b271556693d5e6"
+    },
+    {
+      "file": "packages/engine/dist/us-debut.js",
+      "sha256": "7353a90677c77a2092c966d8968b943af051c19861e692156b5c9b769feac074"
+    },
+    {
+      "file": "packages/engine/dist/us-direct.js",
+      "sha256": "13d153f0439307aaa576a67e48a629f2699b5b328b4c2009bd52a11100042f4a"
+    },
+    {
+      "file": "packages/engine/dist/us-entry.js",
+      "sha256": "ed5e6545852806f29c2ca8fbc21aee920b8b31e51bd23666f7297406ce0537f4"
+    },
+    {
+      "file": "packages/engine/dist/us-growth.js",
+      "sha256": "f0b97136d4a269c6f22a96300931782f51b9636537283137659704e267fb78ce"
+    },
+    {
+      "file": "packages/engine/dist/us-inventory.js",
+      "sha256": "fccd360b0ca454d1b1637669dad3c8e7927032b8b4f5d840ca301f32d665f344"
+    },
+    {
+      "file": "packages/engine/dist/us-kbo-return.js",
+      "sha256": "0738592d194d4658c5d8e1ad59a1836e41874806611a47ef7ba505bb646eaa2d"
+    },
+    {
+      "file": "packages/engine/dist/us-levels.js",
+      "sha256": "76759b2685892ffbb3797e4d69d8027afe4136478cf90c92563bfc3963932b43"
+    },
+    {
+      "file": "packages/engine/dist/us-major-fa-window.js",
+      "sha256": "d7134c10496d9db9a08f604344dee0f5ddac6878cdd41b9e217293e253140171"
+    },
+    {
+      "file": "packages/engine/dist/us-major-history.js",
+      "sha256": "70426989da26b306329cc8a100a9fa96aa1377932354b7a85b142248126e2083"
+    },
+    {
+      "file": "packages/engine/dist/us-major-offers.js",
+      "sha256": "e48c434b530994d0296f5fba7a2c9c15ed61648ebe17ceb85c8310eb826fc3aa"
+    },
+    {
+      "file": "packages/engine/dist/us-major-renewal.js",
+      "sha256": "767ad23b5f221dd4058e6f13914c3b052db7656b814b80d2953c43444e356eba"
+    },
+    {
+      "file": "packages/engine/dist/us-military-plan.js",
+      "sha256": "8d8a3fcab23a01ba4925e39b8fc35ed8deef18ba9297b620bea67894e56116b3"
+    },
+    {
+      "file": "packages/engine/dist/us-minor-history.js",
+      "sha256": "8e3fd55dcd0476cda9d2a7cb3549d01248fbf483166e1b6e711dae0c65f2a155"
+    },
+    {
+      "file": "packages/engine/dist/us-minor-market.js",
+      "sha256": "3941b4fb9b87c60eb690154f520d9e3517c64e8afc39bb1575be485753106774"
+    },
+    {
+      "file": "packages/engine/dist/us-national.js",
+      "sha256": "ebad2e6e0b24082d5686481668b0374b98214b4990a4f23b83f6251da2d54670"
+    },
+    {
+      "file": "packages/engine/dist/us-postseason-progress.js",
+      "sha256": "dba9e3b6312187d3425d2210f6e16fbfff8d6b57632309513a5fe17220daa1cd"
+    },
+    {
+      "file": "packages/engine/dist/us-postseason.js",
+      "sha256": "34ffabf05ffd2beb7443751daade6fdc4f106f5091d55bcdf373c819937c8174"
+    },
+    {
+      "file": "packages/engine/dist/us-preseason.js",
+      "sha256": "164a081f6ff8e4ee20b214867b5aa01e02073c0efd8bb6e76bca0636a35d315f"
+    },
+    {
+      "file": "packages/engine/dist/us-relation-transfer.js",
+      "sha256": "7b03f4a96bd659bd31a4dd5deec097e79db6f166061db6e61736504f8e44be80"
+    },
+    {
+      "file": "packages/engine/dist/us-relations.js",
+      "sha256": "7b653b2056d3e270f560640342ac4dc004e7d652bda7ece37a9ec48182c44ceb"
+    },
+    {
+      "file": "packages/engine/dist/us-reservations.js",
+      "sha256": "9bd09b8269063b523111753e8dda34e23b2e109c7162037fa00ba95c989f6e3b"
+    },
+    {
+      "file": "packages/engine/dist/us-retirement.js",
+      "sha256": "d5f4cf2361f42a4a264df9c8b723d3a136c96ce50ee9add1cecf38f9b7bb5e4e"
+    },
+    {
+      "file": "packages/engine/dist/us-return-activation.js",
+      "sha256": "4cc4b5b713a1e1e3410aed45bb4dbc44c5d1d9e49cf1bdb318d6cb3d00be381b"
+    },
+    {
+      "file": "packages/engine/dist/us-return-preparation.js",
+      "sha256": "f300ce15e9b04fe862a9768acb31224b0cddba411629d8b02985b77da05cdfb2"
+    },
+    {
+      "file": "packages/engine/dist/us-return-retirement.js",
+      "sha256": "0f78bee85a1c3190ff7476d94f5cfb158137e17f18097c6324e9c8b687c7d22d"
+    },
+    {
+      "file": "packages/engine/dist/us-return-retry.js",
+      "sha256": "b75f2a32cb4b242ddce1869a39ea49332920ff72668e4111ed41d5836b530b2e"
+    },
+    {
+      "file": "packages/engine/dist/us-return-us-market.js",
+      "sha256": "0f27aefec5affb68a584db7329634a58322c055e47028fb177350330dcea6fcc"
+    },
+    {
+      "file": "packages/engine/dist/us-reunion-events.js",
+      "sha256": "e494662f99a4fa92a77a54de408e5a35252c497ae63b12cd00f70006bb15120d"
+    },
+    {
+      "file": "packages/engine/dist/us-roster-repair.js",
+      "sha256": "c8234ca43097151adf9545d6c6ea8798bed2967b4e74b097d3419e870b429e27"
+    },
+    {
+      "file": "packages/engine/dist/us-schedule.js",
+      "sha256": "59074c874e8d5f86763eb65e987b69eb1cd280e50fde110f693dce61112da032"
+    },
+    {
+      "file": "packages/engine/dist/us-season.js",
+      "sha256": "e24bb8d74d28d98f4d5936a08ed64983d4caba2dc6209aa78fb667bab5ba0d06"
+    },
+    {
+      "file": "packages/engine/dist/us-service-time.js",
+      "sha256": "e1b497c8d5a217da861e89918bde17d2b39c77e0df24a4822106ba5632f0e54f"
+    },
+    {
+      "file": "packages/engine/dist/us-supply.js",
+      "sha256": "8cdae81aec10c565501aa8f09c710cfe8c17a3eecf6c0f21fced637f4cff3b1d"
+    },
+    {
+      "file": "packages/engine/dist/us-windows.js",
+      "sha256": "cef9b55a2d091935afc7006cf6024be49978a63709d9f7ca4139edf32e52244e"
+    },
+    {
+      "file": "packages/engine/dist/us-world.js",
+      "sha256": "565360712894a61c47d912f23d247240046302505a24112a6f772c0108979b30"
+    },
+    {
+      "file": "packages/engine/dist/us-year-transition.js",
+      "sha256": "b2c54f585546c5d761adb15d73bdd47e725c3a1fea40ab3ec2e5799a49722960"
+    },
+    {
+      "file": "packages/engine/package.json",
+      "sha256": "11e62f832c3e66aaecb1fb4c1062c37f5d4894c390afb25677ee2b09a65c9484"
+    },
+    {
+      "file": "packages/engine/src/amateur-retirement.ts",
+      "sha256": "e5a39d07834ac0c041b8e32f6627719edc6b980bc52fd8edbb333d4e792bf471"
+    },
+    {
+      "file": "packages/engine/src/assessment.ts",
+      "sha256": "4045cbd9e427dafa8ddce0035c189869b6209af8be05b7bbe0e54cfe47d741f0"
+    },
+    {
+      "file": "packages/engine/src/bases.ts",
+      "sha256": "8e48f8201de38edcfdf7f09affd62102e76eb5bb053845148e09de76762647b9"
+    },
+    {
+      "file": "packages/engine/src/canonical-seal.ts",
+      "sha256": "6c1377e8bfd6fbff0ec27495d8afcf37475151b859492d55e0b4dbbd264e95fb"
+    },
+    {
+      "file": "packages/engine/src/career-achievements.ts",
+      "sha256": "34924139af24750c6892e672d061a56c62000beb44e14243ac61da7d45c1eb9e"
+    },
+    {
+      "file": "packages/engine/src/career-agent.ts",
+      "sha256": "2ff410a8c549287d8010fe0a78de2c1c2939ff12d78558a25e5db8ac52d52610"
+    },
+    {
+      "file": "packages/engine/src/career-alias.ts",
+      "sha256": "7f0a030c0c76e7bac49b82f207440f772675ec480ed19f3e55f6d813b1c94129"
+    },
+    {
+      "file": "packages/engine/src/career-growth-summary.ts",
+      "sha256": "5bb1ba48b3231b7f117f759fca2e425c5b5ef6147537779e35135737aacac988"
+    },
+    {
+      "file": "packages/engine/src/career-kbo.ts",
+      "sha256": "aaa9f1597076de2450d49b224801d6b188fedd9f1969fa10d169f7fb3183767f"
+    },
+    {
+      "file": "packages/engine/src/career-payroll.ts",
+      "sha256": "b1c1fd70b92d718bd6ee4a9dbaf11b4acf618668358eefd968e15f82fd45dd07"
+    },
+    {
+      "file": "packages/engine/src/career-preparation.ts",
+      "sha256": "3b1011fca1bc3e79bae58b23ffc21b7724f0f8423456e9998ed258a9fac699cc"
+    },
+    {
+      "file": "packages/engine/src/career-pro-retry.ts",
+      "sha256": "9ef07f5eacb26b4e89d601e5ac975d55fc48db7158d0a05b2b7fbe1e8b3c62ac"
+    },
+    {
+      "file": "packages/engine/src/career-record-correction.ts",
+      "sha256": "9e3b3bc0ba7fdc3556e6a1c9ac72a7469ec9e34485fa62a6c6604e8fde6edc32"
+    },
+    {
+      "file": "packages/engine/src/career-retirement-event.ts",
+      "sha256": "bd3845390d5c8b14d70d50055f68889ef2429d4bc3ff036bf99f2fc86279bc93"
+    },
+    {
+      "file": "packages/engine/src/career-retry-exhaustion.ts",
+      "sha256": "49d45c20bcc901151a56346cb856e64e6913639f68072cd8a884351ad21df3aa"
+    },
+    {
+      "file": "packages/engine/src/career-route-notices.ts",
+      "sha256": "9bd89375ea690c6e822ec48365d41e5959fb9da2844693d5ca4975de48535296"
+    },
+    {
+      "file": "packages/engine/src/career-trait-view.ts",
+      "sha256": "c67009baa2d0d15755e4c9389db2a0286ebf4ce61c88d7fc111686a3c1c46e59"
+    },
+    {
+      "file": "packages/engine/src/career-us.ts",
+      "sha256": "8cadb81437e140bd95c2adb3e3b2ad6f968a9eb930cf1d4d0c6d5a77e96374a9"
+    },
+    {
+      "file": "packages/engine/src/college-career.ts",
+      "sha256": "740e6a3e9d36ac627bf991b9961dfd23f1f012a34137319ef29ebae7df617d38"
+    },
+    {
+      "file": "packages/engine/src/college-cup.ts",
+      "sha256": "424d0003bd346f3eba3d776354166fb423a0efb19b3ff7ed4b23d5f271d6f696"
+    },
+    {
+      "file": "packages/engine/src/college-entry.ts",
+      "sha256": "a0bd8410e0db2e4f11e57f81f5695104797e872450b8fad22939f36d6855de5b"
+    },
+    {
+      "file": "packages/engine/src/college-graduation.ts",
+      "sha256": "54cb6ed233ff1a056a6d165b65e7af6b0fb3d13a36ef3c5630d936dc5b85adf6"
+    },
+    {
+      "file": "packages/engine/src/college-national-host.ts",
+      "sha256": "09f9fe50f82b2e2b924b0c171bc29304a31758c30c66a04744a02d0731f7fb1b"
+    },
+    {
+      "file": "packages/engine/src/college-national.ts",
+      "sha256": "31eff698c0e586a00ecd827b487a820c14d0f5cd2ef41057ae2303aed7672a54"
+    },
+    {
+      "file": "packages/engine/src/college-result.ts",
+      "sha256": "5264a051b14c32a7627ddd4915093fb73999ba2572fabfae0f68ca0c58579945"
+    },
+    {
+      "file": "packages/engine/src/college-route.ts",
+      "sha256": "98c2dc991dc603bcb73b7c6e4c435d733460bf0c99f7ab90feec1d052148094e"
+    },
+    {
+      "file": "packages/engine/src/college-service.ts",
+      "sha256": "1b2b069118ca0ec2b7a2e58a9e684d58ed0781c6ea849cbcf8fbbcba63b29dc5"
+    },
+    {
+      "file": "packages/engine/src/college-world.ts",
+      "sha256": "f56b8efafc07f31f4077ed147628dd66fc6653b719e235f547e171b8c48866d4"
+    },
+    {
+      "file": "packages/engine/src/college-year.ts",
+      "sha256": "0771c3b96d2f99b9e5c9fc88960c0eac6a58b0bf1dd27a6ae8c0f1d2ffc35e08"
+    },
+    {
+      "file": "packages/engine/src/development.ts",
+      "sha256": "036ca56fc7d229b39ff336d8dc7b91b78cb73284d878abbc0c0d84bf9dd22151"
+    },
+    {
+      "file": "packages/engine/src/draft.ts",
+      "sha256": "4ea649ba085b42b6e3f22c0758cbfcea8e4d8b1ed9b3115d82a4e14d6097a470"
+    },
+    {
+      "file": "packages/engine/src/emergency-roster.ts",
+      "sha256": "d6b457e37a6a291950dae8650d14a0b80bb004b9a514f9495bb69e0dfaede261"
+    },
+    {
+      "file": "packages/engine/src/engine-timing.ts",
+      "sha256": "19271f1a36be55c140ae6c6e547ac7f421479dddc3eb401f72ff86b2c9a02983"
+    },
+    {
+      "file": "packages/engine/src/event-catalogue.ts",
+      "sha256": "97bbe09c6e959fc98c12eb9e7edead4c822c027041f0f7f1711d8e979a4a1361"
+    },
+    {
+      "file": "packages/engine/src/events.ts",
+      "sha256": "3058e1a8f49b14f317cc1ca1075bf8a9de964cbd32916f42ea5a230eecccb971"
+    },
+    {
+      "file": "packages/engine/src/game.ts",
+      "sha256": "7840a92e5333221335c51e1029eb7f8cc707b7784576755dfc179a3d319a5d30"
+    },
+    {
+      "file": "packages/engine/src/growth-ledger.ts",
+      "sha256": "3db828ea68429ceb65c31644fffdacc11929d2cd837eb72f8d6ff99328b8145e"
+    },
+    {
+      "file": "packages/engine/src/health.ts",
+      "sha256": "7d0a32630869d4428b26d196a623a9125afa2648b7ca537e2b2def37b287f7d1"
+    },
+    {
+      "file": "packages/engine/src/high-school-assessment.ts",
+      "sha256": "6649a6b5e10dbb9053322084b9d462b8fd1e4cc666c0777c67e68be32dc2a8de"
+    },
+    {
+      "file": "packages/engine/src/high-school-career.ts",
+      "sha256": "0caa55448c530a7dffc92188698fd40aa4a41f4d91cdd145885c9a86f3ae88d0"
+    },
+    {
+      "file": "packages/engine/src/high-school-day.ts",
+      "sha256": "e66c33ee633f9d014e151345eed090263bbc444ea6987dc9265567cd62f33a14"
+    },
+    {
+      "file": "packages/engine/src/high-school-emergency.ts",
+      "sha256": "071203de0435a876820ee8d8c47fba3463a74e88a4c2599b300ac57bba23e803"
+    },
+    {
+      "file": "packages/engine/src/high-school-game.ts",
+      "sha256": "d57818b1c896d68b11d539b7aaaadbbdf5a93048bba73fcb3009a4df0cfddec6"
+    },
+    {
+      "file": "packages/engine/src/high-school-growth.ts",
+      "sha256": "3bd96177c84fc254226d60c074a06e31101ce774280dbcc7dd571433210c3b26"
+    },
+    {
+      "file": "packages/engine/src/high-school-progress.ts",
+      "sha256": "f16966b5d2086ca97a35ea4009e631feb681e09dc89bf1fb4ec19b9b5ef9ed41"
+    },
+    {
+      "file": "packages/engine/src/high-school-route.ts",
+      "sha256": "0b2495dcd69f0569e3ec6bcf763b6002654dc3b0abd78ba98b62b91f376c9200"
+    },
+    {
+      "file": "packages/engine/src/high-school-training.ts",
+      "sha256": "cd8c24f98faf99ba73fb3ddb94eb106ac050539bd479b6b6ade07259731d2ff4"
+    },
+    {
+      "file": "packages/engine/src/high-school-traits.ts",
+      "sha256": "4c35b96aa31910512f48bfc61b8f5ab800585f32b66a2de90c20a886c227ad39"
+    },
+    {
+      "file": "packages/engine/src/high-school-world.ts",
+      "sha256": "26fa8ee5808e8b0207d1c4f0ce552f8709d57708bbcf232c70c5dd048c9095f3"
+    },
+    {
+      "file": "packages/engine/src/index.ts",
+      "sha256": "773931cb2c7870312c647a4ba4888233dc8fdea70ec0f5bad0cd736c803a6059"
+    },
+    {
+      "file": "packages/engine/src/initial-abilities.ts",
+      "sha256": "f34f2a8a2f2d670c74aa107b6f5519505a66524aa15d375e9b2f9af5ca80410a"
+    },
+    {
+      "file": "packages/engine/src/kbo-active-service.ts",
+      "sha256": "b98c69dc03019eaf58f6962fe4b00eb290b0871c3e4303e6cf1d211691901f05"
+    },
+    {
+      "file": "packages/engine/src/kbo-ai-offseason.ts",
+      "sha256": "d01d87f2b0014e52bc03ede851ae15d3cd310a65d9b325fc6ec2bb284c3ee123"
+    },
+    {
+      "file": "packages/engine/src/kbo-archive-view.ts",
+      "sha256": "9ac4251a7986889d9f669f0404eec86af04f6febc00c60b40bdfce8b8fdd269f"
+    },
+    {
+      "file": "packages/engine/src/kbo-callup.ts",
+      "sha256": "0fe50eefa6c580197d4edf0d583b334ff12e1e33e6069c97b56c0ccca7c311eb"
+    },
+    {
+      "file": "packages/engine/src/kbo-career-entry.ts",
+      "sha256": "22471119f9e94ac958e3ab7c6088ec3d1c2de617f7f3a5aee0328b9092a41cb0"
+    },
+    {
+      "file": "packages/engine/src/kbo-career-fa.ts",
+      "sha256": "cd973e94b07a0b0e0485daa9fabf0b987d0df66d7b36433582a2c8661c38e4aa"
+    },
+    {
+      "file": "packages/engine/src/kbo-career-version.ts",
+      "sha256": "9b65f12679cdbc2a291e7d35b1b37c06bb8d1aec28d6ff94e82f6c7677314fd2"
+    },
+    {
+      "file": "packages/engine/src/kbo-club-command.ts",
+      "sha256": "4cf3fde4713eea32e187ecc581c241f63109552d25b57b22fa90aca3e4f6541c"
+    },
+    {
+      "file": "packages/engine/src/kbo-club-game.ts",
+      "sha256": "1d9faffd45bcc01ffc702fb501924918fc93492312b668dea5682b0a8c68660a"
+    },
+    {
+      "file": "packages/engine/src/kbo-club-import.ts",
+      "sha256": "2dd4e3ff058c9330cd369ccf4e3924d3ba621fb0c02a369a7254ad17588efaf2"
+    },
+    {
+      "file": "packages/engine/src/kbo-club-labels.ts",
+      "sha256": "94b54b915046870060320c20e4b9baab7760021f9a80ade74d4c7ba202261331"
+    },
+    {
+      "file": "packages/engine/src/kbo-club-long-run.ts",
+      "sha256": "0235f1b585d174e6b10e44b335985c8c881b935f0b9ca6c9cdd1e81d8b8388a6"
+    },
+    {
+      "file": "packages/engine/src/kbo-club-manage.ts",
+      "sha256": "0b5eed4bebc788aae30217684395aede70e476fcf738819883a9abc646b03ad6"
+    },
+    {
+      "file": "packages/engine/src/kbo-club-national.ts",
+      "sha256": "1c5aebee56dbada4c2d728df97de7e5d759409c3417c0c0496f6db873cbbd18d"
+    },
+    {
+      "file": "packages/engine/src/kbo-club-postseason.ts",
+      "sha256": "02b39f3c29e0a797c634f7704d6d760757889b5d51b78385ac38c6cc9e896a0a"
+    },
+    {
+      "file": "packages/engine/src/kbo-club-progress.ts",
+      "sha256": "e559ff3f06a951e2d531dfd909787aa64dd8eb395d1bc95d9dde82b1305a9ddf"
+    },
+    {
+      "file": "packages/engine/src/kbo-club-year.ts",
+      "sha256": "f1fe0a17e1943a69276fdd833fb423267c2a380e7a3c257a0bb6b58dd8f49ce9"
+    },
+    {
+      "file": "packages/engine/src/kbo-contract-payments.ts",
+      "sha256": "bacf5f15e841a984d227bcc1f0b9589cf3401d5265eb1b372badcf129ec45d42"
+    },
+    {
+      "file": "packages/engine/src/kbo-contract-value.ts",
+      "sha256": "1d450d2be4a51ef6b3cfc3bd12f7ec54b151ec884ed3589727c9843f253cfd9e"
+    },
+    {
+      "file": "packages/engine/src/kbo-day.ts",
+      "sha256": "61fc72b17ed81a61eac2eb233741785ab586114271fe8f90e1f0164ad81482cb"
+    },
+    {
+      "file": "packages/engine/src/kbo-departure-host.ts",
+      "sha256": "d6d4f42870681f63f003ace57233bcdb61a101a4ae0e0a8c3d942c68e4f51517"
+    },
+    {
+      "file": "packages/engine/src/kbo-draft.ts",
+      "sha256": "32c720decd7bec7cba5b44084cbff480215b466a45e310ce77b76519f17350f0"
+    },
+    {
+      "file": "packages/engine/src/kbo-entry.ts",
+      "sha256": "4982f4cd90903dd408730ca1804fc6f4e357c6d18f0871764d10b5ea03517619"
+    },
+    {
+      "file": "packages/engine/src/kbo-fa-market.ts",
+      "sha256": "e583d56c5cf9fcef0cc8aed1b200483b47367f3f39c9b9209dfca49d6e551926"
+    },
+    {
+      "file": "packages/engine/src/kbo-finance.ts",
+      "sha256": "9f98160be780ac3e7eb26b3fcd6677c297653f43795ccc4db16e8961aeb43e5c"
+    },
+    {
+      "file": "packages/engine/src/kbo-free-agents.ts",
+      "sha256": "b23411ddde94be3221f67395c04494375b2c910353baf7ba94d4394029f0eece"
+    },
+    {
+      "file": "packages/engine/src/kbo-futures-schedule.ts",
+      "sha256": "d49bdd55e065cfaf935d72d36d5c7b7ca2a0974473e9084d5397dfbafc51b7d0"
+    },
+    {
+      "file": "packages/engine/src/kbo-game-world.ts",
+      "sha256": "18096f051b17fff3d08b25b645b4809867d97878e51c2cf5f0e9ba62a8c8ee0d"
+    },
+    {
+      "file": "packages/engine/src/kbo-growth-health.ts",
+      "sha256": "58c909e4b1f4ce23752c90ac92c55132a10032b6d50ebba153dde60e059cd6b0"
+    },
+    {
+      "file": "packages/engine/src/kbo-military-events.ts",
+      "sha256": "b1c15101fb5c2eb0ad20ec6476998d3e5a7477c672185ce857c8e04bb01747cc"
+    },
+    {
+      "file": "packages/engine/src/kbo-military-growth.ts",
+      "sha256": "594a515ed04eaeef001a17561718465159b7f10cf4f36b52625cb7f5ac5bf82b"
+    },
+    {
+      "file": "packages/engine/src/kbo-military-planning.ts",
+      "sha256": "63ddee05b3197e9bff3c2db8472ed5e0b4bf25ddc627989b858d0384683c5368"
+    },
+    {
+      "file": "packages/engine/src/kbo-military-program.ts",
+      "sha256": "2d1bb882fc3d93c47c759e0685eff41bc62a6858301c130219dc07747916d642"
+    },
+    {
+      "file": "packages/engine/src/kbo-military-state.ts",
+      "sha256": "bba2395d054a1b54e30c630a71f512dd2cc14a491ae8c137bda558d95972649f"
+    },
+    {
+      "file": "packages/engine/src/kbo-national-selection.ts",
+      "sha256": "01ed265891b44367275e580241b26cef01aaaac6afb38664168b3eaf7d1540ca"
+    },
+    {
+      "file": "packages/engine/src/kbo-national.ts",
+      "sha256": "b591aed62a478ed4b479a02501d0176a82e93efbfb1ae4a26fc148861722866e"
+    },
+    {
+      "file": "packages/engine/src/kbo-npc-military-growth.ts",
+      "sha256": "eca262543c214378752f82b53bcb42d19304e4c5bc7502733dc3449ea30d1e7e"
+    },
+    {
+      "file": "packages/engine/src/kbo-npc-military.ts",
+      "sha256": "042acd8af624676bceda06b85e38741a085ae6ca179989f555cacc4fce7b67ec"
+    },
+    {
+      "file": "packages/engine/src/kbo-offseason-exit.ts",
+      "sha256": "c93fb5660b5468ee36bdf39188208a67094485d18c8d85cf0fa586a65fae2ca8"
+    },
+    {
+      "file": "packages/engine/src/kbo-opening-roster.ts",
+      "sha256": "4f6f45f7ce74c33d873fd034d25b8c08ba73df9321c9becd0d10c46ce05ace5a"
+    },
+    {
+      "file": "packages/engine/src/kbo-overseas-fa.ts",
+      "sha256": "103cfaf0cf374a8e911544391e566718706582f3e928d2a58a3df65bada75546"
+    },
+    {
+      "file": "packages/engine/src/kbo-p12-window.ts",
+      "sha256": "0864d4e9c3d85d381cf056811e9fd9e2778acff457d8c1a369b2784c4d148ad8"
+    },
+    {
+      "file": "packages/engine/src/kbo-posting.ts",
+      "sha256": "f3bcebee2ecc94ce64278366b9fdd4fe2cfa60c469b84bc42f8241a8688b6de2"
+    },
+    {
+      "file": "packages/engine/src/kbo-postseason-progress.ts",
+      "sha256": "21cec5ea336cea2a3cac8d325b7b1604a668e43dc897a042dd449edd0bfafa6f"
+    },
+    {
+      "file": "packages/engine/src/kbo-postseason.ts",
+      "sha256": "644b9ba08c0f80ceffbb38928a8db95d15dfb438c1734277f6880e31d2c23a53"
+    },
+    {
+      "file": "packages/engine/src/kbo-preseason.ts",
+      "sha256": "6fca530cc686ccf25dc34155bf877266112db96311f74298a1ac8c3774064a67"
+    },
+    {
+      "file": "packages/engine/src/kbo-progress.ts",
+      "sha256": "f466ac8fa6c87f27277649e7f772452793fda22d80dd9e8607409c487640d884"
+    },
+    {
+      "file": "packages/engine/src/kbo-relation-transfer.ts",
+      "sha256": "af8df833925e6b12aaf13cdfba65c33afe7a27406a83837e32af25b5a98d8112"
+    },
+    {
+      "file": "packages/engine/src/kbo-relations.ts",
+      "sha256": "7289bbd0def91f7fc4afe3457bd75c9e5c236ab5acf1c70e810f75e919654935"
+    },
+    {
+      "file": "packages/engine/src/kbo-remainder-pay.ts",
+      "sha256": "dfcef6031b8e4300c62568aaed4fe6b8e0617a97dd7d329686b2528fbee2d309"
+    },
+    {
+      "file": "packages/engine/src/kbo-remainder-renewal.ts",
+      "sha256": "85817e27706bb30f4b5681a7bdb95bdd2486b437a5e540296ae347cd227062dc"
+    },
+    {
+      "file": "packages/engine/src/kbo-remainder-transfer.ts",
+      "sha256": "e6acbb6e2ce04079fbcdbf07abb4a5ec678530e9bf42efcd1f5e299cfced5f39"
+    },
+    {
+      "file": "packages/engine/src/kbo-renewal.ts",
+      "sha256": "0ba23dab54ce7f7a120b9414568dfb1b874f540c48be094024ac7ccdf412832b"
+    },
+    {
+      "file": "packages/engine/src/kbo-retirement-review.ts",
+      "sha256": "431966b494364ad44b80bc4ed9e76b8e659597122d6857066b37e6ce267b9ad3"
+    },
+    {
+      "file": "packages/engine/src/kbo-retirement.ts",
+      "sha256": "44c9c0eae40f484c65440c82cf424b8761bcdfa37d5110f83f93bd87cee193ec"
+    },
+    {
+      "file": "packages/engine/src/kbo-return-condition.ts",
+      "sha256": "31beed88401af39d33ace5a815851c6a21f0a8ad5873738eb61ae630eb46161c"
+    },
+    {
+      "file": "packages/engine/src/kbo-return.ts",
+      "sha256": "4096c864e400ecc39f1dead18ba9575338132e3e248d4cef83c7defb64863d59"
+    },
+    {
+      "file": "packages/engine/src/kbo-reunion-events.ts",
+      "sha256": "26385e68aea7693114a65db13d20031c37c029c90a28fbfc731ade2c628a0d67"
+    },
+    {
+      "file": "packages/engine/src/kbo-roster-repair.ts",
+      "sha256": "c64c7d2cc876757a349eb5c7e27e6d37e6a64567fd18a637ff777cac1278c341"
+    },
+    {
+      "file": "packages/engine/src/kbo-sangmu-emergency.ts",
+      "sha256": "c9415dc13887712cdad4bef530971d704bcd548935f0ecdfecce5bf0a5e83d50"
+    },
+    {
+      "file": "packages/engine/src/kbo-sangmu-start.ts",
+      "sha256": "b257acc0ec41e56e8fe3d0cc9b976b848d959f9b89bc70b83b01d0aed17431f1"
+    },
+    {
+      "file": "packages/engine/src/kbo-sangmu-unit.ts",
+      "sha256": "5a2fcf866c0f97d9442a500827e234f500b38b8ca1ee1862a223a52df9d0272e"
+    },
+    {
+      "file": "packages/engine/src/kbo-sangmu.ts",
+      "sha256": "a14f2c903a104768e5a014a51c79854c106e3b015f3a654355107668008cb415"
+    },
+    {
+      "file": "packages/engine/src/kbo-schedule.ts",
+      "sha256": "75328dcda0e72f65a6ce729e88511ee1d85b973eede139c2eefd9a6f5271e256"
+    },
+    {
+      "file": "packages/engine/src/kbo-season-growth.ts",
+      "sha256": "833f0df1f25cc206b1ee1b81d1134ceda509a9621ce445e4552e777cab5c7218"
+    },
+    {
+      "file": "packages/engine/src/kbo-service-payroll.ts",
+      "sha256": "ab020414b3b580c15cea1c31370812a50809b6000c8f3a607bcb7814431349be"
+    },
+    {
+      "file": "packages/engine/src/kbo-service-time.ts",
+      "sha256": "67163a5ab1b06fe8ef67fb0bed18d75102172e6978b6ecb59e7befc671dcf05a"
+    },
+    {
+      "file": "packages/engine/src/kbo-supply.ts",
+      "sha256": "4ca43bcf8b04e79f1de168ad4ab9ca3e7d33495db829aaf155732cf1cbe14d10"
+    },
+    {
+      "file": "packages/engine/src/kbo-team-reunions.ts",
+      "sha256": "f7e897447fde339544dbf2be6a5109494633d0e683fbf11b593753b8e3408927"
+    },
+    {
+      "file": "packages/engine/src/kbo-transfer-registration.ts",
+      "sha256": "05000740af582212fd2cc96866e9e3c9a4bbd1595c70ee74104e1dbfb71c8088"
+    },
+    {
+      "file": "packages/engine/src/kbo-us-activation.ts",
+      "sha256": "8cf3b518eafc4efb08097fddf2ffebf974d1c9a412123f4018efac23541ba267"
+    },
+    {
+      "file": "packages/engine/src/kbo-windows.ts",
+      "sha256": "9bcfe8f244d7907e07341f7b517114e0840f285766a50bd8f76a50ab9950412e"
+    },
+    {
+      "file": "packages/engine/src/kbo-world.ts",
+      "sha256": "ea6b209a22d03fcd3c317cd0af012ea6329d8a373dba5e84422b935816385c1d"
+    },
+    {
+      "file": "packages/engine/src/kbo-year-end.ts",
+      "sha256": "1b136cb9c3d6568174630230a4d0361b259bb460e402b42ebce31f8816ba3bee"
+    },
+    {
+      "file": "packages/engine/src/kbo-year-transition.ts",
+      "sha256": "8c1d3d58ff380993d98625c5f9d43b5840229f624bd6da300a1ef1108ae25888"
+    },
+    {
+      "file": "packages/engine/src/lineup.ts",
+      "sha256": "950bc415adcac073eb6225673c16b5531fbd5a06d88ab86001a751954f61a72e"
+    },
+    {
+      "file": "packages/engine/src/national-bracket.ts",
+      "sha256": "21c0409b6f9c2dc7272572761e52c29f2bd0a3d285a3db6caf773d4cd7cd0fc2"
+    },
+    {
+      "file": "packages/engine/src/national-day-audit.ts",
+      "sha256": "5a498abcf6e6d7ddb781bdcc5a7c23f6ba409c1d9b9e197cb51dc273f3ae30ae"
+    },
+    {
+      "file": "packages/engine/src/national-host-return.ts",
+      "sha256": "a11b5bed2aae52444d9d72eee0d803e910cf78889825fb624cbe14e3b97432f3"
+    },
+    {
+      "file": "packages/engine/src/national-inheritance.ts",
+      "sha256": "9eaff8aa68c9674b215db5bd9c5198737867e9031543437cdd1458904baa3738"
+    },
+    {
+      "file": "packages/engine/src/national-injury-replacement.ts",
+      "sha256": "77cb3e7abd5270d3e27cbd6393386d9ea3cb09095b38b7e3b0ed87dd4cc71107"
+    },
+    {
+      "file": "packages/engine/src/national-progress.ts",
+      "sha256": "313084a4c0141e8157bec4986a714e8fca59195d9404ccd656d4c223d4bbd552"
+    },
+    {
+      "file": "packages/engine/src/national-selection.ts",
+      "sha256": "0fcf2de777a6253530ef7187c91f8b93548452dd1f6a0290c508495ec4fc96d4"
+    },
+    {
+      "file": "packages/engine/src/national-tournament.ts",
+      "sha256": "59a9a1b408ce307f2130b281b544c6518c2cd8bd178ebc02dd3abb8fc3f384d0"
+    },
+    {
+      "file": "packages/engine/src/national-us-candidates.ts",
+      "sha256": "4fe4a146054f2aae0dd1feec73ebbae84f8a9a8993951a83f95dc184aa9cc359"
+    },
+    {
+      "file": "packages/engine/src/npc.ts",
+      "sha256": "733a7de1906737f8940b80696a53bc6fdda6f1a5b7796d0a4c76acc4ac4373c0"
+    },
+    {
+      "file": "packages/engine/src/pitch-learning-progress.ts",
+      "sha256": "1d1f49bde97f78479284e957eb58b11883213f396cc44f3f98b37d94148afb34"
+    },
+    {
+      "file": "packages/engine/src/pitch-xp.ts",
+      "sha256": "e871db3267c580f59b7e99f801bb59e521612f99c44199df5953df09113c7980"
+    },
+    {
+      "file": "packages/engine/src/pitcher-rival.ts",
+      "sha256": "aebce92ae40b39cf83bc151fd8c2f515c20c41bc79b4a124c9601dabf360a0ff"
+    },
+    {
+      "file": "packages/engine/src/player.ts",
+      "sha256": "56d0a9dc010ffede62f7dbfa17fd0a3579d3b5bea9315fe1eab285c6fb0bc5ff"
+    },
+    {
+      "file": "packages/engine/src/preparation-season.ts",
+      "sha256": "92c0a060f2b5881cdc01072583a0d9dfa68cc1e4f1c6d2c83c2fd7f7226934a4"
+    },
+    {
+      "file": "packages/engine/src/pro-career-advice.ts",
+      "sha256": "0074adb10a68f43624e2f91b205ee2c03f9e7ad2e577071731794f4e939f062c"
+    },
+    {
+      "file": "packages/engine/src/pro-career-awards.ts",
+      "sha256": "e09b57070439fe70fa020e47d8dabd1727e0a27510d1e236c63cf4f145b4d461"
+    },
+    {
+      "file": "packages/engine/src/pro-career-results.ts",
+      "sha256": "73006f41a39ae3d2fad40991df1627112d5ae327de8039e5b767fdd613685e11"
+    },
+    {
+      "file": "packages/engine/src/pro-trait-notices.ts",
+      "sha256": "195639f96ac5c14d5e23dd735569e4c40fd1d4194447678da46fc0758f1bd5df"
+    },
+    {
+      "file": "packages/engine/src/pro-trait-summary.ts",
+      "sha256": "8d273beeb895e86d6808363807e91642317b905464659b817a19fc72703b778a"
+    },
+    {
+      "file": "packages/engine/src/probabilities.ts",
+      "sha256": "9e1d86534d67a6543dc28ae87965d186be5c7ec16d04dc6c74bcd7317ef2b562"
+    },
+    {
+      "file": "packages/engine/src/records.ts",
+      "sha256": "c4541695f898d16447fd77e26c1c19cdd7ae6db6b47fa76c7778b5f1753278c1"
+    },
+    {
+      "file": "packages/engine/src/recruitment.ts",
+      "sha256": "5822200126670eac2e6b2a11867045b5f3472b829a380e53bd94ea421581a329"
+    },
+    {
+      "file": "packages/engine/src/relation-notices.ts",
+      "sha256": "51df669841c3cb3f1f517baeb08b4e1508f637c7d21e987185a9f51bc1a9f6fb"
+    },
+    {
+      "file": "packages/engine/src/relationship-history.ts",
+      "sha256": "36e6df80fd27bf49cfda4535e1b65eada93baece556b7a120cff94a79a8526d1"
+    },
+    {
+      "file": "packages/engine/src/relationships.ts",
+      "sha256": "b768f05e4433599cd7c5f066b18288a51edd865af6a706045b62a10911847493"
+    },
+    {
+      "file": "packages/engine/src/repertoire-events.ts",
+      "sha256": "a71e5e83eaf69a466f7608a6d3e0a397efb58784416653345b8c8f9b235fdae1"
+    },
+    {
+      "file": "packages/engine/src/repertoire.ts",
+      "sha256": "9a7309a04bbf907f7c2ae5cdfe69cfb95d52ef163936125b5b7ff9c314052706"
+    },
+    {
+      "file": "packages/engine/src/retry-career.ts",
+      "sha256": "b03ab4c6bc39bb8dde7d17b46a019c1329721273268ff6abdba0ba77490f8cea"
+    },
+    {
+      "file": "packages/engine/src/retry-kbo-world.ts",
+      "sha256": "51446aecaaf4f5224c21620a76c621182a85f34db9960020ccb197dcfe4e5c6a"
+    },
+    {
+      "file": "packages/engine/src/rng.ts",
+      "sha256": "dd67a6c13c214654e91cadb88d6a28be9ed39c94d2ea5e9fe6c052bc4b62f2bb"
+    },
+    {
+      "file": "packages/engine/src/schedule.ts",
+      "sha256": "1521d3109405c0f90e826d955bd36b4b45dc4f4bdd7ac271ee29991b3b0a656b"
+    },
+    {
+      "file": "packages/engine/src/school-repertoire.ts",
+      "sha256": "48d4bfe8cd8f6649b6768320d07887d57497564621ef5e9d956008560dc15f86"
+    },
+    {
+      "file": "packages/engine/src/school-roster.ts",
+      "sha256": "43fd30508d915c9e97158d17c922dd29c34ce989107c7808cadda6f8aaf0af26"
+    },
+    {
+      "file": "packages/engine/src/season-calendar.ts",
+      "sha256": "fbe0a50fff5c29a7843cfeb7cd32f0af583e99cb3d9b122ac4766cd52d843f12"
+    },
+    {
+      "file": "packages/engine/src/season-goals.ts",
+      "sha256": "c44e2b3affc8fd2113bc7ba21f0dbd03071fd7ddd55f1aa609128af60c8b9ab9"
+    },
+    {
+      "file": "packages/engine/src/standings.ts",
+      "sha256": "1471f346bf31c1db8dcb90814b0689f08519c6c443910255c0204ba7dcd03124"
+    },
+    {
+      "file": "packages/engine/src/stats.ts",
+      "sha256": "9e5fc184d100082c463ca4b2abd1eb8f66a8ae021a93ccb6630fb0dedea80261"
+    },
+    {
+      "file": "packages/engine/src/team-teammates.ts",
+      "sha256": "ce58ed72e3eea7c505f0fa4aeca097304845f6bd7a9c54fd06db6c206e60323d"
+    },
+    {
+      "file": "packages/engine/src/training.ts",
+      "sha256": "26ec0d3026d1f2a6e7bf9d5cd2f249c0e5e9b46aac6283d83de2f37f7abfa83d"
+    },
+    {
+      "file": "packages/engine/src/trait-notices.ts",
+      "sha256": "95e9de24714b3e63a4213b9d7b7a18342116cf7bf08ae0fe7c123fd451f1a7fe"
+    },
+    {
+      "file": "packages/engine/src/traits.ts",
+      "sha256": "3726a816fbc1060e9de6234a8b50c901f4fff3929cb14d44377864449a54e1e9"
+    },
+    {
+      "file": "packages/engine/src/types.ts",
+      "sha256": "e1e423f16f8ea7431d7ad557cf3b216681e9b779133c2bea7de8e8751a82b084"
+    },
+    {
+      "file": "packages/engine/src/us-amateur-return-career.ts",
+      "sha256": "a523e200903cf2660ec4ce272ebc91e27c8a34ee0e294d17189b54f939a798a6"
+    },
+    {
+      "file": "packages/engine/src/us-amateur-return.ts",
+      "sha256": "2060772584da36b1defb49fa81085f7c6d30378594cde5f5371266c7e6f21e71"
+    },
+    {
+      "file": "packages/engine/src/us-archive-view.ts",
+      "sha256": "58d8eaaf8424f72310b3d3324b5fc933061846ba08bf149170c92abaf0769685"
+    },
+    {
+      "file": "packages/engine/src/us-career-entry.ts",
+      "sha256": "49b1a1eda27438080d4ac05b26aef455431f277730b02643f51a50c38fdb0616"
+    },
+    {
+      "file": "packages/engine/src/us-conference-registry.ts",
+      "sha256": "86ebe02c3a555c40a912474309b6c018bc4444d672ac5502b3cd7a8b96d90889"
+    },
+    {
+      "file": "packages/engine/src/us-contract-origin.ts",
+      "sha256": "a3a2b9c12ab31d43d237b8d03d9cea164659f548fb769a86aab5f1e553158973"
+    },
+    {
+      "file": "packages/engine/src/us-contract-value.ts",
+      "sha256": "8586fc058d071c4dea5692259722984d784a81cfd7273b38e6eed0471661d0c0"
+    },
+    {
+      "file": "packages/engine/src/us-debut.ts",
+      "sha256": "cee7d39d993e972f7ef94c5636d92fcac5b99d4ff7561095cc836e2ea9d29d74"
+    },
+    {
+      "file": "packages/engine/src/us-direct.ts",
+      "sha256": "ac7eed9162dd2067acd350edc8eb6b4e3907dfb9c0830a8a35617ae56337936a"
+    },
+    {
+      "file": "packages/engine/src/us-entry.ts",
+      "sha256": "bce42570020ff88d1bc68a2e1d154538f312fdf2bdb688f2ae93cdd501b452bd"
+    },
+    {
+      "file": "packages/engine/src/us-growth.ts",
+      "sha256": "5cdaa19e42416d18bbce304b7a797cd8e37ade1389c996c8108d81a7c42aaee2"
+    },
+    {
+      "file": "packages/engine/src/us-inventory.ts",
+      "sha256": "25feab95e34bebdd7b13749311e9ea63e2b6c73a9f59d5376e23e794d4cc5551"
+    },
+    {
+      "file": "packages/engine/src/us-kbo-return.ts",
+      "sha256": "c53f4311c72037d17b83b370b06b7bdca47d6a9c3af0dfeadf9f28f5b89eb2f2"
+    },
+    {
+      "file": "packages/engine/src/us-levels.ts",
+      "sha256": "95a66d27529c817864b3550d6c351db5af48239e494ab8b68bae764038acaf33"
+    },
+    {
+      "file": "packages/engine/src/us-major-fa-window.ts",
+      "sha256": "d84f755307b887f0fb89001b4618e8dbfc0a83e143e2a815a856a685e2bef21d"
+    },
+    {
+      "file": "packages/engine/src/us-major-history.ts",
+      "sha256": "f206f27caf6bd10884d3bfaaacf42693bcf0219f198f82c709865170c7d4d592"
+    },
+    {
+      "file": "packages/engine/src/us-major-offers.ts",
+      "sha256": "9a8288b78a834d1c455a6a92ace27c86ff089862d0db2e2a18a3a5eed8e236f6"
+    },
+    {
+      "file": "packages/engine/src/us-major-renewal.ts",
+      "sha256": "ea22fe7e660c90fbf0a0bb26de553299aca15d5a0ecfe4a074f8c7cd8fa0b950"
+    },
+    {
+      "file": "packages/engine/src/us-military-plan.ts",
+      "sha256": "63b945de7b13142243668939064c2da090d482a019be14c1b06e3fae7dd73833"
+    },
+    {
+      "file": "packages/engine/src/us-minor-history.ts",
+      "sha256": "54f04b94ad29690d682c9d1bdcb3e723ce30e07af9d502b226a20d71513bb756"
+    },
+    {
+      "file": "packages/engine/src/us-minor-market.ts",
+      "sha256": "efc3ca017d8feb7885449395ad7e41a82f39bbd3b19bddd85a14c17bca3e6fff"
+    },
+    {
+      "file": "packages/engine/src/us-national.ts",
+      "sha256": "a3b0079c42c93453976e22c426bbb30693b9884dc3f1693ddbbd196d14bd6544"
+    },
+    {
+      "file": "packages/engine/src/us-postseason-progress.ts",
+      "sha256": "6521ca68fad71efad810d1b750ebd47fc5c903ac0f0c8f6fc439e3726ca39f81"
+    },
+    {
+      "file": "packages/engine/src/us-postseason.ts",
+      "sha256": "5775bab7bd461ebf53af34de0fc0697f0575f0e01710c1b75ee5c87cceb6c874"
+    },
+    {
+      "file": "packages/engine/src/us-preseason.ts",
+      "sha256": "93420ce3132496fbbb0138bf8453bedab5489d4cbf74b662b41ad42bc13b04e8"
+    },
+    {
+      "file": "packages/engine/src/us-relation-transfer.ts",
+      "sha256": "27748085cafccd13be5201dcee412e239aec499fd94786e9b8523cdf2a6eb928"
+    },
+    {
+      "file": "packages/engine/src/us-relations.ts",
+      "sha256": "ff4f34c87ad4e0ca4a2dedea41a789a6d2a50110fdb24de55fc89fdae27ec9f6"
+    },
+    {
+      "file": "packages/engine/src/us-reservations.ts",
+      "sha256": "eec35fbef3435c28217706ebd7a904249b1d325b2551874d59b688cfc17f962f"
+    },
+    {
+      "file": "packages/engine/src/us-retirement.ts",
+      "sha256": "5076bbe3d0c1150b0c602fd5ad52cc10f0fcbf83d3ae73d46f417f7db1e5f5ae"
+    },
+    {
+      "file": "packages/engine/src/us-return-activation.ts",
+      "sha256": "b39f3cb1fdc6b215ee5a6f5a9f3a49fde813623869fc2c5f092eb10ca9239947"
+    },
+    {
+      "file": "packages/engine/src/us-return-preparation.ts",
+      "sha256": "3fd9320feef0417ce6545bb20698b79205d2d3b7695695d0d61ef1a3e1a0de48"
+    },
+    {
+      "file": "packages/engine/src/us-return-retirement.ts",
+      "sha256": "96a4437a8487130d23751087ca6e6e2cb19ca75afdf7e634952b3e25902c793a"
+    },
+    {
+      "file": "packages/engine/src/us-return-retry.ts",
+      "sha256": "a7f80a19e4b6605453ec26325922ae033c2cf29b9c2b9ef859425528d87f366b"
+    },
+    {
+      "file": "packages/engine/src/us-return-us-market.ts",
+      "sha256": "a18c91cf5986c99b0d05b5c5ce95bc852941cf5cf1d855b535ab8b3cb130a04d"
+    },
+    {
+      "file": "packages/engine/src/us-reunion-events.ts",
+      "sha256": "adf6f7faa5c5d38c75e4d84abbf6a12ac25c3afbf9fd48f2f4a0b1fc06dd4ec0"
+    },
+    {
+      "file": "packages/engine/src/us-roster-repair.ts",
+      "sha256": "9065f361de95546e38142a8a662395b1d0290c917cc99a9b62309d43c2a8381b"
+    },
+    {
+      "file": "packages/engine/src/us-schedule.ts",
+      "sha256": "15df0789c0deea4817f9024543add74deac4636758439996a59b2862b2b4573c"
+    },
+    {
+      "file": "packages/engine/src/us-season.ts",
+      "sha256": "dd5dad3d415c68be87b4ebf92adc39619cc871a93089565de66d96207406f19b"
+    },
+    {
+      "file": "packages/engine/src/us-service-time.ts",
+      "sha256": "83b992646e027e60c57bca4a6ea53cb08e52668c59930b80e7c80e379e453f76"
+    },
+    {
+      "file": "packages/engine/src/us-supply.ts",
+      "sha256": "9ffa34d6a770bbfa125124472db14bcb0244f970efefff8fd272264ff329fb1f"
+    },
+    {
+      "file": "packages/engine/src/us-windows.ts",
+      "sha256": "c2ed20cadb00606e509bb6e6fdb7da6db6376528538dc9bc1e9752d85aee7111"
+    },
+    {
+      "file": "packages/engine/src/us-world.ts",
+      "sha256": "96cff1e51cf03da063de4569b86e04f4ab2a0583d3d9afa5789a26dd8aaad2e9"
+    },
+    {
+      "file": "packages/engine/src/us-year-transition.ts",
+      "sha256": "808cc2c48fa48e74344540505885a0210ebdcb545990a271d6277335ca60e817"
+    },
+    {
+      "file": "packages/rules/dist/baseball.js",
+      "sha256": "d2a9640a8e8cdac347670783e1b83871932643bf010a87a03573a61413bb61d2"
+    },
+    {
+      "file": "packages/rules/dist/career.js",
+      "sha256": "cd79150383bb34f4d032735536be199c389d82a5a5e5a31d04415696feb8223a"
+    },
+    {
+      "file": "packages/rules/dist/college.js",
+      "sha256": "7e16d3ef289557221220dc2cbf2d56def0ef0ab465abe58792add661675899cc"
+    },
+    {
+      "file": "packages/rules/dist/index.js",
+      "sha256": "3e3e773a4ffb1861b234839a0033661aff244e00a3895ad628fe0fe4b1ec1815"
+    },
+    {
+      "file": "packages/rules/dist/kbo.js",
+      "sha256": "b51b7286360b4a08ac57076abcf537a84122bfa98c7fe4a231b5a8238326815c"
+    },
+    {
+      "file": "packages/rules/dist/player.js",
+      "sha256": "ac15385f81007ec9da5c927f9f372e6099037b85305c1736322c7c7f8a5d05b2"
+    },
+    {
+      "file": "packages/rules/package.json",
+      "sha256": "fefbf8bf9d39a300b5d86b43319b3416c427ff27219127192984db7fd6d758c8"
+    },
+    {
+      "file": "packages/rules/src/baseball.ts",
+      "sha256": "64458d8573b558f1001414d628d5f30719984eedc1098220e3b0743b3bbb3744"
+    },
+    {
+      "file": "packages/rules/src/career.ts",
+      "sha256": "3534a438d506ccdcb771e9979089cc666b4c22cb5fca4b0b0eb7fcd9223d4d01"
+    },
+    {
+      "file": "packages/rules/src/college.ts",
+      "sha256": "7bd0bd08b35f77c1975863fa5c77f9d615411bf81f5f87a824f69f10121e4dcd"
+    },
+    {
+      "file": "packages/rules/src/index.ts",
+      "sha256": "42d0549b56946328e8f5777c5b35723d2c1350417d84cc97c70027f50a3c33f7"
+    },
+    {
+      "file": "packages/rules/src/kbo.ts",
+      "sha256": "a307666ebff46617739e7a0f71e6bc1417bf01e51c23e6be5e829ac5a74dae10"
+    },
+    {
+      "file": "packages/rules/src/player.ts",
+      "sha256": "422d46ed09ea0d46644b21d71759515ce5fc799ba52012886dce26eb83b28a90"
+    },
+    {
+      "file": "scripts/m2-native-paths.mjs",
+      "sha256": "9eea300b13b296d1816195bf2bd478949421494add28b26dc9b37ce8fd01c5e0"
+    },
+    {
+      "file": "scripts/m2-native-pitcher.mjs",
+      "sha256": "b48e34104f8d0d4027a5f07cdf4f1e13110da7c3e94789fb7b31f4e4e07b82f8"
+    },
+    {
+      "file": "scripts/m2-pitcher-checkpoint.mjs",
+      "sha256": "92ae15432423eb0cc6506a06ae19d54cc783720eb8e87d38163e3c3358455029"
+    },
+    {
+      "file": "scripts/native-kbo-proof.mjs",
+      "sha256": "86a08a55fce7ecf8b3d5b363235c1dc1b72907933b2c764ec4589722f77a7674"
+    },
+    {
+      "file": "scripts/p11-development-policy.mjs",
+      "sha256": "d51fbeaae62d8ee6c9b310056e43c4833fff62cc472ebfc1a1cfee68affbace0"
+    },
+    {
+      "file": "scripts/verify-native-kbo-ag.mjs",
+      "sha256": "dbf9ed73f4668a3cb19b13816ce2866c4d8e492f3353cd4ff2165cb5da31bd55"
+    },
+    {
+      "file": "scripts/verify-native-kbo-p11.mjs",
+      "sha256": "51c67f852d7d89bcf9572e8047d37c51b051f962c2ddfb16d30913c6a988d6fa"
+    },
+    {
+      "file": "scripts/verify-native-kbo-rollover.mjs",
+      "sha256": "bbb41860007f849ea081bd853d0b775265bb64e52bc6e5864e8c6d4e25aa320b"
+    }
+  ],
+  "sourceManifestHash": "574d92788e3ea1d2349dcce1461568d9576ef50c7d40a63a5014392b6732e332",
+  "prefixProofHash": "67e4818db62be241e1679453ad1c737bf042257f4258ae027e1f5817dfe0779a",
+  "receiptsHash": "e438bea9ebda63afff3ff9cc7ad85eff2b511e45fe13f22d3e46876ce5a6a11d",
+  "result": null,
+  "commandCount": 153,
+  "finalStateHash": "91a30a52e4e1ee3a387b5c369a82c8b0f66d6642c9417b57e7363e849b09c812",
+  "receipts": [
+    {
+      "command": "START_KBO_SEASON",
+      "input": {},
+      "inputHash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "sourceHash": "587fb4429224ff901b82c03c8e27c0414a04e883156a825925ffd95bd53d0868",
+      "resultHash": "39fc34a7180358666108fa639804211f01c80a6a7a94b4419ebd4358b66e20e5",
+      "sourceRevision": 916,
+      "resultRevision": 917
+    },
+    {
+      "command": "ADVANCE_KBO_TO_AG",
+      "input": {
+        "dayBudget": 14
+      },
+      "inputHash": "924083bc5108ddb9536870218b689755d62a8c97d2c4e8393fc85f472bcfd278",
+      "sourceHash": "39fc34a7180358666108fa639804211f01c80a6a7a94b4419ebd4358b66e20e5",
+      "resultHash": "434266ec6e22de15d1ccbb963a950814f2dce5e83f8be2ec0223c0d519e3f8bc",
+      "sourceRevision": 917,
+      "resultRevision": 957
+    },
+    {
+      "command": "ADVANCE_KBO_TO_AG",
+      "input": {
+        "dayBudget": 14
+      },
+      "inputHash": "924083bc5108ddb9536870218b689755d62a8c97d2c4e8393fc85f472bcfd278",
+      "sourceHash": "434266ec6e22de15d1ccbb963a950814f2dce5e83f8be2ec0223c0d519e3f8bc",
+      "resultHash": "d45721f26b68791d6e8fc80c8255ba6dc75cc56bb6f9557351b84813fab080f1",
+      "sourceRevision": 957,
+      "resultRevision": 997
+    },
+    {
+      "command": "ADVANCE_KBO_TO_AG",
+      "input": {
+        "dayBudget": 14
+      },
+      "inputHash": "924083bc5108ddb9536870218b689755d62a8c97d2c4e8393fc85f472bcfd278",
+      "sourceHash": "d45721f26b68791d6e8fc80c8255ba6dc75cc56bb6f9557351b84813fab080f1",
+      "resultHash": "2d3513031e3add93a124db9130a8d89b2455494b64b02e2d3be4fe15fe3bd08e",
+      "sourceRevision": 997,
+      "resultRevision": 1023
+    },
+    {
+      "command": "ADVANCE_KBO_TO_AG",
+      "input": {
+        "dayBudget": 14
+      },
+      "inputHash": "924083bc5108ddb9536870218b689755d62a8c97d2c4e8393fc85f472bcfd278",
+      "sourceHash": "2d3513031e3add93a124db9130a8d89b2455494b64b02e2d3be4fe15fe3bd08e",
+      "resultHash": "b097dbdc840d6d5417be85b511217229911abf9c92b6f97cfa1afc798a01978c",
+      "sourceRevision": 1023,
+      "resultRevision": 1059
+    },
+    {
+      "command": "ADVANCE_KBO_TO_AG",
+      "input": {
+        "dayBudget": 14
+      },
+      "inputHash": "924083bc5108ddb9536870218b689755d62a8c97d2c4e8393fc85f472bcfd278",
+      "sourceHash": "b097dbdc840d6d5417be85b511217229911abf9c92b6f97cfa1afc798a01978c",
+      "resultHash": "3346c18dab164ad142d53dce1b0dab64288a3e75e291c6cda3e13c62c0c8c9a8",
+      "sourceRevision": 1059,
+      "resultRevision": 1099
+    },
+    {
+      "command": "ADVANCE_KBO_TO_AG",
+      "input": {
+        "dayBudget": 14
+      },
+      "inputHash": "924083bc5108ddb9536870218b689755d62a8c97d2c4e8393fc85f472bcfd278",
+      "sourceHash": "3346c18dab164ad142d53dce1b0dab64288a3e75e291c6cda3e13c62c0c8c9a8",
+      "resultHash": "17a1b0f05852ca6290a69b9681a3d7165d0924de7800d63e4e74b9450b53ae81",
+      "sourceRevision": 1099,
+      "resultRevision": 1130
+    },
+    {
+      "command": "resolve:E43",
+      "input": {
+        "eventKey": "[\"event-1\",\"m2-closure-native\",\"E43\",\"{\\\"fields\\\":{\\\"playerOrTeamSimulationKey\\\":\\\"own\\\",\\\"windowType\\\":\\\"TRAINING\\\",\\\"worldSeasonId\\\":\\\"2034\\\"},\\\"type\\\":\\\"SEASON_WINDOW\\\",\\\"version\\\":1}\"]",
+        "eventVersion": 1,
+        "command": "DEFER_TRAINING"
+      },
+      "inputHash": "119f91e56a78c84bcd96b862cf166267c0c3a9aa9bf0f9606cc32b64ac8a9216",
+      "sourceHash": "17a1b0f05852ca6290a69b9681a3d7165d0924de7800d63e4e74b9450b53ae81",
+      "resultHash": "23357ee2220bfdf1fe7ce1a3f51f0d40cdcbad41bd6b2b69c6b1a1b0f3d5d105",
+      "sourceRevision": 1130,
+      "resultRevision": 1131
+    },
+    {
+      "command": "ADVANCE_KBO_TO_AG",
+      "input": {
+        "dayBudget": 14
+      },
+      "inputHash": "924083bc5108ddb9536870218b689755d62a8c97d2c4e8393fc85f472bcfd278",
+      "sourceHash": "23357ee2220bfdf1fe7ce1a3f51f0d40cdcbad41bd6b2b69c6b1a1b0f3d5d105",
+      "resultHash": "bc16b998b1573e7ab5dd33aa5471f1aef6d03194f211e07036185e4076bb3315",
+      "sourceRevision": 1131,
+      "resultRevision": 1168
+    },
+    {
+      "command": "ADVANCE_KBO_TO_AG",
+      "input": {
+        "dayBudget": 14
+      },
+      "inputHash": "924083bc5108ddb9536870218b689755d62a8c97d2c4e8393fc85f472bcfd278",
+      "sourceHash": "bc16b998b1573e7ab5dd33aa5471f1aef6d03194f211e07036185e4076bb3315",
+      "resultHash": "e14db7f3c25d3094e5dfe4dcbf4b68cc661d1d69581e66c8dadb3b52bafae752",
+      "sourceRevision": 1168,
+      "resultRevision": 1208
+    },
+    {
+      "command": "ADVANCE_KBO_TO_AG",
+      "input": {
+        "dayBudget": 14
+      },
+      "inputHash": "924083bc5108ddb9536870218b689755d62a8c97d2c4e8393fc85f472bcfd278",
+      "sourceHash": "e14db7f3c25d3094e5dfe4dcbf4b68cc661d1d69581e66c8dadb3b52bafae752",
+      "resultHash": "5eff78ef9b4aa2554f73e80a153c82d7c1a76772a3e5c1178600cea96173e9f8",
+      "sourceRevision": 1208,
+      "resultRevision": 1239
+    },
+    {
+      "command": "resolve:E41",
+      "input": {
+        "eventKey": "[\"event-1\",\"m2-closure-native\",\"E41\",\"{\\\"fields\\\":{\\\"playerOrTeamSimulationKey\\\":\\\"own\\\",\\\"windowType\\\":\\\"MID\\\",\\\"worldSeasonId\\\":\\\"2034\\\"},\\\"type\\\":\\\"SEASON_WINDOW\\\",\\\"version\\\":1}\"]",
+        "eventVersion": 1,
+        "command": "ACK_EVENT"
+      },
+      "inputHash": "12f98506b13941248d1c7a3c76742f26c28b23ff326fec80a262ac0021b948e4",
+      "sourceHash": "5eff78ef9b4aa2554f73e80a153c82d7c1a76772a3e5c1178600cea96173e9f8",
+      "resultHash": "488611835b63b35612d17ec89112882fd885a1210081b4072e235ca5331b0ad3",
+      "sourceRevision": 1239,
+      "resultRevision": 1240
+    },
+    {
+      "command": "ADVANCE_KBO_TO_AG",
+      "input": {
+        "dayBudget": 14
+      },
+      "inputHash": "924083bc5108ddb9536870218b689755d62a8c97d2c4e8393fc85f472bcfd278",
+      "sourceHash": "488611835b63b35612d17ec89112882fd885a1210081b4072e235ca5331b0ad3",
+      "resultHash": "c3df37a9bea601aa7f1f56215c710c4cd030c578c53cf65f79207845eedb40db",
+      "sourceRevision": 1240,
+      "resultRevision": 1279
+    },
+    {
+      "command": "ADVANCE_KBO_TO_AG",
+      "input": {
+        "dayBudget": 14
+      },
+      "inputHash": "924083bc5108ddb9536870218b689755d62a8c97d2c4e8393fc85f472bcfd278",
+      "sourceHash": "c3df37a9bea601aa7f1f56215c710c4cd030c578c53cf65f79207845eedb40db",
+      "resultHash": "2bb786b0562d6c732c7da65e5f5fb97bd33f3bae7cff11f8d196d823793933da",
+      "sourceRevision": 1279,
+      "resultRevision": 1315
+    },
+    {
+      "command": "ADVANCE_KBO_TO_AG",
+      "input": {
+        "dayBudget": 14
+      },
+      "inputHash": "924083bc5108ddb9536870218b689755d62a8c97d2c4e8393fc85f472bcfd278",
+      "sourceHash": "2bb786b0562d6c732c7da65e5f5fb97bd33f3bae7cff11f8d196d823793933da",
+      "resultHash": "c5335f114b88589fa69c2aa84753d2673d08c9c0ef9d95e5335adf255e466d4a",
+      "sourceRevision": 1315,
+      "resultRevision": 1355
+    },
+    {
+      "command": "ADVANCE_KBO_TO_AG",
+      "input": {
+        "dayBudget": 14
+      },
+      "inputHash": "924083bc5108ddb9536870218b689755d62a8c97d2c4e8393fc85f472bcfd278",
+      "sourceHash": "c5335f114b88589fa69c2aa84753d2673d08c9c0ef9d95e5335adf255e466d4a",
+      "resultHash": "e823ecdf72109e0dae6386cfe98d81d85df088fc9eceed972bb6ea376d1d8ebe",
+      "sourceRevision": 1355,
+      "resultRevision": 1395
+    },
+    {
+      "command": "ADVANCE_KBO_TO_AG",
+      "input": {
+        "dayBudget": 14
+      },
+      "inputHash": "924083bc5108ddb9536870218b689755d62a8c97d2c4e8393fc85f472bcfd278",
+      "sourceHash": "e823ecdf72109e0dae6386cfe98d81d85df088fc9eceed972bb6ea376d1d8ebe",
+      "resultHash": "72d3fe0c3f4ac036f30764c6361ed8a5112f7808158f84186da7dde4f43f7261",
+      "sourceRevision": 1395,
+      "resultRevision": 1413
+    },
+    {
+      "command": "CAREER_KBO_NATIONAL_SELECT:national-select",
+      "input": {
+        "careerRevision": 1413,
+        "tournament": "AG"
+      },
+      "inputHash": "e60fa56c7a31aab25321b64db695c2b96cc56870be0b5ad5a606b5c706f54320",
+      "sourceHash": "72d3fe0c3f4ac036f30764c6361ed8a5112f7808158f84186da7dde4f43f7261",
+      "resultHash": "d388ea869bc196d4659f5a1d0c2feba613cc490dc7b85e53e076e6f172569cf6",
+      "sourceRevision": 1413,
+      "resultRevision": 1414
+    },
+    {
+      "command": "CAREER_KBO_NATIONAL_RESOLVE:ACK_EVENT",
+      "input": {
+        "careerRevision": 1414,
+        "eventKey": "[\"event-1\",\"m2-closure-native\",\"E45\",\"{\\\"fields\\\":{\\\"competitionId\\\":\\\"[\\\\\\\"national-selection\\\\\\\",\\\\\\\"m2-closure-native\\\\\\\",\\\\\\\"2034\\\\\\\",\\\\\\\"AG\\\\\\\"]\\\",\\\"playerSimulationKey\\\":\\\"own\\\",\\\"selectionOrAppearanceStage\\\":\\\"NOT_SELECTED\\\"},\\\"type\\\":\\\"INTERNATIONAL\\\",\\\"version\\\":1}\"]",
+        "eventVersion": 1,
+        "command": "ACK_EVENT"
+      },
+      "inputHash": "826810ccaf84f42a1d146a01e3acc708e35d448dd5e0e97ca6acda677cc20647",
+      "sourceHash": "d388ea869bc196d4659f5a1d0c2feba613cc490dc7b85e53e076e6f172569cf6",
+      "resultHash": "7632db53ba602a065842a8993da4663b9ef16991a5364199b97116280b02e5ff",
+      "sourceRevision": 1414,
+      "resultRevision": 1415
+    },
+    {
+      "command": "ADVANCE_KBO_TO_AG",
+      "input": {
+        "dayBudget": 14
+      },
+      "inputHash": "924083bc5108ddb9536870218b689755d62a8c97d2c4e8393fc85f472bcfd278",
+      "sourceHash": "7632db53ba602a065842a8993da4663b9ef16991a5364199b97116280b02e5ff",
+      "resultHash": "8a8b6ba317743cbfd1ece24fd7d773ad57a464036a8be0f210bbcdf3309ff232",
+      "sourceRevision": 1415,
+      "resultRevision": 1433
+    },
+    {
+      "command": "CAREER_KBO_NATIONAL_START:national-start",
+      "input": {
+        "careerRevision": 1433,
+        "tournament": "AG"
+      },
+      "inputHash": "8394c0e53d9d84d78d5cad93baa594feea7fd79919e5d7646738a3a02954bcaf",
+      "sourceHash": "8a8b6ba317743cbfd1ece24fd7d773ad57a464036a8be0f210bbcdf3309ff232",
+      "resultHash": "a4b266a7b335c7263578067e2545e986699ccc0b855f4d94cda5be57504a95dd",
+      "sourceRevision": 1433,
+      "resultRevision": 1434
+    },
+    {
+      "command": "PLAY_AG_DAY",
+      "input": {
+        "day": 243
+      },
+      "inputHash": "4cc65249082292fa2466b67c20b4b8dfdabe0d3b121ed8d80ec5b7953cc6ec01",
+      "sourceHash": "a4b266a7b335c7263578067e2545e986699ccc0b855f4d94cda5be57504a95dd",
+      "resultHash": "8b03dff5308ef8e92fbab562b1aa2e3e224515e38cb7da87a73695fe16606ba9",
+      "sourceRevision": 1434,
+      "resultRevision": 1443
+    },
+    {
+      "command": "PLAY_AG_DAY",
+      "input": {
+        "day": 244
+      },
+      "inputHash": "2af407634ea91de8e84995e82e80ef68f665fd22fdc1cb07f1b1da6575e91554",
+      "sourceHash": "8b03dff5308ef8e92fbab562b1aa2e3e224515e38cb7da87a73695fe16606ba9",
+      "resultHash": "bfff0ebb12866069fb1a1686ad2b8868532c46ee6213b2b3281ce9a7b12cca75",
+      "sourceRevision": 1443,
+      "resultRevision": 1444
+    },
+    {
+      "command": "PLAY_AG_DAY",
+      "input": {
+        "day": 245
+      },
+      "inputHash": "b4f14eb4baf024235a3ce35c3036dbf04532f5489523bd4496a9fa9dabf5a552",
+      "sourceHash": "bfff0ebb12866069fb1a1686ad2b8868532c46ee6213b2b3281ce9a7b12cca75",
+      "resultHash": "a7cfc69d651cae5e8fca0819049e45074d18d2230bd148dd60ac8c0cf5a7b276",
+      "sourceRevision": 1444,
+      "resultRevision": 1445
+    },
+    {
+      "command": "PLAY_AG_DAY",
+      "input": {
+        "day": 246
+      },
+      "inputHash": "0ffb78eca974ab470b664fa6b2563aee78da88afabc37d3040aed56021abb8b9",
+      "sourceHash": "a7cfc69d651cae5e8fca0819049e45074d18d2230bd148dd60ac8c0cf5a7b276",
+      "resultHash": "eeaced03140ad051a4f5c093781d1ab3c3e4db8d7c9bf083ca52b739fdbde915",
+      "sourceRevision": 1445,
+      "resultRevision": 1454
+    },
+    {
+      "command": "PLAY_AG_DAY",
+      "input": {
+        "day": 247
+      },
+      "inputHash": "be79d70ce0b8f20bf6709d1f9270687786248abc3496620787c83c6733546b1c",
+      "sourceHash": "eeaced03140ad051a4f5c093781d1ab3c3e4db8d7c9bf083ca52b739fdbde915",
+      "resultHash": "db38fce5dbc59a9d167fde08482fcc5d7ecd56535ec1249544e22d008cf69fbc",
+      "sourceRevision": 1454,
+      "resultRevision": 1455
+    },
+    {
+      "command": "PLAY_AG_DAY",
+      "input": {
+        "day": 248
+      },
+      "inputHash": "dd9e43104363fc6ce7ccdc0be36dce57e7ab7b4f4e809eb0c362593a6f5e9d6d",
+      "sourceHash": "db38fce5dbc59a9d167fde08482fcc5d7ecd56535ec1249544e22d008cf69fbc",
+      "resultHash": "d4976227ebe60ce12ef654ab210b80ac5dcd994569f2feddad752a1ef03c6b29",
+      "sourceRevision": 1455,
+      "resultRevision": 1456
+    },
+    {
+      "command": "PLAY_AG_DAY",
+      "input": {
+        "day": 249
+      },
+      "inputHash": "aea4bdb103885e2d89010857c6e0f3a4b4f4988975e46b473f48e3e4a6106ea6",
+      "sourceHash": "d4976227ebe60ce12ef654ab210b80ac5dcd994569f2feddad752a1ef03c6b29",
+      "resultHash": "74176c5cda1db8cf8776644bd6e8f460e8df83af1beb14f16180b5e297efed4a",
+      "sourceRevision": 1456,
+      "resultRevision": 1465
+    },
+    {
+      "command": "PLAY_AG_DAY",
+      "input": {
+        "day": 250
+      },
+      "inputHash": "bddad6da483e1505de47090876543660a4f1541ccbf760d144abffda10fb9f97",
+      "sourceHash": "74176c5cda1db8cf8776644bd6e8f460e8df83af1beb14f16180b5e297efed4a",
+      "resultHash": "9aca3f2c471fbbc7394640a9a41b764efb63e134bdea37111ae1ab8641888cab",
+      "sourceRevision": 1465,
+      "resultRevision": 1466
+    },
+    {
+      "command": "PLAY_AG_DAY",
+      "input": {
+        "day": 251
+      },
+      "inputHash": "160c4f2b243de6b6334547aba1aad94ed2c6f856490568bd191c38c285b755a3",
+      "sourceHash": "9aca3f2c471fbbc7394640a9a41b764efb63e134bdea37111ae1ab8641888cab",
+      "resultHash": "d66904bf67f87089bf0ea8ace906ad3b29c67a3d018a0666a69219f50aae065f",
+      "sourceRevision": 1466,
+      "resultRevision": 1467
+    },
+    {
+      "command": "PLAY_AG_DAY",
+      "input": {
+        "day": 252
+      },
+      "inputHash": "6c40fb2e27b9d7afd66b47baac1ba57539e45ea6b40c4ce2b60884f1af028114",
+      "sourceHash": "d66904bf67f87089bf0ea8ace906ad3b29c67a3d018a0666a69219f50aae065f",
+      "resultHash": "ea7bd40d74d00418dae8b32b82b644606a48f18d772b84d6927d731629fdbdcc",
+      "sourceRevision": 1467,
+      "resultRevision": 1472
+    },
+    {
+      "command": "PLAY_AG_DAY",
+      "input": {
+        "day": 253
+      },
+      "inputHash": "02368241940bbc1d4413e40cc739e33f5ac9696110747755e68cc29da33e4308",
+      "sourceHash": "ea7bd40d74d00418dae8b32b82b644606a48f18d772b84d6927d731629fdbdcc",
+      "resultHash": "c4af2cc1d9c4f22f9215fcc68ae13f1552494c28142eaba2d702db12b1dde76b",
+      "sourceRevision": 1472,
+      "resultRevision": 1473
+    },
+    {
+      "command": "PLAY_AG_DAY",
+      "input": {
+        "day": 254
+      },
+      "inputHash": "8a9b27796f5193eafb8ea995d6c856c74af26e4bdd72943dd0a8d828b596dbb1",
+      "sourceHash": "c4af2cc1d9c4f22f9215fcc68ae13f1552494c28142eaba2d702db12b1dde76b",
+      "resultHash": "c005741727d08b2dc6bd8da97ed72511b51c36aeea5611c3021d4656faef60f1",
+      "sourceRevision": 1473,
+      "resultRevision": 1474
+    },
+    {
+      "command": "PLAY_AG_DAY",
+      "input": {
+        "day": 255
+      },
+      "inputHash": "fcbf8d9ab602df123a27d164020fd4371310a18b6ab785667c4ba5a3b1164fcf",
+      "sourceHash": "c005741727d08b2dc6bd8da97ed72511b51c36aeea5611c3021d4656faef60f1",
+      "resultHash": "566bf8abed557f0bf55d223a245b69d99f107a46577f6c681386868cfd2b4941",
+      "sourceRevision": 1474,
+      "resultRevision": 1479
+    },
+    {
+      "command": "PLAY_AG_DAY",
+      "input": {
+        "day": 256
+      },
+      "inputHash": "3186fa2adb1d046460b021319387f29ed068b297d40db6ab48c0e03bdac455b1",
+      "sourceHash": "566bf8abed557f0bf55d223a245b69d99f107a46577f6c681386868cfd2b4941",
+      "resultHash": "057b7b094a3de9ae2ec9b5db90bd69c251971ded5f68799dbf8449c4a6b3e19b",
+      "sourceRevision": 1479,
+      "resultRevision": 1480
+    },
+    {
+      "command": "CAREER_KBO_NATIONAL_RESOLVE:CONFIRM_NATIONAL_RETURN",
+      "input": {
+        "careerRevision": 1480,
+        "eventKey": "[\"event-1\",\"m2-closure-native\",\"E48\",\"{\\\"fields\\\":{\\\"competitionId\\\":\\\"[\\\\\\\"national-ag\\\\\\\",\\\\\\\"m2-closure-native\\\\\\\",\\\\\\\"2034\\\\\\\"]\\\",\\\"playerSimulationKey\\\":\\\"own\\\",\\\"selectionOrAppearanceStage\\\":\\\"RETURN\\\"},\\\"type\\\":\\\"INTERNATIONAL\\\",\\\"version\\\":1}\"]",
+        "eventVersion": 1,
+        "command": "CONFIRM_NATIONAL_RETURN"
+      },
+      "inputHash": "fa2c2313ea8d8792396cf8a1b147f429330f633d734cb132fe85ef12c3fdc1af",
+      "sourceHash": "057b7b094a3de9ae2ec9b5db90bd69c251971ded5f68799dbf8449c4a6b3e19b",
+      "resultHash": "795c16c0d8e3fed05668604bec0fbd3e4dc8b2903198844b98ffa024db1434d4",
+      "sourceRevision": 1480,
+      "resultRevision": 1481
+    },
+    {
+      "command": "TRAIN_KBO",
+      "input": {
+        "choice": {
+          "type": "GUARANTEED",
+          "ability": "STUFF"
+        }
+      },
+      "inputHash": "a48e08b60455872e0a4be2af34725ba162fb209b1d5eb15888d139222d008409",
+      "sourceHash": "795c16c0d8e3fed05668604bec0fbd3e4dc8b2903198844b98ffa024db1434d4",
+      "resultHash": "9e5408a5ebdb6f7148a9342a30fba75dd26e48e112e247a25e9e3a0fd61e382d",
+      "sourceRevision": 1481,
+      "resultRevision": 1482
+    },
+    {
+      "command": "ADVANCE_KBO",
+      "input": {
+        "dayBudget": 7
+      },
+      "inputHash": "f3e417d0bb3d10e4e7ae5e4b800d5a52fac7ad35117e91232737ef95792f53df",
+      "sourceHash": "9e5408a5ebdb6f7148a9342a30fba75dd26e48e112e247a25e9e3a0fd61e382d",
+      "resultHash": "a930452889f0811413a24f8a171b64a30a4d586df040b38404b53475d8a17ffd",
+      "sourceRevision": 1482,
+      "resultRevision": 1500
+    },
+    {
+      "command": "ADVANCE_KBO",
+      "input": {
+        "dayBudget": 7
+      },
+      "inputHash": "f3e417d0bb3d10e4e7ae5e4b800d5a52fac7ad35117e91232737ef95792f53df",
+      "sourceHash": "a930452889f0811413a24f8a171b64a30a4d586df040b38404b53475d8a17ffd",
+      "resultHash": "44bba80450f90100ac761d77173eaeec0419a71c0370d889557dd34f46f292cc",
+      "sourceRevision": 1500,
+      "resultRevision": 1522
+    },
+    {
+      "command": "ADVANCE_KBO",
+      "input": {
+        "dayBudget": 7
+      },
+      "inputHash": "f3e417d0bb3d10e4e7ae5e4b800d5a52fac7ad35117e91232737ef95792f53df",
+      "sourceHash": "44bba80450f90100ac761d77173eaeec0419a71c0370d889557dd34f46f292cc",
+      "resultHash": "39e72fbe886fd10ae06ee11b7c4dea2a1a0bb5518e34cdc8e336b0dcfd4c2bfb",
+      "sourceRevision": 1522,
+      "resultRevision": 1540
+    },
+    {
+      "command": "ADVANCE_KBO",
+      "input": {
+        "dayBudget": 7
+      },
+      "inputHash": "f3e417d0bb3d10e4e7ae5e4b800d5a52fac7ad35117e91232737ef95792f53df",
+      "sourceHash": "39e72fbe886fd10ae06ee11b7c4dea2a1a0bb5518e34cdc8e336b0dcfd4c2bfb",
+      "resultHash": "338838da9fdab5fe9248345810bd43a4fcd400f9460669c8c1e7477babe6e07c",
+      "sourceRevision": 1540,
+      "resultRevision": 1558
+    },
+    {
+      "command": "ADVANCE_KBO",
+      "input": {
+        "dayBudget": 7
+      },
+      "inputHash": "f3e417d0bb3d10e4e7ae5e4b800d5a52fac7ad35117e91232737ef95792f53df",
+      "sourceHash": "338838da9fdab5fe9248345810bd43a4fcd400f9460669c8c1e7477babe6e07c",
+      "resultHash": "e832865b8f477865322caea8d03b47abce04cebe87fe0f96002daea95cb79cb9",
+      "sourceRevision": 1558,
+      "resultRevision": 1581
+    },
+    {
+      "command": "ADVANCE_KBO",
+      "input": {
+        "dayBudget": 7
+      },
+      "inputHash": "f3e417d0bb3d10e4e7ae5e4b800d5a52fac7ad35117e91232737ef95792f53df",
+      "sourceHash": "e832865b8f477865322caea8d03b47abce04cebe87fe0f96002daea95cb79cb9",
+      "resultHash": "b1c6c3881861d29369cb10fe215e41fd3933f4d79a3ca0d6243c71d686541361",
+      "sourceRevision": 1581,
+      "resultRevision": 1599
+    },
+    {
+      "command": "ADVANCE_KBO",
+      "input": {
+        "dayBudget": 7
+      },
+      "inputHash": "f3e417d0bb3d10e4e7ae5e4b800d5a52fac7ad35117e91232737ef95792f53df",
+      "sourceHash": "b1c6c3881861d29369cb10fe215e41fd3933f4d79a3ca0d6243c71d686541361",
+      "resultHash": "b9339c5978229eb87ec25c37e1431dde70da34fb0d13afd54e99ee9d80d365f8",
+      "sourceRevision": 1599,
+      "resultRevision": 1613
+    },
+    {
+      "command": "START_KBO_POSTSEASON",
+      "input": {},
+      "inputHash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "sourceHash": "b9339c5978229eb87ec25c37e1431dde70da34fb0d13afd54e99ee9d80d365f8",
+      "resultHash": "308d23f82be54ab4e32bbf91855e65971fb55a447a57abc018403a61dccdbc7d",
+      "sourceRevision": 1613,
+      "resultRevision": 1614
+    },
+    {
+      "command": "ADVANCE_KBO_POSTSEASON",
+      "input": {},
+      "inputHash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "sourceHash": "308d23f82be54ab4e32bbf91855e65971fb55a447a57abc018403a61dccdbc7d",
+      "resultHash": "aaa329622d20b9286ee862625c0f5397e435ff8425606d3fefd91bbf66277c68",
+      "sourceRevision": 1614,
+      "resultRevision": 1615
+    },
+    {
+      "command": "ADVANCE_KBO_POSTSEASON",
+      "input": {},
+      "inputHash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "sourceHash": "aaa329622d20b9286ee862625c0f5397e435ff8425606d3fefd91bbf66277c68",
+      "resultHash": "a5c19577b5aad6d27c60a87c7d1becd719c1ae1a7487aa9b9362a21eac8f8412",
+      "sourceRevision": 1615,
+      "resultRevision": 1616
+    },
+    {
+      "command": "ADVANCE_KBO_POSTSEASON",
+      "input": {},
+      "inputHash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "sourceHash": "a5c19577b5aad6d27c60a87c7d1becd719c1ae1a7487aa9b9362a21eac8f8412",
+      "resultHash": "bb0cba8398cb732aed0f14b1dbe332f6fa2a0a5a28bc6edc0eb5b5d605dd7adb",
+      "sourceRevision": 1616,
+      "resultRevision": 1617
+    },
+    {
+      "command": "ADVANCE_KBO_POSTSEASON",
+      "input": {},
+      "inputHash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "sourceHash": "bb0cba8398cb732aed0f14b1dbe332f6fa2a0a5a28bc6edc0eb5b5d605dd7adb",
+      "resultHash": "51ea55f8851965b62d0e8e3c533b1e3255129461a637e28eb22fc99c11088e32",
+      "sourceRevision": 1617,
+      "resultRevision": 1618
+    },
+    {
+      "command": "ADVANCE_KBO_POSTSEASON",
+      "input": {},
+      "inputHash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "sourceHash": "51ea55f8851965b62d0e8e3c533b1e3255129461a637e28eb22fc99c11088e32",
+      "resultHash": "9b51066ebe3c05691b4bbc3ba07a9a770e2225d8c77244655a3f520e2ffd22bb",
+      "sourceRevision": 1618,
+      "resultRevision": 1619
+    },
+    {
+      "command": "ADVANCE_KBO_POSTSEASON",
+      "input": {},
+      "inputHash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "sourceHash": "9b51066ebe3c05691b4bbc3ba07a9a770e2225d8c77244655a3f520e2ffd22bb",
+      "resultHash": "af2b4c3f6bc85b483bc99230ec28e2a54c87ee71574d2e1f85f72386d85e9732",
+      "sourceRevision": 1619,
+      "resultRevision": 1620
+    },
+    {
+      "command": "ADVANCE_KBO_POSTSEASON",
+      "input": {},
+      "inputHash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "sourceHash": "af2b4c3f6bc85b483bc99230ec28e2a54c87ee71574d2e1f85f72386d85e9732",
+      "resultHash": "57e52966aa707b3dc1b31598fffbd4498931c072cb440f1a726de836ce0a7ae5",
+      "sourceRevision": 1620,
+      "resultRevision": 1621
+    },
+    {
+      "command": "ADVANCE_KBO_POSTSEASON",
+      "input": {},
+      "inputHash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "sourceHash": "57e52966aa707b3dc1b31598fffbd4498931c072cb440f1a726de836ce0a7ae5",
+      "resultHash": "2771d4fe4df1b894530839cbae139db502fd1d4d84459630c558ec7d85ab04c3",
+      "sourceRevision": 1621,
+      "resultRevision": 1622
+    },
+    {
+      "command": "ADVANCE_KBO_POSTSEASON",
+      "input": {},
+      "inputHash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "sourceHash": "2771d4fe4df1b894530839cbae139db502fd1d4d84459630c558ec7d85ab04c3",
+      "resultHash": "612898f52570f5b8b5e64205fb5bae0a7166bfa0a1cdbaed485399ca7405aa2a",
+      "sourceRevision": 1622,
+      "resultRevision": 1623
+    },
+    {
+      "command": "ADVANCE_KBO_POSTSEASON",
+      "input": {},
+      "inputHash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "sourceHash": "612898f52570f5b8b5e64205fb5bae0a7166bfa0a1cdbaed485399ca7405aa2a",
+      "resultHash": "83b9bdd49388d15295ba6b7e5618d7a4fd9ee76d127993421920953d05227382",
+      "sourceRevision": 1623,
+      "resultRevision": 1624
+    },
+    {
+      "command": "ADVANCE_KBO_POSTSEASON",
+      "input": {},
+      "inputHash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "sourceHash": "83b9bdd49388d15295ba6b7e5618d7a4fd9ee76d127993421920953d05227382",
+      "resultHash": "a8d8971f391ae17a10dd3194b9741d0772baba1774296136890a6fa9da5ed6b8",
+      "sourceRevision": 1624,
+      "resultRevision": 1625
+    },
+    {
+      "command": "ADVANCE_KBO_POSTSEASON",
+      "input": {},
+      "inputHash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "sourceHash": "a8d8971f391ae17a10dd3194b9741d0772baba1774296136890a6fa9da5ed6b8",
+      "resultHash": "0bbee2143bb18d157acc07cca20037e15bb285cff9044006d95f2d6a86802039",
+      "sourceRevision": 1625,
+      "resultRevision": 1626
+    },
+    {
+      "command": "ADVANCE_KBO_POSTSEASON",
+      "input": {},
+      "inputHash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "sourceHash": "0bbee2143bb18d157acc07cca20037e15bb285cff9044006d95f2d6a86802039",
+      "resultHash": "fdc25aca06298bd958f37eacd29a6aaec140705811cd5fb0cc19ec123d36988e",
+      "sourceRevision": 1626,
+      "resultRevision": 1627
+    },
+    {
+      "command": "SETTLE_KBO_SEASON_GROWTH",
+      "input": {},
+      "inputHash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "sourceHash": "fdc25aca06298bd958f37eacd29a6aaec140705811cd5fb0cc19ec123d36988e",
+      "resultHash": "7415dd7e93b8bf8a0d71eac731e7b1658626a0fceba2e1fceeb4ab2f32673351",
+      "sourceRevision": 1627,
+      "resultRevision": 1628
+    },
+    {
+      "command": "CLOSE_KBO_SEASON",
+      "input": {
+        "forfeitUnusedTraining": true
+      },
+      "inputHash": "048de8e76865f2ebb932a2876408d9c968980552506ea74da3a5e301da84916d",
+      "sourceHash": "7415dd7e93b8bf8a0d71eac731e7b1658626a0fceba2e1fceeb4ab2f32673351",
+      "resultHash": "017d3864ca26cd635d7e70f9228441355b48874b41cd81a7968a9558647a6073",
+      "sourceRevision": 1628,
+      "resultRevision": 1629
+    },
+    {
+      "command": "OFFER_KBO_RENEWAL",
+      "input": {},
+      "inputHash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "sourceHash": "017d3864ca26cd635d7e70f9228441355b48874b41cd81a7968a9558647a6073",
+      "resultHash": "a4f2b61438e813425ddf38f2d4885dfb9205ba03c17849c9a07e7e57ba9da56a",
+      "sourceRevision": 1629,
+      "resultRevision": 1630
+    },
+    {
+      "command": "ACCEPT_KBO_RENEWAL",
+      "input": {
+        "eventKey": "[\"event-1\",\"m2-closure-native\",\"E30\",\"{\\\"fields\\\":{\\\"contractWindowId\\\":\\\"[\\\\\\\"kbo-renewal\\\\\\\",\\\\\\\"m2-closure-native\\\\\\\",\\\\\\\"2035\\\\\\\",\\\\\\\"own\\\\\\\"]\\\",\\\"playerSimulationKey\\\":\\\"own\\\",\\\"sourceReceiptId\\\":\\\"[\\\\\\\"kbo-season-close\\\\\\\",\\\\\\\"m2-closure-native\\\\\\\",\\\\\\\"2034\\\\\\\"]\\\"},\\\"type\\\":\\\"CONTRACT_WINDOW\\\",\\\"version\\\":1}\"]",
+        "eventVersion": 1,
+        "offerKey": "[\"kbo-renewal\",\"m2-closure-native\",\"2035\",\"own\"]"
+      },
+      "inputHash": "a6b44cfeff5b809bc0f91305961742db01d059015e65cdb787fa74ad0a1cd061",
+      "sourceHash": "a4f2b61438e813425ddf38f2d4885dfb9205ba03c17849c9a07e7e57ba9da56a",
+      "resultHash": "9b5f3a88f9a8b8a834c134c11240f017dfa9afd7abd141cfb02575f396c2c4cd",
+      "sourceRevision": 1630,
+      "resultRevision": 1631
+    },
+    {
+      "command": "START_NEXT_KBO_SEASON",
+      "input": {},
+      "inputHash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "sourceHash": "9b5f3a88f9a8b8a834c134c11240f017dfa9afd7abd141cfb02575f396c2c4cd",
+      "resultHash": "4463d45baecab2feaa0d91283e84d3f00589dc59f2f5b7ea2d483c99370dcb64",
+      "sourceRevision": 1631,
+      "resultRevision": 1632
+    },
+    {
+      "command": "SET_KBO_PRESEASON_FOCUS",
+      "input": {
+        "focus": [
+          "STUFF",
+          "COMMAND",
+          "COMPOSURE",
+          "VELOCITY"
+        ]
+      },
+      "inputHash": "d11350223f3ec1e8053958f5e91853c8a1745c497d5918f2ad1ff14a6e36189e",
+      "sourceHash": "4463d45baecab2feaa0d91283e84d3f00589dc59f2f5b7ea2d483c99370dcb64",
+      "resultHash": "e2c146743d5a1ad48653ac626eefd049614ff62dd2d0d86ed90b2ef844f65c52",
+      "sourceRevision": 1632,
+      "resultRevision": 1633
+    },
+    {
+      "command": "CONFIRM_KBO_PRESEASON",
+      "input": {},
+      "inputHash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "sourceHash": "e2c146743d5a1ad48653ac626eefd049614ff62dd2d0d86ed90b2ef844f65c52",
+      "resultHash": "7bd6ad41604b83d5a4378b15866908a7304c5fc29ce0a6335b8652a717b960cd",
+      "sourceRevision": 1633,
+      "resultRevision": 1634
+    },
+    {
+      "command": "CONFIRM_KBO_ROSTER",
+      "input": {},
+      "inputHash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "sourceHash": "7bd6ad41604b83d5a4378b15866908a7304c5fc29ce0a6335b8652a717b960cd",
+      "resultHash": "126f0ffd2121afa558f2c2a9103b2a076cd287de83660fa5f396249e719141ea",
+      "sourceRevision": 1634,
+      "resultRevision": 1635
+    },
+    {
+      "command": "CONFIRM_KBO_SCHEDULE",
+      "input": {},
+      "inputHash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "sourceHash": "126f0ffd2121afa558f2c2a9103b2a076cd287de83660fa5f396249e719141ea",
+      "resultHash": "269ec2aab3a98629771ef8c41f6a444baf83124b0994a8302d478225f0d2b731",
+      "sourceRevision": 1635,
+      "resultRevision": 1636
+    },
+    {
+      "command": "START_KBO_SEASON",
+      "input": {},
+      "inputHash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "sourceHash": "269ec2aab3a98629771ef8c41f6a444baf83124b0994a8302d478225f0d2b731",
+      "resultHash": "184e13112d78ba22e63490e03a9fcbd5ded979f88b3c6b0a7b7486c7f070e26e",
+      "sourceRevision": 1636,
+      "resultRevision": 1637
+    },
+    {
+      "command": "ADVANCE_KBO",
+      "input": {
+        "dayBudget": 7
+      },
+      "inputHash": "f3e417d0bb3d10e4e7ae5e4b800d5a52fac7ad35117e91232737ef95792f53df",
+      "sourceHash": "184e13112d78ba22e63490e03a9fcbd5ded979f88b3c6b0a7b7486c7f070e26e",
+      "resultHash": "368690582faea424e2623554c4c3648cc32d1f1509852fd5249bf66e5fa308e3",
+      "sourceRevision": 1637,
+      "resultRevision": 1656
+    },
+    {
+      "command": "ADVANCE_KBO",
+      "input": {
+        "dayBudget": 7
+      },
+      "inputHash": "f3e417d0bb3d10e4e7ae5e4b800d5a52fac7ad35117e91232737ef95792f53df",
+      "sourceHash": "368690582faea424e2623554c4c3648cc32d1f1509852fd5249bf66e5fa308e3",
+      "resultHash": "5695f422f9806337d53005f7630ab012ee010c06d63aaab8d98a23e196eb164c",
+      "sourceRevision": 1656,
+      "resultRevision": 1674
+    },
+    {
+      "command": "ADVANCE_KBO",
+      "input": {
+        "dayBudget": 7
+      },
+      "inputHash": "f3e417d0bb3d10e4e7ae5e4b800d5a52fac7ad35117e91232737ef95792f53df",
+      "sourceHash": "5695f422f9806337d53005f7630ab012ee010c06d63aaab8d98a23e196eb164c",
+      "resultHash": "b428deffe44e212230f55b5b6532e3aba1e617e943f0343a57d613fe4c948b49",
+      "sourceRevision": 1674,
+      "resultRevision": 1692
+    },
+    {
+      "command": "ADVANCE_KBO",
+      "input": {
+        "dayBudget": 7
+      },
+      "inputHash": "f3e417d0bb3d10e4e7ae5e4b800d5a52fac7ad35117e91232737ef95792f53df",
+      "sourceHash": "b428deffe44e212230f55b5b6532e3aba1e617e943f0343a57d613fe4c948b49",
+      "resultHash": "20cf6b6ae67e6d2b0f4ebd5c5175422a504c09abbdbabd0045bc1fc26a119c1f",
+      "sourceRevision": 1692,
+      "resultRevision": 1706
+    },
+    {
+      "command": "ADVANCE_KBO",
+      "input": {
+        "dayBudget": 7
+      },
+      "inputHash": "f3e417d0bb3d10e4e7ae5e4b800d5a52fac7ad35117e91232737ef95792f53df",
+      "sourceHash": "20cf6b6ae67e6d2b0f4ebd5c5175422a504c09abbdbabd0045bc1fc26a119c1f",
+      "resultHash": "0777c33d96ab3c0ac6da035708be9ec59bc8dbaa6b7feda5de865303394f6144",
+      "sourceRevision": 1706,
+      "resultRevision": 1724
+    },
+    {
+      "command": "ADVANCE_KBO",
+      "input": {
+        "dayBudget": 7
+      },
+      "inputHash": "f3e417d0bb3d10e4e7ae5e4b800d5a52fac7ad35117e91232737ef95792f53df",
+      "sourceHash": "0777c33d96ab3c0ac6da035708be9ec59bc8dbaa6b7feda5de865303394f6144",
+      "resultHash": "5d96b0be37bc9b638e7673938cb1ea8e65045f6c00e4e36ca68c6918cb7de544",
+      "sourceRevision": 1724,
+      "resultRevision": 1742
+    },
+    {
+      "command": "ADVANCE_KBO",
+      "input": {
+        "dayBudget": 7
+      },
+      "inputHash": "f3e417d0bb3d10e4e7ae5e4b800d5a52fac7ad35117e91232737ef95792f53df",
+      "sourceHash": "5d96b0be37bc9b638e7673938cb1ea8e65045f6c00e4e36ca68c6918cb7de544",
+      "resultHash": "6365adef5df9849f442b5e6806dfad4037a6ee162d0c70c68ee3900970973b38",
+      "sourceRevision": 1742,
+      "resultRevision": 1747
+    },
+    {
+      "command": "ADVANCE_KBO",
+      "input": {
+        "dayBudget": 7
+      },
+      "inputHash": "f3e417d0bb3d10e4e7ae5e4b800d5a52fac7ad35117e91232737ef95792f53df",
+      "sourceHash": "6365adef5df9849f442b5e6806dfad4037a6ee162d0c70c68ee3900970973b38",
+      "resultHash": "f54a6989640bbbd3e904968e13a0f5932984912c1426d75c448bdfd6975daf40",
+      "sourceRevision": 1747,
+      "resultRevision": 1761
+    },
+    {
+      "command": "ADVANCE_KBO",
+      "input": {
+        "dayBudget": 7
+      },
+      "inputHash": "f3e417d0bb3d10e4e7ae5e4b800d5a52fac7ad35117e91232737ef95792f53df",
+      "sourceHash": "f54a6989640bbbd3e904968e13a0f5932984912c1426d75c448bdfd6975daf40",
+      "resultHash": "c5dbdc93236625c450411d1eb93a04fac281d77b0c29c25b373ac1cc4f71b241",
+      "sourceRevision": 1761,
+      "resultRevision": 1779
+    },
+    {
+      "command": "ADVANCE_KBO",
+      "input": {
+        "dayBudget": 7
+      },
+      "inputHash": "f3e417d0bb3d10e4e7ae5e4b800d5a52fac7ad35117e91232737ef95792f53df",
+      "sourceHash": "c5dbdc93236625c450411d1eb93a04fac281d77b0c29c25b373ac1cc4f71b241",
+      "resultHash": "6b226cf13b2b74988e245c051294e91e6ec12693a4b5199035030cbea326e651",
+      "sourceRevision": 1779,
+      "resultRevision": 1797
+    },
+    {
+      "command": "ADVANCE_KBO",
+      "input": {
+        "dayBudget": 7
+      },
+      "inputHash": "f3e417d0bb3d10e4e7ae5e4b800d5a52fac7ad35117e91232737ef95792f53df",
+      "sourceHash": "6b226cf13b2b74988e245c051294e91e6ec12693a4b5199035030cbea326e651",
+      "resultHash": "2fb04e59df4da0994153fb696accd4ddf0b5f7be6fc36f381609385516a09590",
+      "sourceRevision": 1797,
+      "resultRevision": 1810
+    },
+    {
+      "command": "ADVANCE_KBO",
+      "input": {
+        "dayBudget": 7
+      },
+      "inputHash": "f3e417d0bb3d10e4e7ae5e4b800d5a52fac7ad35117e91232737ef95792f53df",
+      "sourceHash": "2fb04e59df4da0994153fb696accd4ddf0b5f7be6fc36f381609385516a09590",
+      "resultHash": "99f397f344333eb01a23b61115f5902e30bc7b82c1c46a88a9398821be1ce671",
+      "sourceRevision": 1810,
+      "resultRevision": 1828
+    },
+    {
+      "command": "ADVANCE_KBO",
+      "input": {
+        "dayBudget": 7
+      },
+      "inputHash": "f3e417d0bb3d10e4e7ae5e4b800d5a52fac7ad35117e91232737ef95792f53df",
+      "sourceHash": "99f397f344333eb01a23b61115f5902e30bc7b82c1c46a88a9398821be1ce671",
+      "resultHash": "458de5ec03a13e9ff2725af5b0725ea4e3337fb2d20de44cc7a456a8a47e5d06",
+      "sourceRevision": 1828,
+      "resultRevision": 1846
+    },
+    {
+      "command": "ADVANCE_KBO",
+      "input": {
+        "dayBudget": 7
+      },
+      "inputHash": "f3e417d0bb3d10e4e7ae5e4b800d5a52fac7ad35117e91232737ef95792f53df",
+      "sourceHash": "458de5ec03a13e9ff2725af5b0725ea4e3337fb2d20de44cc7a456a8a47e5d06",
+      "resultHash": "9483c43ee48f2cc80f86934d554f5f5e0ca23b6dddb70c37c52794239d4dcf27",
+      "sourceRevision": 1846,
+      "resultRevision": 1855
+    },
+    {
+      "command": "OPEN_KBO_TRAINING",
+      "input": {
+        "eventKey": "[\"event-1\",\"m2-closure-native\",\"E43\",\"{\\\"fields\\\":{\\\"playerOrTeamSimulationKey\\\":\\\"own\\\",\\\"windowType\\\":\\\"TRAINING\\\",\\\"worldSeasonId\\\":\\\"2035\\\"},\\\"type\\\":\\\"SEASON_WINDOW\\\",\\\"version\\\":1}\"]",
+        "eventVersion": 1,
+        "command": "OPEN_TRAINING"
+      },
+      "inputHash": "7023fb9770896653cb993a2cf8e3173e1cefc49fe208acd0954ae7e10a36c600",
+      "sourceHash": "9483c43ee48f2cc80f86934d554f5f5e0ca23b6dddb70c37c52794239d4dcf27",
+      "resultHash": "ac030db72ae4a1c475eb273db84e7d0264e4db3258ede91cc2f8f527487e9e17",
+      "sourceRevision": 1855,
+      "resultRevision": 1856
+    },
+    {
+      "command": "TRAIN_KBO",
+      "input": {
+        "choice": {
+          "type": "GUARANTEED",
+          "ability": "STUFF"
+        }
+      },
+      "inputHash": "a48e08b60455872e0a4be2af34725ba162fb209b1d5eb15888d139222d008409",
+      "sourceHash": "ac030db72ae4a1c475eb273db84e7d0264e4db3258ede91cc2f8f527487e9e17",
+      "resultHash": "6ad7e54a140d57395aeb296ab2beb336f1247a8761c0a99bd0b53e4885534031",
+      "sourceRevision": 1856,
+      "resultRevision": 1857
+    },
+    {
+      "command": "ADVANCE_KBO",
+      "input": {
+        "dayBudget": 7
+      },
+      "inputHash": "f3e417d0bb3d10e4e7ae5e4b800d5a52fac7ad35117e91232737ef95792f53df",
+      "sourceHash": "6ad7e54a140d57395aeb296ab2beb336f1247a8761c0a99bd0b53e4885534031",
+      "resultHash": "958844f82527cf3189587ad4bd7f99b5a21f1eae83a6cac4cf80ab1a3847cf34",
+      "sourceRevision": 1857,
+      "resultRevision": 1870
+    },
+    {
+      "command": "ADVANCE_KBO",
+      "input": {
+        "dayBudget": 7
+      },
+      "inputHash": "f3e417d0bb3d10e4e7ae5e4b800d5a52fac7ad35117e91232737ef95792f53df",
+      "sourceHash": "958844f82527cf3189587ad4bd7f99b5a21f1eae83a6cac4cf80ab1a3847cf34",
+      "resultHash": "64e59aad876137b30bf736ec65640f96b27f314fa08eb56de84b96b23c7e2d9a",
+      "sourceRevision": 1870,
+      "resultRevision": 1888
+    },
+    {
+      "command": "ADVANCE_KBO",
+      "input": {
+        "dayBudget": 7
+      },
+      "inputHash": "f3e417d0bb3d10e4e7ae5e4b800d5a52fac7ad35117e91232737ef95792f53df",
+      "sourceHash": "64e59aad876137b30bf736ec65640f96b27f314fa08eb56de84b96b23c7e2d9a",
+      "resultHash": "1d73a64c22b42cd4a9a0ad5c3585389b2c0737c718063f61adbd8e325dd0eb59",
+      "sourceRevision": 1888,
+      "resultRevision": 1906
+    },
+    {
+      "command": "ADVANCE_KBO",
+      "input": {
+        "dayBudget": 7
+      },
+      "inputHash": "f3e417d0bb3d10e4e7ae5e4b800d5a52fac7ad35117e91232737ef95792f53df",
+      "sourceHash": "1d73a64c22b42cd4a9a0ad5c3585389b2c0737c718063f61adbd8e325dd0eb59",
+      "resultHash": "f85165d77136a8c643aa22a98898a2885d3782041c7cfa1e474f37090bc97c01",
+      "sourceRevision": 1906,
+      "resultRevision": 1923
+    },
+    {
+      "command": "ADVANCE_KBO",
+      "input": {
+        "dayBudget": 7
+      },
+      "inputHash": "f3e417d0bb3d10e4e7ae5e4b800d5a52fac7ad35117e91232737ef95792f53df",
+      "sourceHash": "f85165d77136a8c643aa22a98898a2885d3782041c7cfa1e474f37090bc97c01",
+      "resultHash": "62f948175be8b1222fec29e57a9fa97e661ebf1f9db8e9cf8b7b25d9dc54e8b6",
+      "sourceRevision": 1923,
+      "resultRevision": 1937
+    },
+    {
+      "command": "ADVANCE_KBO",
+      "input": {
+        "dayBudget": 7
+      },
+      "inputHash": "f3e417d0bb3d10e4e7ae5e4b800d5a52fac7ad35117e91232737ef95792f53df",
+      "sourceHash": "62f948175be8b1222fec29e57a9fa97e661ebf1f9db8e9cf8b7b25d9dc54e8b6",
+      "resultHash": "3c28ac34a777cf7a93f14e38989d8dc53c0dcc10f7873bf0172f1686502af76f",
+      "sourceRevision": 1937,
+      "resultRevision": 1954
+    },
+    {
+      "command": "ADVANCE_KBO",
+      "input": {
+        "dayBudget": 7
+      },
+      "inputHash": "f3e417d0bb3d10e4e7ae5e4b800d5a52fac7ad35117e91232737ef95792f53df",
+      "sourceHash": "3c28ac34a777cf7a93f14e38989d8dc53c0dcc10f7873bf0172f1686502af76f",
+      "resultHash": "5208ecd5d09359b86113416580eba6c4e8254daf824a1b6dd18500cae1937ed1",
+      "sourceRevision": 1954,
+      "resultRevision": 1963
+    },
+    {
+      "command": "resolve:E41",
+      "input": {
+        "eventKey": "[\"event-1\",\"m2-closure-native\",\"E41\",\"{\\\"fields\\\":{\\\"playerOrTeamSimulationKey\\\":\\\"own\\\",\\\"windowType\\\":\\\"MID\\\",\\\"worldSeasonId\\\":\\\"2035\\\"},\\\"type\\\":\\\"SEASON_WINDOW\\\",\\\"version\\\":1}\"]",
+        "eventVersion": 1,
+        "command": "ACK_EVENT"
+      },
+      "inputHash": "d044ae8a3e6f0657d987145159b1ab9d6a1cc22df780607ec52c3baa603eb507",
+      "sourceHash": "5208ecd5d09359b86113416580eba6c4e8254daf824a1b6dd18500cae1937ed1",
+      "resultHash": "643a318c6624fec9cdf5ac94ebcc623f112eb453067275715cfab1cd81e1b5fa",
+      "sourceRevision": 1963,
+      "resultRevision": 1964
+    },
+    {
+      "command": "ADVANCE_KBO",
+      "input": {
+        "dayBudget": 7
+      },
+      "inputHash": "f3e417d0bb3d10e4e7ae5e4b800d5a52fac7ad35117e91232737ef95792f53df",
+      "sourceHash": "643a318c6624fec9cdf5ac94ebcc623f112eb453067275715cfab1cd81e1b5fa",
+      "resultHash": "a8e45d1664b569dcc7ffab276360e9bb6e963f17b8e0d6db2c6816bf6914bb6c",
+      "sourceRevision": 1964,
+      "resultRevision": 1982
+    },
+    {
+      "command": "ADVANCE_KBO",
+      "input": {
+        "dayBudget": 7
+      },
+      "inputHash": "f3e417d0bb3d10e4e7ae5e4b800d5a52fac7ad35117e91232737ef95792f53df",
+      "sourceHash": "a8e45d1664b569dcc7ffab276360e9bb6e963f17b8e0d6db2c6816bf6914bb6c",
+      "resultHash": "c526e26f96f9c03a54df2984e193783b87078ed738bad1322138415aa83da5ff",
+      "sourceRevision": 1982,
+      "resultRevision": 1996
+    },
+    {
+      "command": "ADVANCE_KBO",
+      "input": {
+        "dayBudget": 7
+      },
+      "inputHash": "f3e417d0bb3d10e4e7ae5e4b800d5a52fac7ad35117e91232737ef95792f53df",
+      "sourceHash": "c526e26f96f9c03a54df2984e193783b87078ed738bad1322138415aa83da5ff",
+      "resultHash": "dd4e18cc800d5698453a8147a08356d6dbcd53a9d58c020c22dc3d6b4085c153",
+      "sourceRevision": 1996,
+      "resultRevision": 2015
+    },
+    {
+      "command": "ADVANCE_KBO",
+      "input": {
+        "dayBudget": 7
+      },
+      "inputHash": "f3e417d0bb3d10e4e7ae5e4b800d5a52fac7ad35117e91232737ef95792f53df",
+      "sourceHash": "dd4e18cc800d5698453a8147a08356d6dbcd53a9d58c020c22dc3d6b4085c153",
+      "resultHash": "c863d4e8e7bb67e0aee6b0ad2afaf9fd619f4b064acea4004b731e757476032f",
+      "sourceRevision": 2015,
+      "resultRevision": 2033
+    },
+    {
+      "command": "ADVANCE_KBO",
+      "input": {
+        "dayBudget": 7
+      },
+      "inputHash": "f3e417d0bb3d10e4e7ae5e4b800d5a52fac7ad35117e91232737ef95792f53df",
+      "sourceHash": "c863d4e8e7bb67e0aee6b0ad2afaf9fd619f4b064acea4004b731e757476032f",
+      "resultHash": "5bc9cdda526bcdeb3827593c9fcec6fdc8cb84ef09446e755bab8d1aed160418",
+      "sourceRevision": 2033,
+      "resultRevision": 2047
+    },
+    {
+      "command": "ADVANCE_KBO",
+      "input": {
+        "dayBudget": 7
+      },
+      "inputHash": "f3e417d0bb3d10e4e7ae5e4b800d5a52fac7ad35117e91232737ef95792f53df",
+      "sourceHash": "5bc9cdda526bcdeb3827593c9fcec6fdc8cb84ef09446e755bab8d1aed160418",
+      "resultHash": "c6b1df9d0bf36e0d6e2fc3e9d5e32c1b9561c4e715e6c86def7393b500fb31e0",
+      "sourceRevision": 2047,
+      "resultRevision": 2065
+    },
+    {
+      "command": "ADVANCE_KBO",
+      "input": {
+        "dayBudget": 7
+      },
+      "inputHash": "f3e417d0bb3d10e4e7ae5e4b800d5a52fac7ad35117e91232737ef95792f53df",
+      "sourceHash": "c6b1df9d0bf36e0d6e2fc3e9d5e32c1b9561c4e715e6c86def7393b500fb31e0",
+      "resultHash": "4f59e3f5a879152d71089e30270ed9919aaf852187b69a4a149343392fe3f2f7",
+      "sourceRevision": 2065,
+      "resultRevision": 2083
+    },
+    {
+      "command": "ADVANCE_KBO",
+      "input": {
+        "dayBudget": 7
+      },
+      "inputHash": "f3e417d0bb3d10e4e7ae5e4b800d5a52fac7ad35117e91232737ef95792f53df",
+      "sourceHash": "4f59e3f5a879152d71089e30270ed9919aaf852187b69a4a149343392fe3f2f7",
+      "resultHash": "d0aecd38052a7ae0462aa46a22d4df7d22986968599aa30fdabaa5884e3c93c5",
+      "sourceRevision": 2083,
+      "resultRevision": 2097
+    },
+    {
+      "command": "ADVANCE_KBO",
+      "input": {
+        "dayBudget": 7
+      },
+      "inputHash": "f3e417d0bb3d10e4e7ae5e4b800d5a52fac7ad35117e91232737ef95792f53df",
+      "sourceHash": "d0aecd38052a7ae0462aa46a22d4df7d22986968599aa30fdabaa5884e3c93c5",
+      "resultHash": "a56d4e4723752ce6358ef08bcaec30d555306f8f0a5097bd113e2d4c92bff862",
+      "sourceRevision": 2097,
+      "resultRevision": 2115
+    },
+    {
+      "command": "ADVANCE_KBO",
+      "input": {
+        "dayBudget": 7
+      },
+      "inputHash": "f3e417d0bb3d10e4e7ae5e4b800d5a52fac7ad35117e91232737ef95792f53df",
+      "sourceHash": "a56d4e4723752ce6358ef08bcaec30d555306f8f0a5097bd113e2d4c92bff862",
+      "resultHash": "2c53697afa3f5248310ec46f26b8f047e301344071e77c234cfab08bab07af05",
+      "sourceRevision": 2115,
+      "resultRevision": 2133
+    },
+    {
+      "command": "ADVANCE_KBO",
+      "input": {
+        "dayBudget": 7
+      },
+      "inputHash": "f3e417d0bb3d10e4e7ae5e4b800d5a52fac7ad35117e91232737ef95792f53df",
+      "sourceHash": "2c53697afa3f5248310ec46f26b8f047e301344071e77c234cfab08bab07af05",
+      "resultHash": "a9e3ef820c4a578d4bce1ea8b38d8a02af44f2ac15b46d5e1251f2c78f4eeb4b",
+      "sourceRevision": 2133,
+      "resultRevision": 2147
+    },
+    {
+      "command": "ADVANCE_KBO",
+      "input": {
+        "dayBudget": 7
+      },
+      "inputHash": "f3e417d0bb3d10e4e7ae5e4b800d5a52fac7ad35117e91232737ef95792f53df",
+      "sourceHash": "a9e3ef820c4a578d4bce1ea8b38d8a02af44f2ac15b46d5e1251f2c78f4eeb4b",
+      "resultHash": "3070e3f67d198953e089f536beeff5a1ec3e21438bcf1af2d86cb97c90732fb8",
+      "sourceRevision": 2147,
+      "resultRevision": 2165
+    },
+    {
+      "command": "ADVANCE_KBO",
+      "input": {
+        "dayBudget": 7
+      },
+      "inputHash": "f3e417d0bb3d10e4e7ae5e4b800d5a52fac7ad35117e91232737ef95792f53df",
+      "sourceHash": "3070e3f67d198953e089f536beeff5a1ec3e21438bcf1af2d86cb97c90732fb8",
+      "resultHash": "53f3c3f262d9ef79423e4c335c6f2ad07f152d3ac77e6464ee2ffe28b2f57c17",
+      "sourceRevision": 2165,
+      "resultRevision": 2183
+    },
+    {
+      "command": "ADVANCE_KBO",
+      "input": {
+        "dayBudget": 7
+      },
+      "inputHash": "f3e417d0bb3d10e4e7ae5e4b800d5a52fac7ad35117e91232737ef95792f53df",
+      "sourceHash": "53f3c3f262d9ef79423e4c335c6f2ad07f152d3ac77e6464ee2ffe28b2f57c17",
+      "resultHash": "ac89c87f3e4864c5e542e9b8cf4ab9d82e02437d5c132d918e6b477c9f7ef0f2",
+      "sourceRevision": 2183,
+      "resultRevision": 2202
+    },
+    {
+      "command": "ADVANCE_KBO",
+      "input": {
+        "dayBudget": 7
+      },
+      "inputHash": "f3e417d0bb3d10e4e7ae5e4b800d5a52fac7ad35117e91232737ef95792f53df",
+      "sourceHash": "ac89c87f3e4864c5e542e9b8cf4ab9d82e02437d5c132d918e6b477c9f7ef0f2",
+      "resultHash": "f1a0bd1c62af0cf72e5c0281802383c46bbae89b672c785b9aa52d182e0ec69e",
+      "sourceRevision": 2202,
+      "resultRevision": 2216
+    },
+    {
+      "command": "ADVANCE_KBO",
+      "input": {
+        "dayBudget": 7
+      },
+      "inputHash": "f3e417d0bb3d10e4e7ae5e4b800d5a52fac7ad35117e91232737ef95792f53df",
+      "sourceHash": "f1a0bd1c62af0cf72e5c0281802383c46bbae89b672c785b9aa52d182e0ec69e",
+      "resultHash": "0254126ff63634dd8e72826b1131607c7e4301a0bff06e87d5346e9abf6ee845",
+      "sourceRevision": 2216,
+      "resultRevision": 2234
+    },
+    {
+      "command": "ADVANCE_KBO",
+      "input": {
+        "dayBudget": 7
+      },
+      "inputHash": "f3e417d0bb3d10e4e7ae5e4b800d5a52fac7ad35117e91232737ef95792f53df",
+      "sourceHash": "0254126ff63634dd8e72826b1131607c7e4301a0bff06e87d5346e9abf6ee845",
+      "resultHash": "d0a78dfb89cac4c2244af5da0deb998abe3d7ea8acbf3ddf105ffcb4c309028e",
+      "sourceRevision": 2234,
+      "resultRevision": 2252
+    },
+    {
+      "command": "ADVANCE_KBO",
+      "input": {
+        "dayBudget": 7
+      },
+      "inputHash": "f3e417d0bb3d10e4e7ae5e4b800d5a52fac7ad35117e91232737ef95792f53df",
+      "sourceHash": "d0a78dfb89cac4c2244af5da0deb998abe3d7ea8acbf3ddf105ffcb4c309028e",
+      "resultHash": "fac2ae8a526e38d437828e186a24913e53b6ee20ab5c1e761f2e093f77bc7074",
+      "sourceRevision": 2252,
+      "resultRevision": 2266
+    },
+    {
+      "command": "ADVANCE_KBO",
+      "input": {
+        "dayBudget": 7
+      },
+      "inputHash": "f3e417d0bb3d10e4e7ae5e4b800d5a52fac7ad35117e91232737ef95792f53df",
+      "sourceHash": "fac2ae8a526e38d437828e186a24913e53b6ee20ab5c1e761f2e093f77bc7074",
+      "resultHash": "5bfa67bb30aeebaccddffd2478ebe650731d2a492f2647639ec382375a02486a",
+      "sourceRevision": 2266,
+      "resultRevision": 2284
+    },
+    {
+      "command": "ADVANCE_KBO",
+      "input": {
+        "dayBudget": 7
+      },
+      "inputHash": "f3e417d0bb3d10e4e7ae5e4b800d5a52fac7ad35117e91232737ef95792f53df",
+      "sourceHash": "5bfa67bb30aeebaccddffd2478ebe650731d2a492f2647639ec382375a02486a",
+      "resultHash": "a1b31a40960395a0cb62ec7f444b87231bb4d5703aa44a8ea9965ddcbdc4b228",
+      "sourceRevision": 2284,
+      "resultRevision": 2294
+    },
+    {
+      "command": "START_KBO_POSTSEASON",
+      "input": {},
+      "inputHash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "sourceHash": "a1b31a40960395a0cb62ec7f444b87231bb4d5703aa44a8ea9965ddcbdc4b228",
+      "resultHash": "3d3990f6e41b5a487faeff8a96ee712c3bdffc34fe791a29ad943e36c26cb471",
+      "sourceRevision": 2294,
+      "resultRevision": 2295
+    },
+    {
+      "command": "ADVANCE_KBO_POSTSEASON",
+      "input": {},
+      "inputHash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "sourceHash": "3d3990f6e41b5a487faeff8a96ee712c3bdffc34fe791a29ad943e36c26cb471",
+      "resultHash": "626ba15dcac2bec19d9dac598a0156d770bd07d494d7c8a0ac499e148bbee8db",
+      "sourceRevision": 2295,
+      "resultRevision": 2296
+    },
+    {
+      "command": "ADVANCE_KBO_POSTSEASON",
+      "input": {},
+      "inputHash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "sourceHash": "626ba15dcac2bec19d9dac598a0156d770bd07d494d7c8a0ac499e148bbee8db",
+      "resultHash": "c8b981756bc55a991afaf46510aa73cd704204c8301f6262a24a43ca381aff6c",
+      "sourceRevision": 2296,
+      "resultRevision": 2297
+    },
+    {
+      "command": "ADVANCE_KBO_POSTSEASON",
+      "input": {},
+      "inputHash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "sourceHash": "c8b981756bc55a991afaf46510aa73cd704204c8301f6262a24a43ca381aff6c",
+      "resultHash": "9a8229b556b63187b947d8707fcc406fc28635b7ccdb4abcbb1314fbba06f700",
+      "sourceRevision": 2297,
+      "resultRevision": 2298
+    },
+    {
+      "command": "ADVANCE_KBO_POSTSEASON",
+      "input": {},
+      "inputHash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "sourceHash": "9a8229b556b63187b947d8707fcc406fc28635b7ccdb4abcbb1314fbba06f700",
+      "resultHash": "601778d6364c61bb80ceefc703bfebb58940a5909a977fc8de8311388bcbbe37",
+      "sourceRevision": 2298,
+      "resultRevision": 2299
+    },
+    {
+      "command": "ADVANCE_KBO_POSTSEASON",
+      "input": {},
+      "inputHash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "sourceHash": "601778d6364c61bb80ceefc703bfebb58940a5909a977fc8de8311388bcbbe37",
+      "resultHash": "ac47df265318186fdbcbd88a91d2310d1e6e99bbb06a87d031940b1bae9c75ec",
+      "sourceRevision": 2299,
+      "resultRevision": 2300
+    },
+    {
+      "command": "ADVANCE_KBO_POSTSEASON",
+      "input": {},
+      "inputHash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "sourceHash": "ac47df265318186fdbcbd88a91d2310d1e6e99bbb06a87d031940b1bae9c75ec",
+      "resultHash": "beeb1562bd41c275ab4db46e1817c82f7359be14d2c49a7d359269b2bb5e343d",
+      "sourceRevision": 2300,
+      "resultRevision": 2301
+    },
+    {
+      "command": "ADVANCE_KBO_POSTSEASON",
+      "input": {},
+      "inputHash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "sourceHash": "beeb1562bd41c275ab4db46e1817c82f7359be14d2c49a7d359269b2bb5e343d",
+      "resultHash": "b3bec564efa6731ad146ccf2492679ecd3a94e5422ad8e1a491a97a1cf861e11",
+      "sourceRevision": 2301,
+      "resultRevision": 2302
+    },
+    {
+      "command": "ADVANCE_KBO_POSTSEASON",
+      "input": {},
+      "inputHash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "sourceHash": "b3bec564efa6731ad146ccf2492679ecd3a94e5422ad8e1a491a97a1cf861e11",
+      "resultHash": "856590f35873ea86a6fd9a8418d65a8ee885f9618e8aac1074e297478b3c86cd",
+      "sourceRevision": 2302,
+      "resultRevision": 2303
+    },
+    {
+      "command": "ADVANCE_KBO_POSTSEASON",
+      "input": {},
+      "inputHash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "sourceHash": "856590f35873ea86a6fd9a8418d65a8ee885f9618e8aac1074e297478b3c86cd",
+      "resultHash": "76ceb85079882f4fc24c5b7381edf34123bf369b640c320a745e59951e3349ee",
+      "sourceRevision": 2303,
+      "resultRevision": 2304
+    },
+    {
+      "command": "ADVANCE_KBO_POSTSEASON",
+      "input": {},
+      "inputHash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "sourceHash": "76ceb85079882f4fc24c5b7381edf34123bf369b640c320a745e59951e3349ee",
+      "resultHash": "799d8dcc333d98b23f3d90e348a052e610fac8d93a9aa1d8a88f1f6401c88a41",
+      "sourceRevision": 2304,
+      "resultRevision": 2305
+    },
+    {
+      "command": "ADVANCE_KBO_POSTSEASON",
+      "input": {},
+      "inputHash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "sourceHash": "799d8dcc333d98b23f3d90e348a052e610fac8d93a9aa1d8a88f1f6401c88a41",
+      "resultHash": "08c0d4931c5581386d7ef02532867b2a819b387b38abf834b8c72e72d5df4e8a",
+      "sourceRevision": 2305,
+      "resultRevision": 2306
+    },
+    {
+      "command": "ADVANCE_KBO_POSTSEASON",
+      "input": {},
+      "inputHash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "sourceHash": "08c0d4931c5581386d7ef02532867b2a819b387b38abf834b8c72e72d5df4e8a",
+      "resultHash": "3fe48e43bbee866a78cc988209cba63760dd47c7f8ac8752027858f10f4eb58e",
+      "sourceRevision": 2306,
+      "resultRevision": 2307
+    },
+    {
+      "command": "ADVANCE_KBO_POSTSEASON",
+      "input": {},
+      "inputHash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "sourceHash": "3fe48e43bbee866a78cc988209cba63760dd47c7f8ac8752027858f10f4eb58e",
+      "resultHash": "f9f86c522749f0205445224b55c47d7822a53972d42e6bb1855e1de8b35c33b1",
+      "sourceRevision": 2307,
+      "resultRevision": 2308
+    },
+    {
+      "command": "ADVANCE_KBO_POSTSEASON",
+      "input": {},
+      "inputHash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "sourceHash": "f9f86c522749f0205445224b55c47d7822a53972d42e6bb1855e1de8b35c33b1",
+      "resultHash": "a78a4552fb4f265d5a4ddfe8af3b9f6b7a24dff846cc386723cbb52b786e2fac",
+      "sourceRevision": 2308,
+      "resultRevision": 2309
+    },
+    {
+      "command": "ADVANCE_KBO_POSTSEASON",
+      "input": {},
+      "inputHash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "sourceHash": "a78a4552fb4f265d5a4ddfe8af3b9f6b7a24dff846cc386723cbb52b786e2fac",
+      "resultHash": "3af10656a05caa08b8458a602fea905d6826228adf836fea348b50b4b309f9a8",
+      "sourceRevision": 2309,
+      "resultRevision": 2310
+    },
+    {
+      "command": "ADVANCE_KBO_POSTSEASON",
+      "input": {},
+      "inputHash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "sourceHash": "3af10656a05caa08b8458a602fea905d6826228adf836fea348b50b4b309f9a8",
+      "resultHash": "1f7465ed588fe2f831c14990f023e3920f90247c80c70d97c9d2259573380a4f",
+      "sourceRevision": 2310,
+      "resultRevision": 2311
+    },
+    {
+      "command": "ADVANCE_KBO_POSTSEASON",
+      "input": {},
+      "inputHash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "sourceHash": "1f7465ed588fe2f831c14990f023e3920f90247c80c70d97c9d2259573380a4f",
+      "resultHash": "c3f66f217354b45c2f7c6f579affff18d1265435698b95619b8b309a24f80799",
+      "sourceRevision": 2311,
+      "resultRevision": 2312
+    },
+    {
+      "command": "CAREER_KBO_NATIONAL_SELECT:national-select",
+      "input": {
+        "careerRevision": 2312,
+        "tournament": "P12"
+      },
+      "inputHash": "82e5884e6e22e1e709459510d0d1336600f8feaddf309c850beeabb7ff4eca8e",
+      "sourceHash": "c3f66f217354b45c2f7c6f579affff18d1265435698b95619b8b309a24f80799",
+      "resultHash": "e6f451d5a8bd54e9eda58973a1d794fb3143cee157dff09352cd99c7014e2e05",
+      "sourceRevision": 2312,
+      "resultRevision": 2313
+    },
+    {
+      "command": "CAREER_KBO_NATIONAL_RESOLVE:ACK_EVENT",
+      "input": {
+        "careerRevision": 2313,
+        "eventKey": "[\"event-1\",\"m2-closure-native\",\"E45\",\"{\\\"fields\\\":{\\\"competitionId\\\":\\\"[\\\\\\\"national-selection\\\\\\\",\\\\\\\"m2-closure-native\\\\\\\",\\\\\\\"2035\\\\\\\",\\\\\\\"P12\\\\\\\"]\\\",\\\"playerSimulationKey\\\":\\\"own\\\",\\\"selectionOrAppearanceStage\\\":\\\"NOT_SELECTED\\\"},\\\"type\\\":\\\"INTERNATIONAL\\\",\\\"version\\\":1}\"]",
+        "eventVersion": 1,
+        "command": "ACK_EVENT"
+      },
+      "inputHash": "94443334495602a1e7c474a8f20510895f4a10026d89ba55f516a949d80a776e",
+      "sourceHash": "e6f451d5a8bd54e9eda58973a1d794fb3143cee157dff09352cd99c7014e2e05",
+      "resultHash": "aecff086b9219afe26933e689a76a9b11a1ffa105504afdd4392a33d6487626e",
+      "sourceRevision": 2313,
+      "resultRevision": 2314
+    },
+    {
+      "command": "CAREER_KBO_NATIONAL_START:national-start",
+      "input": {
+        "careerRevision": 2314,
+        "tournament": "P12"
+      },
+      "inputHash": "3cd4d593fddcadcda86a141ad71183bec3f5ba980cfc69047dd5347f7745d451",
+      "sourceHash": "aecff086b9219afe26933e689a76a9b11a1ffa105504afdd4392a33d6487626e",
+      "resultHash": "4a2c81c2341e0641f403db6908095cd4defd5b94f1040ba0a579a65eca098f9e",
+      "sourceRevision": 2314,
+      "resultRevision": 2315
+    },
+    {
+      "command": "PLAY_NATIONAL_DAY",
+      "input": {
+        "day": 350
+      },
+      "inputHash": "5ae4f57a301cb52ae536fc09e3ccd4e671206ec3f4127368f1ee0be2098f4d82",
+      "sourceHash": "4a2c81c2341e0641f403db6908095cd4defd5b94f1040ba0a579a65eca098f9e",
+      "resultHash": "320cd76e7b9983079a1c07ea965961b670b31ec995535832ca14ebbef9b7e73e",
+      "sourceRevision": 2315,
+      "resultRevision": 2328
+    },
+    {
+      "command": "PLAY_NATIONAL_DAY",
+      "input": {
+        "day": 351
+      },
+      "inputHash": "19ca66855a44d6a601638ca64baf0d9822411b5ebdb7cb598c27ce0abd3f1967",
+      "sourceHash": "320cd76e7b9983079a1c07ea965961b670b31ec995535832ca14ebbef9b7e73e",
+      "resultHash": "d9864079fcf45a181d3417fb39b7f207a2a6a32b95f6220e3036901a2d5ff754",
+      "sourceRevision": 2328,
+      "resultRevision": 2329
+    },
+    {
+      "command": "PLAY_NATIONAL_DAY",
+      "input": {
+        "day": 352
+      },
+      "inputHash": "815afce090423a50bb6ea7494134a7bb55be343dd149be1f7005676f84d373a4",
+      "sourceHash": "d9864079fcf45a181d3417fb39b7f207a2a6a32b95f6220e3036901a2d5ff754",
+      "resultHash": "75f573ba154a25ac045159529a4997b441cc18f522044d469d9dda98257e93df",
+      "sourceRevision": 2329,
+      "resultRevision": 2342
+    },
+    {
+      "command": "PLAY_NATIONAL_DAY",
+      "input": {
+        "day": 353
+      },
+      "inputHash": "129d907748c70b76117e0f7754c328f3a3c41ed52bef104aed9840a752ab7c8e",
+      "sourceHash": "75f573ba154a25ac045159529a4997b441cc18f522044d469d9dda98257e93df",
+      "resultHash": "a1b2fd8ef0e8d2538ccc2454e45255b5e9ee6ab9b3d1817ae1dbbbffe5558beb",
+      "sourceRevision": 2342,
+      "resultRevision": 2343
+    },
+    {
+      "command": "PLAY_NATIONAL_DAY",
+      "input": {
+        "day": 354
+      },
+      "inputHash": "51c03216d5de67d58c4b691d579d434182fd7936b3d7bf57308a69ddaa4fd341",
+      "sourceHash": "a1b2fd8ef0e8d2538ccc2454e45255b5e9ee6ab9b3d1817ae1dbbbffe5558beb",
+      "resultHash": "7b9f93a586c534c00d04e71618d8695bc22f2c3220f59eb4b4b8a0399919d510",
+      "sourceRevision": 2343,
+      "resultRevision": 2356
+    },
+    {
+      "command": "PLAY_NATIONAL_DAY",
+      "input": {
+        "day": 355
+      },
+      "inputHash": "6571a029a8ed976f40b5cd3ea38adaf2ac4217d47698b8ebf666dabee0d75a87",
+      "sourceHash": "7b9f93a586c534c00d04e71618d8695bc22f2c3220f59eb4b4b8a0399919d510",
+      "resultHash": "ad12e1331e0d1cbd8808615c37a290621d11d07b1a01f9e50d36910e949f7679",
+      "sourceRevision": 2356,
+      "resultRevision": 2357
+    },
+    {
+      "command": "PLAY_NATIONAL_DAY",
+      "input": {
+        "day": 356
+      },
+      "inputHash": "c8f0b78fcf50ed8d1d27edd8294baa62c3b8faff35cd7b5d954a77e5fb583b48",
+      "sourceHash": "ad12e1331e0d1cbd8808615c37a290621d11d07b1a01f9e50d36910e949f7679",
+      "resultHash": "3c9583434c99bce01489849effd41e06a8d9b6cd956eddff83a29e9893545d15",
+      "sourceRevision": 2357,
+      "resultRevision": 2370
+    },
+    {
+      "command": "PLAY_NATIONAL_DAY",
+      "input": {
+        "day": 357
+      },
+      "inputHash": "231d82a57916391dc9f573c981da6819c955c8ce30d200bbb01c5a68563320e0",
+      "sourceHash": "3c9583434c99bce01489849effd41e06a8d9b6cd956eddff83a29e9893545d15",
+      "resultHash": "3f338c48661eba09d11c7903995bddbd70f0ff3ad968a90419dc77525b1770fc",
+      "sourceRevision": 2370,
+      "resultRevision": 2371
+    },
+    {
+      "command": "PLAY_NATIONAL_DAY",
+      "input": {
+        "day": 358
+      },
+      "inputHash": "e1cdf0df808f6fe07f14606a07ebe19e65c32ed654eed126d6b358ca302a3142",
+      "sourceHash": "3f338c48661eba09d11c7903995bddbd70f0ff3ad968a90419dc77525b1770fc",
+      "resultHash": "63869128c6b6db706126d1265148120db6963461cf59abfb6ff32b96fefa3fb9",
+      "sourceRevision": 2371,
+      "resultRevision": 2384
+    },
+    {
+      "command": "PLAY_NATIONAL_DAY",
+      "input": {
+        "day": 359
+      },
+      "inputHash": "56afd5fd3258f37711b02dee57f3afd3f6a5c1b62f30adfa920746d6454ab3d2",
+      "sourceHash": "63869128c6b6db706126d1265148120db6963461cf59abfb6ff32b96fefa3fb9",
+      "resultHash": "3204d827b8f6d41b64d2859a4956db083722f87ca56c1c34923b62d398905a97",
+      "sourceRevision": 2384,
+      "resultRevision": 2385
+    },
+    {
+      "command": "PLAY_NATIONAL_DAY",
+      "input": {
+        "day": 360
+      },
+      "inputHash": "fab9748a5fd57eb502b54158d82c1d46c8e3ce74d05e961a6f180f142010161f",
+      "sourceHash": "3204d827b8f6d41b64d2859a4956db083722f87ca56c1c34923b62d398905a97",
+      "resultHash": "764ba9e9be7bfee2135efdb07a21b6a34fbb316b5dbe828efefe77804e620bd3",
+      "sourceRevision": 2385,
+      "resultRevision": 2390
+    },
+    {
+      "command": "PLAY_NATIONAL_DAY",
+      "input": {
+        "day": 361
+      },
+      "inputHash": "79ba565925fbdbdbe3171050b024fc47dd998b6212d910349f326aa20e27a64a",
+      "sourceHash": "764ba9e9be7bfee2135efdb07a21b6a34fbb316b5dbe828efefe77804e620bd3",
+      "resultHash": "86e6595796fb9cfc6616b0cb6086daf142a10975a67e64c20774b88ce89ead24",
+      "sourceRevision": 2390,
+      "resultRevision": 2391
+    },
+    {
+      "command": "PLAY_NATIONAL_DAY",
+      "input": {
+        "day": 362
+      },
+      "inputHash": "5a003368f6b34ab711752bfa41df38b560f51f4f66347d4bcc09a5c331ab9a3e",
+      "sourceHash": "86e6595796fb9cfc6616b0cb6086daf142a10975a67e64c20774b88ce89ead24",
+      "resultHash": "d61bad752fc883459fac2d76f3decba78369f6037b955d1195de67c7e57bbb60",
+      "sourceRevision": 2391,
+      "resultRevision": 2396
+    },
+    {
+      "command": "PLAY_NATIONAL_DAY",
+      "input": {
+        "day": 363
+      },
+      "inputHash": "91a64f81a86401a099b738f0118afc0b076d3a3ceecbb73dc2ffa446a717be9e",
+      "sourceHash": "d61bad752fc883459fac2d76f3decba78369f6037b955d1195de67c7e57bbb60",
+      "resultHash": "8e2b2abcaef9c9fb6524d985705e46a3f536b641398f28243cc2f5f7a19092ff",
+      "sourceRevision": 2396,
+      "resultRevision": 2397
+    },
+    {
+      "command": "CAREER_KBO_NATIONAL_RESOLVE:CONFIRM_NATIONAL_RETURN",
+      "input": {
+        "careerRevision": 2397,
+        "eventKey": "[\"event-1\",\"m2-closure-native\",\"E48\",\"{\\\"fields\\\":{\\\"competitionId\\\":\\\"[\\\\\\\"national-p12\\\\\\\",\\\\\\\"m2-closure-native\\\\\\\",\\\\\\\"2035\\\\\\\"]\\\",\\\"playerSimulationKey\\\":\\\"own\\\",\\\"selectionOrAppearanceStage\\\":\\\"RETURN\\\"},\\\"type\\\":\\\"INTERNATIONAL\\\",\\\"version\\\":1}\"]",
+        "eventVersion": 1,
+        "command": "CONFIRM_NATIONAL_RETURN"
+      },
+      "inputHash": "0bfed55d4cbeb9459a822b529905808bce58ca32a84826b515bb274e8ea8c6fa",
+      "sourceHash": "8e2b2abcaef9c9fb6524d985705e46a3f536b641398f28243cc2f5f7a19092ff",
+      "resultHash": "afe848eef63baef9a1d70124f3c8f615913780863ef6c7b8e084160d8e8f6091",
+      "sourceRevision": 2397,
+      "resultRevision": 2398
+    },
+    {
+      "command": "SETTLE_KBO_SEASON_GROWTH",
+      "input": {},
+      "inputHash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "sourceHash": "afe848eef63baef9a1d70124f3c8f615913780863ef6c7b8e084160d8e8f6091",
+      "resultHash": "72dfdef4b09c8d701cff6176a05a799a2d51709791a1ce8426c9e686c4ebaff1",
+      "sourceRevision": 2398,
+      "resultRevision": 2399
+    },
+    {
+      "command": "CLOSE_KBO_SEASON",
+      "input": {
+        "forfeitUnusedTraining": true
+      },
+      "inputHash": "048de8e76865f2ebb932a2876408d9c968980552506ea74da3a5e301da84916d",
+      "sourceHash": "72dfdef4b09c8d701cff6176a05a799a2d51709791a1ce8426c9e686c4ebaff1",
+      "resultHash": "698cd3b51552c379b4adde3e6d2999553c934670e746b015375e67e5d293c57f",
+      "sourceRevision": 2399,
+      "resultRevision": 2400
+    },
+    {
+      "command": "OFFER_KBO_RENEWAL",
+      "input": {},
+      "inputHash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "sourceHash": "698cd3b51552c379b4adde3e6d2999553c934670e746b015375e67e5d293c57f",
+      "resultHash": "db1ecd4d6b0da8af6bd7a5aa4bc16f8b309577fa70a7fba86b42ff59229bf8de",
+      "sourceRevision": 2400,
+      "resultRevision": 2401
+    },
+    {
+      "command": "ACCEPT_KBO_RENEWAL",
+      "input": {
+        "eventKey": "[\"event-1\",\"m2-closure-native\",\"E30\",\"{\\\"fields\\\":{\\\"contractWindowId\\\":\\\"[\\\\\\\"kbo-renewal\\\\\\\",\\\\\\\"m2-closure-native\\\\\\\",\\\\\\\"2036\\\\\\\",\\\\\\\"own\\\\\\\"]\\\",\\\"playerSimulationKey\\\":\\\"own\\\",\\\"sourceReceiptId\\\":\\\"[\\\\\\\"kbo-season-close\\\\\\\",\\\\\\\"m2-closure-native\\\\\\\",\\\\\\\"2035\\\\\\\"]\\\"},\\\"type\\\":\\\"CONTRACT_WINDOW\\\",\\\"version\\\":1}\"]",
+        "eventVersion": 1,
+        "offerKey": "[\"kbo-renewal\",\"m2-closure-native\",\"2036\",\"own\"]"
+      },
+      "inputHash": "3ec77188736b467d1cc920565fc750f1d57980c1fe24356742458678dc89b15c",
+      "sourceHash": "db1ecd4d6b0da8af6bd7a5aa4bc16f8b309577fa70a7fba86b42ff59229bf8de",
+      "resultHash": "0c1410b742e4a6fa38b76ae2ff6fe39faa426a0322d9b98e1ef8d1fbfe21cb0f",
+      "sourceRevision": 2401,
+      "resultRevision": 2402
+    },
+    {
+      "command": "START_NEXT_KBO_SEASON",
+      "input": {},
+      "inputHash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "sourceHash": "0c1410b742e4a6fa38b76ae2ff6fe39faa426a0322d9b98e1ef8d1fbfe21cb0f",
+      "resultHash": "91a30a52e4e1ee3a387b5c369a82c8b0f66d6642c9417b57e7363e849b09c812",
+      "sourceRevision": 2402,
+      "resultRevision": 2403
+    }
+  ]
+}
