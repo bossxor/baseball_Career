@@ -132,7 +132,7 @@ export function kboPlayFlow(c:engine.KboCareer):FlowScreen|null{
    lines.push({ label: '최근 보직 심사', value: lastReview.outcome === 'ROLE_CHANGED' ? role + ' 보직 확정' : role + ' 경쟁에서 다른 선수가 선택됐습니다.' });
   }
   const commands:FlowCommand[]=[];
-  if (!phase.pendingGame && c.advice?.notices.some(event => event.status === 'OPEN' && ['E14','E15','E16'].includes(event.definitionId))) {
+  if (!phase.pendingGame && c.advice?.notices.some(event => event.status === 'OPEN' && ['E10','E14','E15','E16'].includes(event.definitionId))) {
    for (const event of engine.proCareerAdviceView(c).notices) {
     if (event.definitionId === 'E16') {
      const adviceCommand = (command:string,label:string,focus?:readonly string[]):FlowCommand => ({
@@ -149,12 +149,13 @@ export function kboPlayFlow(c:engine.KboCareer):FlowScreen|null{
      }
      continue;
     }
-    if (event.definitionId !== 'E14' && event.definitionId !== 'E15') continue;
+    if (!['E10','E14','E15'].includes(event.definitionId)) continue;
+    const firstCallup = event.definitionId === 'E10';
     const starter = event.definitionId === 'E14';
-    const review = starter ? 'REQUEST_SP_REVIEW' : 'REQUEST_CP_REVIEW';
+    const review = firstCallup ? 'REQUEST_ROLE_REVIEW' : starter ? 'REQUEST_SP_REVIEW' : 'REQUEST_CP_REVIEW';
     const role = starter ? '선발' : '마무리';
-    if (!event.commands.includes(review)) continue;
-    for (const [command, label] of [[review, role + ' 경쟁 지원'], ['ACK_EVENT', role + ' 제안 넘기기']] as const) {
+    if (!firstCallup && !event.commands.includes(review)) continue;
+    for (const [command, label] of [[review, firstCallup ? '첫 콜업 보직 심사 요청' : role + ' 경쟁 지원'], ['ACK_EVENT', firstCallup ? '현재 역할 유지' : role + ' 제안 넘기기']] as const) {
      if (!event.commands.includes(command)) continue;
      commands.push({
       id: JSON.stringify([event.eventKey, command]),

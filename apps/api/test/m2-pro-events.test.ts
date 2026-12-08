@@ -14,7 +14,7 @@ import {applyEngineCommand} from '../src/engine-command.js';
 import {refreshProCareerResultEvents} from '../../../packages/engine/src/pro-career-results.js';
 import {proCareerAdviceView} from '../../../packages/engine/src/pro-career-advice.js';
 import {refreshProCareerAwards} from '../../../packages/engine/src/pro-career-awards.js';
-import {createWorldEvent,eventDefinition} from '../../../packages/engine/src/events.js';
+import {createWorldEvent,eventDefinition,resolveEventChoice,completeEventDomain} from '../../../packages/engine/src/events.js';
 import {createStreams} from '../../../packages/engine/src/rng.js';
 import {emptyBatting,emptyPitching} from '../../../packages/engine/src/stats.js';
 import {kboPlayFlow} from '../src/career-kbo-play-shell.js';
@@ -33,6 +33,36 @@ function medical(){
  const diagnosed=refreshProCareerResultEvents(c),next=controlled(2);next.proResults=diagnosed.proResults!;next.health.games[0]!.result.injured.push(key);next.health.games[1]!.result.recovered.push(key);return refreshProCareerResultEvents(next);
 }
 const dispatch=(c:KboCareer,domain:string,event:{eventKey:string;version:number},command:string,extra:Record<string,unknown>={})=>applyEngineCommand({schemaVersion:1,career:c},{commandId:domain+c.revision,expectedRevision:0,type:'CAREER_PRO_EVENT_'+domain,payload:{careerRevision:c.revision,eventKey:event.eventKey,eventVersion:event.version,command,...extra}});
+
+test('KBO E10 normal flow exposes native first-callup review and acknowledgment without private review facts',()=>{
+ const c=controlled(24),key=c.protagonistKey,make=(id:string,day:number,milestoneKey:string)=>createWorldEvent({definitionId:id,worldKey:c.world.worldKey,seasonKey:c.world.seasonKey,
+  evidence:{version:1,type:eventDefinition(id).evidenceDomain,fields:{playerSimulationKey:key,milestoneKey}},
+  resume:{worldKey:c.world.worldKey,seasonKey:c.world.seasonKey,phase:'SEASON_PROGRESS',competitionKey:'KBO',registrationKey:c.protagonistClubId,sourceRevision:c.revision},sourceSequence:1,worldDay:day});
+ const callup=make('E09',1,'controlled-first-callup'),context={worldKey:c.world.worldKey,seasonKey:c.world.seasonKey,worldDay:1,eligibleCommands:['ACCEPT_CALLUP','DEFER_CALLUP']};
+ const selected=resolveEventChoice(callup,callup.version,'ACCEPT_CALLUP',null,context);assert.ok(selected.domain);
+ c.events=[...c.events,completeEventDomain(callup,selected.domain,'controlled-callup-receipt',context)];
+ const e=make('E10',24,JSON.stringify(['first-callup-coaching-review',callup.eventKey]));
+ c.advice={schemaVersion:1,worldKey:c.world.worldKey,playerKey:key,rng:createStreams(c.world.seed,'api-e10-control').event,checkpoints:[],notices:[e],positionPlans:[],positionFits:null,roleReviews:[],restRequests:[]};
+ const before=canonicalJson(c),flow=kboPlayFlow(c)!,choices=flow.commands.filter(command=>command.type==='CAREER_PRO_EVENT_ADVICE');
+ assert.deepEqual(choices.map(command=>command.payload.command),['REQUEST_ROLE_REVIEW','ACK_EVENT']);
+ assert.ok(flow.commands.some(command=>command.id==='adv-season'));
+ assert.doesNotMatch(JSON.stringify(flow),/competitors|candidateScore|appearanceGuaranteed|"rng"|"seed"|potential/);
+ for(const command of choices){
+  const next=applyEngineCommand({schemaVersion:1,career:c},{commandId:command.id,expectedRevision:0,type:command.type,payload:command.payload}).nextState.career as KboCareer;
+  assert.equal(next.advice!.notices[0]!.status,'RESOLVED');assert.deepEqual(next.world,c.world);assert.deepEqual(next.records,c.records);
+  if(command.payload.command==='REQUEST_ROLE_REVIEW'){
+   assert.equal(next.advice!.usageReviews!.length,1);assert.equal(next.advice!.usageReviews![0]!.appearanceGuaranteed,false);
+   assert.ok(next.advice!.usageReviews![0]!.rank>=1);
+  }else assert.equal(next.advice!.usageReviews?.length??0,0);
+  assert.ok(!kboPlayFlow(next)!.commands.some(row=>row.payload.command==='REQUEST_ROLE_REVIEW'));
+ }
+ const ineligible=structuredClone(c);ineligible.events=ineligible.events.filter(row=>row.definitionId!=='E09');
+ assert.deepEqual(kboPlayFlow(ineligible)!.commands.filter(command=>command.type==='CAREER_PRO_EVENT_ADVICE').map(command=>command.payload.command),['ACK_EVENT']);
+ if(c.phaseContext.phase!=='SEASON_PROGRESS')throw new Error('fixture phase');
+ const pending={...c,phaseContext:{...c.phaseContext,pendingGame:{} as NonNullable<typeof c.phaseContext.pendingGame>}};
+ assert.ok(!kboPlayFlow(pending)!.commands.some(command=>command.type==='CAREER_PRO_EVENT_ADVICE'));
+ assert.equal(canonicalJson(c),before);
+});
 
 test('controlled E12 uses the actual position-training domain writer; unrelated payload is rejected',()=>{
  const c=controlled(24),definition=eventDefinition('E12'),e=createWorldEvent({definitionId:'E12',worldKey:c.world.worldKey,seasonKey:c.world.seasonKey,evidence:{version:1,type:definition.evidenceDomain,fields:{playerSimulationKey:c.protagonistKey,worldSeasonId:c.world.seasonKey,adviceWindowId:'api-window'}},resume:{worldKey:c.world.worldKey,seasonKey:c.world.seasonKey,phase:'SEASON_PROGRESS',competitionKey:'KBO',registrationKey:c.protagonistClubId,sourceRevision:c.revision},sourceSequence:1,worldDay:24});
