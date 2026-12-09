@@ -82,8 +82,10 @@ test('controlled E12 uses the actual position-training domain writer; unrelated 
  const started=applyEngineCommand({schemaVersion:1,career:c},{commandId:pick.id,expectedRevision:0,type:pick.type,payload:pick.payload}).nextState.career as KboCareer;
  assert.deepEqual(started,next);
  assert.ok(kboPlayFlow(started)!.lines.some(row=>row.label==='포지션 훈련'&&row.value.includes('0/24')));
+ assert.ok(started.advice);
  const progress=refreshProCareerAdvice({...controlled(47),advice:started.advice,revision:started.revision},47);
  assert.ok(kboPlayFlow(progress)!.lines.some(row=>row.label==='포지션 훈련'&&row.value.includes('23/24')));
+ assert.ok(progress.advice);
  const ready=refreshProCareerAdvice({...controlled(48),advice:progress.advice,revision:progress.revision},48);
  const plan=ready.advice!.positionPlans[0]!;
  assert.equal(plan.games.length,24);
@@ -247,7 +249,7 @@ test('KBO E16 flow offers all ten COMMAND focus combinations and keeps the exist
  const app=createApp({db,auth:{allowDevBearer:true}}),headers={Authorization:'Bearer dev:'+owner,'Content-Type':'application/json'};
  const c=controlled(24,'PITCHER'),key=c.protagonistKey;
  for(const row of Object.values(c.records.games)){
-  row.pitching[key]={...emptyPitching(),games:1,outs:3,BF:4,BB:1,K:3};
+  row.pitching[key]={...emptyPitching(),games:1,outs:3,BF:4,BB:1,K:3,starts:0,starterOuts:0,loadedBF:0,W:0,L:0,SV:0,HLD:0,BS:0,shutouts:0};
   const split={BF:0,outs:0,AB:0,H:0,TB:0,HR:0,BB:0,HBP:0,K:0};
   row.pitcherSplits[key]={L:{...split},R:{...split,BF:4,outs:3,AB:3,BB:1,K:3}};
  }

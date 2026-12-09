@@ -121,7 +121,7 @@ test('focus choice matches only a served four-ability command', () => {
 test('KBO and US first camp group saved focus choices and keep their separate acknowledgement',()=>{
   const abilities=['VELOCITY','STUFF','COMMAND','COMPOSURE','STAMINA','PICKOFF'];
   for(const [type,ack] of [['CAREER_KBO_PLAY_RESOLVE_CAMP','KEEP_FOCUS'],['CAREER_US_PLAY_RESOLVE_CAMP','ACK_EVENT']]){
-    const choices:FlowView['commands']=[];
+    const choices:FlowView['commands'][number][]=[];
     for(let a=0;a<abilities.length;a++)for(let b=a+1;b<abilities.length;b++){
       const focus=abilities.filter((_,index)=>index!==a&&index!==b);
       choices.push({id:'camp-focus-'+choices.length,type:type!,label:focus.join(' · '),payload:{careerRevision:5,eventKey:'camp',eventVersion:1,command:'CHOOSE_FOCUS',focus}});
@@ -144,7 +144,7 @@ test('KBO and US first camp group saved focus choices and keep their separate ac
 
 test('E16 renders one accessible focus picker with server-completable selections and a separate keep button',()=>{
   const abilities=['VELOCITY','STUFF','COMPOSURE','STAMINA','PICKOFF'],names:Record<string,string>={COMMAND:'제구',VELOCITY:'구속',STUFF:'구위',COMPOSURE:'위기관리',STAMINA:'체력',PICKOFF:'견제'};
-  const commands:FlowView['commands']=[];
+  const commands:FlowView['commands'][number][]=[];
   for(let a=0;a<abilities.length;a++)for(let b=a+1;b<abilities.length;b++)for(let c=b+1;c<abilities.length;c++){
     const focus=['COMMAND',abilities[a]!,abilities[b]!,abilities[c]!];
     commands.push({id:'focus-'+commands.length,type:'CAREER_PRO_EVENT_ADVICE',label:focus.map(key=>names[key]).join(' · '),payload:{careerRevision:9,eventKey:'e16',eventVersion:1,command:'CHOOSE_FOCUS',focus}});
@@ -168,7 +168,7 @@ test('E16 renders one accessible focus picker with server-completable selections
   assert.match(busy,/<fieldset disabled=""/);
   const all=['COMMAND',...abilities];
   for(const type of ['CAREER_SCHOOL_RESOLVE_FOCUS','CAREER_CHOICE_COLLEGE_FOCUS']){
-    const complete:FlowView['commands']=[];
+    const complete:FlowView['commands'][number][]=[];
     for(let a=0;a<all.length;a++)for(let b=a+1;b<all.length;b++){
       const focus=all.filter((_,index)=>index!==a&&index!==b);
       complete.push({id:'full-'+complete.length,type,label:focus.map(key=>names[key]).join(' · '),payload:{command:'CHOOSE_FOCUS',focus}});
