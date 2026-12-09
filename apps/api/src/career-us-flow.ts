@@ -3,6 +3,7 @@ import {ABILITY_LABELS,abilityKeys,HITTER_TYPES,PITCHER_TYPES} from '@playball/r
 import {teamProgress} from './span-budget.js';
 import type {FlowCommand,FlowScreen} from './career-flow-screen.js';
 import {majorContractView} from './career-us-play-shell.js';
+import {proRestAdviceFlow} from './career-pro-events-shell.js';
 
 /** US road play loop. Commands are the existing owned CAREER_US_PLAY_* ones; availability is decided by engine previews/readiness, never by the client. */
 export const isUs=(c:object):c is engine.UsCareer=>'protagonistOrganizationId' in c;
@@ -81,7 +82,7 @@ export function usFlow(c:engine.UsCareer):FlowScreen{
     styles.push(cmd('mid-style-'+archetype,type.label+'으로 변경','CHANGE_STYLE',{archetype},'이번 시즌 중반 스타일 변경 기회를 사용할까요?'));
    }
   }
-  return out('미국 정규시즌',[...(phase.pendingGame?[]:training()),...styles,cmd('adv-season','이번 시즌 끝까지','ADVANCE_SPAN',{span:'SEASON'}),cmd('adv-month','다음 달까지','ADVANCE_SPAN',{span:'MONTH'}),cmd('adv-1','하루 진행','ADVANCE',{maxDays:1})]);
+  return out('미국 정규시즌',[...proRestAdviceFlow(c,lines),...(phase.pendingGame?[]:training()),...styles,cmd('adv-season','이번 시즌 끝까지','ADVANCE_SPAN',{span:'SEASON'}),cmd('adv-month','다음 달까지','ADVANCE_SPAN',{span:'MONTH'}),cmd('adv-1','하루 진행','ADVANCE',{maxDays:1})]);
  }
  if(phase.phase==='EVENT_DECISION'){
   const e=c.events.find(x=>x.eventKey===phase.eventKey&&x.status==='OPEN');

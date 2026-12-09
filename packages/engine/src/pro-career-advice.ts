@@ -48,6 +48,9 @@ function registration(c:AdviceCareer):{key:string;team:string;league:string;rost
 }
 function assertRevision(c:AdviceCareer,revision:number){if(isUs(c))assertUsCareerRevision(c,revision);else assertKboCareerRevision(c,revision);}
 function empty(c:AdviceCareer):CareerAdviceLedger{return {schemaVersion:1,worldKey:c.world.worldKey,playerKey:c.protagonistKey,rng:createStreams(c.world.seed,JSON.stringify(['career-advice-1',c.world.worldKey,c.protagonistKey])).event,checkpoints:[],notices:[],positionPlans:[],positionFits:null,roleReviews:[],restRequests:[]};}
+function pendingRest(requests:readonly CareerRestRequest[]|undefined,seasonKey:string){
+ return requests?.find(r=>r.status==='PENDING'&&r.seasonKey===seasonKey);
+}
 function validate(c:AdviceCareer){
  if(c.adviceMorale!==undefined&&(!Number.isFinite(c.adviceMorale)||c.adviceMorale<0||c.adviceMorale>100))throw new RangeError('INVALID_ADVICE_MORALE');
  const l=c.advice;if(!l)return;validateRng(l.rng);
@@ -57,7 +60,8 @@ function validate(c:AdviceCareer){
  for(const p of l.positionPlans){if(!p.planId||!p.sourceEventKey||!p.startReceipt||!Number.isSafeInteger(p.version)||p.version<1||!['TRAINING','READY','CONFIRMED','CANCELLED'].includes(p.status)||!Number.isSafeInteger(p.startedWorldDay)||p.startedWorldDay<0||!p.startedSeasonKey||!Array.isArray(p.games)||p.games.length>24||new Set(p.games.map((g:CareerPositionPlan['games'][number])=>g.gameKey)).size!==p.games.length||(['READY','CONFIRMED','CANCELLED'].includes(p.status)&&!p.completionReceipt)||(['CONFIRMED','CANCELLED'].includes(p.status)&&!p.resolutionReceipt)||p.status==='TRAINING'&&p.games.length>=24)throw new RangeError('INVALID_POSITION_PLAN');const player=c.world.players[c.protagonistKey]!;validateDevelopmentPlayer({...player,position:p.targetPosition});if(player.kind!=='HITTER'||p.targetPosition===p.fromPosition)throw new RangeError('INVALID_POSITION_PLAN');}
  if(l.positionFits&&(Object.keys(l.positionFits).length!==8||FIELD_POSITIONS.some(p=>!Number.isFinite(l.positionFits![p])||l.positionFits![p]<0||l.positionFits![p]>100)))throw new RangeError('INVALID_CAREER_POSITION_FITS');
  for(const r of l.roleReviews)if(!r.receiptKey||!r.eventKey||!r.seasonKey||!['SP','CP'].includes(r.targetRole)||!Number.isFinite(r.candidateScore)||r.comparedScore!==null&&!Number.isFinite(r.comparedScore)||(r.comparedPlayerKey===null)!==(r.comparedScore===null)||!['ROLE_CHANGED','OTHER_CANDIDATE'].includes(r.outcome)||!Number.isSafeInteger(r.effectiveAfterDay)||r.effectiveAfterDay<0)throw new RangeError('INVALID_ROLE_REVIEW');
- if(new Set(l.roleReviews.map(r=>r.eventKey)).size!==l.roleReviews.length||new Set(l.restRequests.map(r=>r.eventKey)).size!==l.restRequests.length||l.restRequests.filter(r=>r.status==='PENDING').length>1)throw new RangeError('DUPLICATE_CAREER_ADVICE_RECEIPT');
+ const pendingSeasons=l.restRequests.filter(r=>r.status==='PENDING').map(r=>r.seasonKey);
+ if(new Set(l.roleReviews.map(r=>r.eventKey)).size!==l.roleReviews.length||new Set(l.restRequests.map(r=>r.eventKey)).size!==l.restRequests.length||new Set(pendingSeasons).size!==pendingSeasons.length)throw new RangeError('DUPLICATE_CAREER_ADVICE_RECEIPT');
  for(const r of l.usageReviews??[])if(!r.receiptKey||!r.eventKey||!r.seasonKey||r.appearanceGuaranteed!==false||!Number.isFinite(r.candidateScore)||!Number.isSafeInteger(r.rank)||r.rank<1||r.rank>r.competitors.length||r.competitors.some(x=>!x.playerKey||!Number.isFinite(x.score))||r.competitors[r.rank-1]?.playerKey!==c.protagonistKey)throw new RangeError('INVALID_USAGE_REVIEW');
  for(const r of l.restRequests)if(!r.receiptKey||!r.eventKey||!r.seasonKey||!Number.isSafeInteger(r.requestedAfterDay)||r.requestedAfterDay<0||!['PENDING','COMPLETED'].includes(r.status)||(r.status==='COMPLETED')!==(r.skippedGameKey!==null))throw new RangeError('INVALID_CAREER_REST');
  for(const p of l.preseasonFitPlans??[])if(!p.planId||!p.seasonKey||!FIELD_POSITIONS.includes(p.targetPosition)||p.fromPosition===p.targetPosition||!Number.isSafeInteger(p.sourceRevision)||p.sourceRevision<0||p.sourceRevision>c.revision)throw new RangeError('INVALID_PRESEASON_FIT_PLAN');
@@ -95,7 +99,7 @@ function candidates(c:AdviceCareer):AdviceId[]{
  }else{
   if(roleEligible(c,'SP'))ids.push('E14');if(roleEligible(c,'CP'))ids.push('E15');
   if(pitch&&pitch.outs>=60&&pitch.BB*27/pitch.outs>4.5)ids.push('E16');
-  const last=games.filter(g=>(g.pitching[r.key]?.starts??0)>0).slice(-2);if(p.position==='SP'&&last.length===2&&last.reduce((n,g)=>n+g.pitching[r.key]!.ER,0)>=10&&!(c.advice?.restRequests??[]).some(x=>x.status==='PENDING'))ids.push('E19');
+  const last=games.filter(g=>(g.pitching[r.key]?.starts??0)>0).slice(-2);if(p.position==='SP'&&last.length===2&&last.reduce((n,g)=>n+g.pitching[r.key]!.ER,0)>=10&&!pendingRest(c.advice?.restRequests,c.world.seasonKey))ids.push('E19');
  }
  if(recent.length===20&&performance(c,r.key,recent)<=40)ids.push('E20');
  const competitors=r.roster.filter(k=>k!==r.key&&!Object.hasOwn(c.health.injuries,k)&&c.world.players[k]!.kind===p.kind&&c.world.players[k]!.position===p.position).map(k=>competition(c,k));
@@ -184,7 +188,7 @@ export function resolveProCareerAdviceEvent<T extends AdviceCareer>(c:T,revision
   }else if(input.command==='CHOOSE_FOCUS'){
    if(!input.focus||id==='E16'&&!input.focus.includes('COMMAND'))throw new RangeError('FOCUS_SELECTION_REQUIRED');next=changeFocus(next,input.focus);l=next.advice!;
   }else if(input.command==='REQUEST_REST'){
-   if(l.restRequests.some(x=>x.status==='PENDING'))throw new RangeError('REST_ALREADY_PENDING');l.restRequests=[...l.restRequests,{receiptKey:JSON.stringify(['career-rest',event.eventKey,revision+1]),eventKey:event.eventKey,seasonKey:c.world.seasonKey,requestedAfterDay:nextDay(c)-1,status:'PENDING',skippedGameKey:null}];
+   if(pendingRest(l.restRequests,c.world.seasonKey))throw new RangeError('REST_ALREADY_PENDING');l.restRequests=[...l.restRequests,{receiptKey:JSON.stringify(['career-rest',event.eventKey,revision+1]),eventKey:event.eventKey,seasonKey:c.world.seasonKey,requestedAfterDay:nextDay(c)-1,status:'PENDING',skippedGameKey:null}];
   }else throw new RangeError('UNSUPPORTED_ADVICE_COMMAND');
  }else if(input.targetPosition!==undefined||input.planVersion!==undefined||input.focus!==undefined)throw new RangeError('UNEXPECTED_ADVICE_SELECTION');
  const resolved=chosen.domain?completeEventDomain(event,chosen.domain,JSON.stringify(['career-advice-choice',event.eventKey,revision+1]),context):chosen.event;
@@ -192,14 +196,21 @@ export function resolveProCareerAdviceEvent<T extends AdviceCareer>(c:T,revision
 }
 /** Snapshot owner calls this after its normal rotation selection. A rest never forces another injured starter. */
 export function careerAdviceStarter(c:AdviceCareer,selected:string,pool:readonly string[]):string {
- validate(c);const pending=c.advice?.restRequests.some(r=>r.status==='PENDING'&&r.seasonKey===c.world.seasonKey);if(!pending||selected!==c.protagonistKey)return selected;
- const r=registration(c);return pool.filter(k=>k!==c.protagonistKey&&r.roster.includes(k)&&c.world.players[k]?.kind==='PITCHER'&&!Object.hasOwn(c.health.injuries,k)).sort((a,b)=>c.world.players[a]!.fatigue-c.world.players[b]!.fatigue||(a<b?-1:1))[0]??selected;
+ validate(c);if(!pendingRest(c.advice?.restRequests,c.world.seasonKey)||selected!==c.protagonistKey)return selected;
+ const r=registration(c),requiresStarter=c.world.players[selected]?.position==='SP';
+ return pool.filter(key=>{
+  const player=c.world.players[key];
+  return key!==selected&&r.roster.includes(key)&&player?.kind==='PITCHER'
+   &&(!requiresStarter||player.position==='SP')&&!Object.hasOwn(c.health.injuries,key);
+ }).sort((a,b)=>c.world.players[a]!.fatigue-c.world.players[b]!.fatigue||(a<b?-1:1))[0]??selected;
 }
 export interface CareerAdviceRestProof {ordinaryStarter:string;actualStarter:string}
 /** Apply after the agent's ordinary review, freeze the proof into pendingGame, settle only on FINAL. */
 export function prepareCareerAdviceGame(c:AdviceCareer,world:CompetitionGameWorld,scheduled:ScheduledGame,context:HighSchoolGameContext):{context:HighSchoolGameContext;restProof?:CareerAdviceRestProof} {
  validate(c);const r=registration(c),team=world.schools.find(t=>t.id===r.team&&t.roster.includes(c.protagonistKey));
- if(!team||!r.active||scheduled.phase==='POSTSEASON'||scheduled.seasonKey!==c.world.seasonKey||scheduled.leagueKey!==r.league||![scheduled.homeTeamKey,scheduled.awayTeamKey].includes(team.id)||!c.advice?.restRequests.some(x=>x.status==='PENDING'&&x.seasonKey===scheduled.seasonKey&&x.requestedAfterDay<scheduled.worldDay))return {context};
+ if(!team||!r.active||scheduled.phase==='POSTSEASON'||scheduled.seasonKey!==c.world.seasonKey||scheduled.leagueKey!==r.league||![scheduled.homeTeamKey,scheduled.awayTeamKey].includes(team.id))return {context};
+ const request=pendingRest(c.advice?.restRequests,scheduled.seasonKey);
+ if(!request||request.requestedAfterDay>=scheduled.worldDay)return {context};
  const ordinaryStarter=context.starters[team.id];if(ordinaryStarter!==c.protagonistKey)return {context};
  const pool=team.roster.filter(k=>world.players[k]?.kind==='PITCHER'&&!context.unavailableKeys.includes(k)),actualStarter=careerAdviceStarter(c,ordinaryStarter,pool);
  if(actualStarter===ordinaryStarter)return {context};
@@ -208,7 +219,7 @@ export function prepareCareerAdviceGame(c:AdviceCareer,world:CompetitionGameWorl
 /** SERVER ONLY: commit together with the FINAL game whose ordinary starter was replaced by the rest plan. */
 export function settleCareerAdviceRest<T extends AdviceCareer>(c:T,gameKey:string,ordinaryStarter:string,actualStarter:string):T {
  validate(c);if(ordinaryStarter!==c.protagonistKey||actualStarter===ordinaryStarter)return c;const row=c.records.games[gameKey];if(!row||row.scope.phase!=='REGULAR'||row.scope.seasonKey!==c.world.seasonKey||row.pitching[c.protagonistKey]||!row.pitching[actualStarter]?.starts)throw new RangeError('REST_GAME_NOT_FINAL');
- const pending=c.advice?.restRequests.find(r=>r.status==='PENDING'&&r.seasonKey===row.scope.seasonKey&&r.requestedAfterDay<row.worldDay);if(!pending)return c;
+ const pending=pendingRest(c.advice?.restRequests,row.scope.seasonKey);if(!pending||pending.requestedAfterDay>=row.worldDay)return c;
  return {...c,advice:{...c.advice!,restRequests:c.advice!.restRequests.map(r=>r.receiptKey===pending.receiptKey?{...r,status:'COMPLETED' as const,skippedGameKey:gameKey}:r)}};
 }
 export function careerPositionFits(c:AdviceCareer):Readonly<Record<string,Readonly<Record<FieldPosition,number>>>> {validate(c);return c.advice?.positionFits?{[c.protagonistKey]:{...c.advice.positionFits}}:{};}
@@ -240,5 +251,5 @@ export function settleProCareerPositionFits<T extends AdviceCareer>(c:T,seasonKe
 }
 export function proCareerAdviceView(c:AdviceCareer){
  validate(c);const r=registration(c),eligible=candidates(c);
- return {teamGames:registeredGames(c).length,nextCheckpoint:(Math.floor(registeredGames(c).length/24)+1)*24,position:c.world.players[r.key]!.position,positionFits:c.advice?.positionFits?{...c.advice.positionFits}:null,targetPositions:c.world.players[r.key]!.kind==='HITTER'?eligibleTargets(c):[],plans:(c.advice?.positionPlans??[]).map(p=>({planId:p.planId,version:p.version,targetPosition:p.targetPosition,status:p.status,completedGames:p.games.length,requiredGames:24,canConfirm:p.status==='READY'&&canConfirmPositionPlan(c,r,p)})),roleReviews:(c.advice?.roleReviews??[]).map(r=>({...r})),usageReviews:structuredClone(c.advice?.usageReviews??[]),restPending:!!c.advice?.restRequests.some(r=>r.status==='PENDING'),notices:(c.advice?.notices??[]).filter(e=>e.status==='OPEN').map(e=>({eventKey:e.eventKey,eventVersion:e.version,definitionId:e.definitionId,title:eventDefinition(e.definitionId).title,body:eventDefinition(e.definitionId).body,...(e.definitionId==='E13'?{positionPlanId:String(e.evidence.fields.positionPlanId)}:{}),commands:eventDefinition(e.definitionId).choices.filter(x=>e.offeredChoices.includes(x.command)&&(x.dispatchClass!=='DOMAIN'||e.definitionId==='E13'||e.seasonKey===c.world.seasonKey&&e.resume.competitionKey===r.league&&e.resume.registrationKey===r.team&&eligible.includes(e.definitionId as AdviceId))).map(x=>x.command)}))};
+ return {teamGames:registeredGames(c).length,nextCheckpoint:(Math.floor(registeredGames(c).length/24)+1)*24,position:c.world.players[r.key]!.position,positionFits:c.advice?.positionFits?{...c.advice.positionFits}:null,targetPositions:c.world.players[r.key]!.kind==='HITTER'?eligibleTargets(c):[],plans:(c.advice?.positionPlans??[]).map(p=>({planId:p.planId,version:p.version,targetPosition:p.targetPosition,status:p.status,completedGames:p.games.length,requiredGames:24,canConfirm:p.status==='READY'&&canConfirmPositionPlan(c,r,p)})),roleReviews:(c.advice?.roleReviews??[]).map(r=>({...r})),usageReviews:structuredClone(c.advice?.usageReviews??[]),restPending:!!pendingRest(c.advice?.restRequests,c.world.seasonKey),notices:(c.advice?.notices??[]).filter(e=>e.status==='OPEN').map(e=>({eventKey:e.eventKey,eventVersion:e.version,definitionId:e.definitionId,title:eventDefinition(e.definitionId).title,body:eventDefinition(e.definitionId).body,...(e.definitionId==='E13'?{positionPlanId:String(e.evidence.fields.positionPlanId)}:{}),commands:eventDefinition(e.definitionId).choices.filter(x=>e.offeredChoices.includes(x.command)&&(x.dispatchClass!=='DOMAIN'||e.definitionId==='E13'||e.seasonKey===c.world.seasonKey&&e.resume.competitionKey===r.league&&e.resume.registrationKey===r.team&&eligible.includes(e.definitionId as AdviceId))).map(x=>x.command)}))};
 }

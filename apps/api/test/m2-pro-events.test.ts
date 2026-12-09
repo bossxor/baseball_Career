@@ -18,8 +18,9 @@ import {createWorldEvent,eventDefinition,resolveEventChoice,completeEventDomain}
 import {createStreams} from '../../../packages/engine/src/rng.js';
 import {emptyBatting,emptyPitching} from '../../../packages/engine/src/stats.js';
 import {kboPlayFlow} from '../src/career-kbo-play-shell.js';
+import {usFlow} from '../src/career-us-flow.js';
 import {ABILITY_LABELS,abilityKeys} from '@playball/rules';
-import type {KboCareer} from '@playball/engine';
+import type {KboCareer,UsCareer} from '@playball/engine';
 
 // Controlled registration/contribution/medical prefix; real native choice writers below.
 function controlled(days:number,kind:Parameters<typeof enteredKboCareer>[0]='HITTER'){
@@ -107,6 +108,72 @@ test('controlled E12 uses the actual position-training domain writer; unrelated 
  const injuryOptions=kboPlayFlow(injured)!.commands;
  assert.ok(!injuryOptions.some(row=>row.payload.command==='CONFIRM_POSITION'));
  assert.ok(injuryOptions.some(row=>row.payload.command==='CANCEL_POSITION_PLAN'));
+});
+
+test('KBO and US E19 flows submit a rest request or keep the rotation through the owned command',()=>{
+ const flow=(c:KboCareer|UsCareer)=>'protagonistOrganizationId' in c?usFlow(c):kboPlayFlow(c)!;
+ for(const c of [controlled(2,'PITCHER'),activeUsCareer('PITCHER')]){
+  const key=c.protagonistKey,isUs='protagonistOrganizationId' in c,team=isUs?c.protagonistOrganizationId:c.protagonistClubId;
+  const league=isUs?c.registration.level:'KBO',seasonKey=c.world.seasonKey;
+  c.world.players[key]!.position='SP';
+  c.phaseContext={phase:'SEASON_PROGRESS',nextWorldDay:3,pendingGame:null};
+  c.records={revision:2,games:{}};
+  c.health.games=[];
+  for(const day of [1,2]){
+   const gameKey='api-rest-'+day,split={BF:0,outs:0,AB:0,H:0,TB:0,HR:0,BB:0,HBP:0,K:0};
+   c.records.games[gameKey]={gameKey,worldDay:day,scope:{seasonKey,leagueKey:league,phase:'REGULAR'},
+    teams:{[team]:{games:1,W:0,L:1,T:0,R:0,RA:5}},batting:{},
+    pitching:{[key]:{...emptyPitching(),games:1,starts:1,starterOuts:15,loadedBF:0,W:0,L:1,SV:0,HLD:0,BS:0,shutouts:0,BF:20,outs:15,R:5,ER:5}},
+    batterSplits:{},pitcherSplits:{[key]:{L:split,R:{...split,BF:20,AB:20,outs:15}}},matchups:{}};
+   c.health.games=[...c.health.games,{evidence:{gameKey,teamKey:league+':'+team,seasonKey,day,roster:[key],appearances:[]},result:{injured:[],recovered:[]}}];
+  }
+  const event=createWorldEvent({definitionId:'E19',worldKey:c.world.worldKey,seasonKey,
+   evidence:{version:1,type:eventDefinition('E19').evidenceDomain,fields:{playerSimulationKey:key,worldSeasonId:seasonKey,adviceWindowId:'api-rest-window'}},
+   resume:{worldKey:c.world.worldKey,seasonKey,phase:'SEASON_PROGRESS',competitionKey:league,registrationKey:team,sourceRevision:c.revision},
+   sourceSequence:1,worldDay:2});
+  c.advice={schemaVersion:1,worldKey:c.world.worldKey,playerKey:key,rng:createStreams(c.world.seed,'api-rest').event,
+   checkpoints:[],notices:[event],positionPlans:[],positionFits:null,roleReviews:[],restRequests:[]};
+  const choices=(source:KboCareer|UsCareer)=>flow(source).commands.filter(row=>row.type==='CAREER_PRO_EVENT_ADVICE'&&row.payload.eventKey===event.eventKey);
+  const before=canonicalJson(c);
+  assert.deepEqual(choices(c).map(row=>row.payload.command),['REQUEST_REST','ACK_EVENT']);
+  assert.ok(flow(c).commands.some(row=>row.id==='adv-season'));
+  const ineligible=structuredClone(c);
+  ineligible.world.players[key]!.position='RP';
+  assert.deepEqual(choices(ineligible).map(row=>row.payload.command),['ACK_EVENT']);
+
+  const pending=structuredClone(c);
+  if('protagonistOrganizationId' in pending){
+   if(pending.phaseContext.phase!=='SEASON_PROGRESS')throw new Error('fixture phase');
+   pending.phaseContext.pendingGame={} as NonNullable<typeof pending.phaseContext.pendingGame>;
+  }else{
+   if(pending.phaseContext.phase!=='SEASON_PROGRESS')throw new Error('fixture phase');
+   pending.phaseContext.pendingGame={} as NonNullable<typeof pending.phaseContext.pendingGame>;
+  }
+  assert.deepEqual(choices(pending),[]);
+
+  for(const option of choices(c)){
+   const result=applyEngineCommand({schemaVersion:1,career:c},{commandId:option.id,expectedRevision:0,type:option.type,payload:option.payload});
+   const next=result.nextState.career as typeof c;
+   assert.equal(next.advice!.notices[0]!.status,'RESOLVED');
+   assert.deepEqual(next.world,c.world);
+   assert.deepEqual(next.health,c.health);
+   assert.deepEqual(next.records,c.records);
+   assert.deepEqual(choices(next),[]);
+   const restLine=flow(next).lines.find(row=>row.label==='선발 휴식');
+   if(option.payload.command==='REQUEST_REST'){
+    const [request]=next.advice!.restRequests;
+    assert.ok(request);
+    assert.equal(request.status,'PENDING');
+    assert.equal(request.requestedAfterDay,2);
+    assert.equal(request.skippedGameKey,null);
+    assert.equal(restLine?.value,'휴식 요청 대기 중');
+   }else{
+    assert.deepEqual(next.advice!.restRequests,[]);
+    assert.equal(restLine,undefined);
+   }
+  }
+  assert.equal(canonicalJson(c),before);
+ }
 });
 
 test('actual medical owner confirms only proven recovery; acknowledgment never heals or changes player abilities',()=>{

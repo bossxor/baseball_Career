@@ -1,5 +1,6 @@
 import * as engine from '@playball/engine';
 import type {AppliedCommand,CommandBody,SaveState} from './engine-command.js';
+import type {FlowCommand,FlowScreen} from './career-flow-screen.js';
 
 type ProCareer=engine.KboCareer|engine.UsCareer;
 const domains=['ADVICE','RESULT','AWARD','REPERTOIRE'] as const;
@@ -41,6 +42,27 @@ export function applyProEvent(state:SaveState,command:CommandBody):AppliedComman
  }catch(error){domainError(error);}
  const next=result!.career;return {nextState:{...state,career:next},phase:next.phaseContext.phase,eventIds:[],summary:{type:command.type,careerRevision:next.revision,phase:next.phaseContext.phase,...(result!.navigation?{navigation:result!.navigation}:{})}};
 }
+/** Preserve the owned advice choices on the normal KBO and US season screens. */
+export function proRestAdviceFlow(c:ProCareer,lines:FlowScreen['lines'][number][]):FlowCommand[]{
+ const phase=c.phaseContext;
+ if(phase.phase!=='SEASON_PROGRESS')return [];
+ if(c.advice?.restRequests.some(request=>request.seasonKey===c.world.seasonKey&&request.status==='PENDING')){
+  lines.push({label:'선발 휴식',value:'휴식 요청 대기 중'});
+ }
+ if(phase.pendingGame||!c.advice?.notices.some(event=>event.definitionId==='E19'&&event.status==='OPEN'))return [];
+ const commands:FlowCommand[]=[];
+ for(const event of engine.proCareerAdviceView(c).notices){
+  if(event.definitionId!=='E19')continue;
+  for(const [command,label] of [['REQUEST_REST','한 차례 선발 휴식 요청'],['ACK_EVENT','현재 등판 계획 유지']] as const){
+   if(event.commands.includes(command))commands.push({
+    id:JSON.stringify([event.eventKey,command]),label,type:'CAREER_PRO_EVENT_ADVICE',
+    payload:{careerRevision:c.revision,eventKey:event.eventKey,eventVersion:event.eventVersion,command},
+   });
+  }
+ }
+ return commands;
+}
+
 /** Read-only allowlist; no world, raw receipts, candidate scores, hidden potential or RNG leaves this view. */
 export function proEventsScreen(state:SaveState){
  const c=owner(state);

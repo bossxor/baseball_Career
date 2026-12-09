@@ -2,6 +2,7 @@ import * as engine from '@playball/engine';
 import {spanDeadline,spanStopOf,teamProgress} from './span-budget.js';
 import {advanceKboToNationalBoundary,kboNationalStopDay,kboP12DecisionPending} from './career-pro-national-shell.js';
 import {kboDepartureBlocksOffseason,kboDepartureOptions} from './career-kbo-departure-shell.js';
+import {proRestAdviceFlow} from './career-pro-events-shell.js';
 import type {SpanStop} from './span-budget.js';
 import {ABILITY_LABELS,abilityKeys,KBO_CLUBS,HITTER_TYPES,PITCHER_TYPES} from '@playball/rules';
 import type {AppliedCommand,CommandBody,SaveState} from './engine-command.js';
@@ -133,7 +134,7 @@ export function kboPlayFlow(c:engine.KboCareer):FlowScreen|null{
   }
   const usageReview=c.advice?.usageReviews?.at(-1);
   if(usageReview?.seasonKey===c.world.seasonKey)lines.push({label:'첫 콜업 역할 평가',value:`같은 포지션 ${usageReview.competitors.length}명 중 ${usageReview.rank}위`});
-  const commands:FlowCommand[]=[];
+  const commands=proRestAdviceFlow(c,lines);
   const hasPositionPlan=c.advice?.positionPlans.some(plan=>plan.status==='TRAINING'||plan.status==='READY');
   const hasAdvice=c.advice?.notices.some(event=>event.status==='OPEN'&&['E10','E12','E13','E14','E15','E16'].includes(event.definitionId));
   if (!phase.pendingGame && (hasPositionPlan||hasAdvice)) {

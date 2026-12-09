@@ -154,15 +154,27 @@ test('the seasonal cap and two following seasons cooldown filter candidates befo
  assert.deepEqual(next.advice.checkpoints[0]!.candidateIds,[]);assert.deepEqual(next.advice.rng,capped.advice.rng);assert.equal(next.advice.notices.length,3);
 });
 
-test('a rest request affects the actual starter and settles only after an official replacement start',()=>{
+test('a prior-season rest does not block a new request, and only an official replacement start settles it',()=>{
  let c:AdviceCareer=ready('PITCHER');c.world.players[c.protagonistKey]!.position='SP';for(let day=1;day<=24;day++)closed(c,day);
  for(const day of [23,24])c.records.games['advice-'+day]!.pitching[c.protagonistKey]={...emptyPitching(),games:1,starts:1,starterOuts:15,loadedBF:0,W:0,L:1,SV:0,HLD:0,BS:0,shutouts:0,BF:20,outs:15,ER:5};
  // E19 eligibility reads these pitcher splits through the shared record aggregator.
  for(const day of [23,24])c.records.games['advice-'+day]!.pitcherSplits[c.protagonistKey]={L:{BF:0,outs:0,AB:0,H:0,TB:0,HR:0,BB:0,HBP:0,K:0},R:{BF:20,outs:15,AB:20,H:0,TB:0,HR:0,BB:0,HBP:0,K:0}};
- c=event(c,'E19');const e=c.advice!.notices[0]!;c=resolveProCareerAdviceEvent(c,c.revision,{eventKey:e.eventKey,eventVersion:e.version,command:'REQUEST_REST'}).career;
+ const prior={receiptKey:'prior-rest',eventKey:'prior-event',seasonKey:String(Number(c.world.seasonKey)-3),requestedAfterDay:24,status:'PENDING' as const,skippedGameKey:null};
+ c={...c,advice:{...advice(c),restRequests:[prior]}};
+ assert.equal(proCareerAdviceView(c).restPending,false);
+ assert.ok(refreshProCareerAdvice(c,24).advice!.checkpoints[0]!.candidateIds.includes('E19'));
+ const offered=event(c,'E19'),e=offered.advice.notices[0]!;
+ c=resolveProCareerAdviceEvent({...offered,advice:{...offered.advice,restRequests:[prior]}},c.revision,{eventKey:e.eventKey,eventVersion:e.version,command:'REQUEST_REST'}).career;
+ const pending=c.advice!.restRequests[1]!;
+ assert.equal(proCareerAdviceView(c).restPending,true);
+ assert.throws(()=>proCareerAdviceView({...c,advice:{...c.advice!,restRequests:[prior,pending,{...pending,receiptKey:'duplicate-rest',eventKey:'another-event'}]}}),/DUPLICATE_CAREER_ADVICE_RECEIPT/);
  const club='protagonistClubId'in c?c.world.clubs.find(x=>x.id===c.protagonistClubId)!:null,pool=club!.firstTeam.filter(k=>c.world.players[k]!.kind==='PITCHER'),replacement=careerAdviceStarter(c,c.protagonistKey,pool);assert.notEqual(replacement,c.protagonistKey);
  closed(c,25);c.records.games['advice-25']!.pitching[replacement]={...emptyPitching(),games:1,starts:1,starterOuts:3,loadedBF:0,W:0,L:0,SV:0,HLD:0,BS:0,shutouts:0,BF:3,outs:3};
- const done=settleCareerAdviceRest(c,'advice-25',c.protagonistKey,replacement);assert.equal(done.advice!.restRequests[0]!.status,'COMPLETED');assert.deepEqual(settleCareerAdviceRest(done,'advice-25',c.protagonistKey,replacement),done);
+ const done=settleCareerAdviceRest(c,'advice-25',c.protagonistKey,replacement);
+ assert.deepEqual(done.advice!.restRequests[0],prior);
+ assert.equal(done.advice!.restRequests[1]!.status,'COMPLETED');
+ assert.equal(proCareerAdviceView(done).restPending,false);
+ assert.deepEqual(settleCareerAdviceRest(done,'advice-25',c.protagonistKey,replacement),done);
 });
 
 test('E86 invokes the real KBO and US learning writer; E88 persists the game approach and consumes its window',()=>{
@@ -178,12 +190,19 @@ test('E86 invokes the real KBO and US learning writer; E88 persists the game app
 test('rest preparation runs after ordinary coaching, freezes a JSON safe proof and leaves unrelated context unchanged',()=>{
  const c=ready('PITCHER'),club=c.world.clubs.find(x=>x.id===c.protagonistClubId)!,key=c.protagonistKey;
  const world:CompetitionGameWorld={worldKey:c.world.worldKey,seasonKey:c.world.seasonKey,seed:c.world.seed,protagonistKey:key,leagueKey:'KBO',schools:[{id:club.id,name:club.name,roster:club.firstTeam}],players:c.world.players,repertoires:c.world.repertoires};
- const context:HighSchoolGameContext={difficulty:c.difficulty,unavailableKeys:[],starters:{[club.id]:key},recentBatting:{},recentPitchingOuts:{},traits:{},approaches:{}};
+ const opponents=club.firstTeam.filter(k=>k!==key&&c.world.players[k]!.kind==='PITCHER'),[reliever,otherStarter]=opponents;
+ assert.ok(reliever&&otherStarter);
+ c.world.players[key]!.position='SP';
+ c.world.players[reliever]!.position='RP';c.world.players[reliever]!.fatigue=0;
+ c.world.players[otherStarter]!.position='SP';c.world.players[otherStarter]!.fatigue=50;
+ const context:HighSchoolGameContext={difficulty:c.difficulty,unavailableKeys:opponents.slice(2),starters:{[club.id]:key},recentBatting:{},recentPitchingOuts:{},traits:{},approaches:{}};
  const scheduled:ScheduledGame={simulationKey:'rest-game',leagueKey:'KBO',seasonKey:c.world.seasonKey,round:1,worldDay:25,homeTeamKey:club.id,awayTeamKey:'opponent'};
  assert.equal(prepareCareerAdviceGame(c,world,scheduled,context).context,context);
  const requested={...c,advice:{...advice(c),restRequests:[{receiptKey:'rest-receipt',eventKey:'rest-event',seasonKey:c.world.seasonKey,requestedAfterDay:24,status:'PENDING' as const,skippedGameKey:null}]}},before=canonicalJson(context),next=prepareCareerAdviceGame(requested,world,scheduled,context);
- assert.ok(next.restProof);assert.equal(next.restProof.ordinaryStarter,key);assert.notEqual(next.restProof.actualStarter,key);assert.equal(next.context.starters[club.id],next.restProof.actualStarter);assert.equal(canonicalJson(context),before);assert.deepEqual(JSON.parse(JSON.stringify(next.restProof)),next.restProof);
- const unavailable={...context,unavailableKeys:club.firstTeam.filter(k=>k!==key)};assert.equal(prepareCareerAdviceGame(requested,world,scheduled,unavailable).context,unavailable);
+ assert.ok(next.restProof);assert.equal(next.restProof.ordinaryStarter,key);assert.equal(next.restProof.actualStarter,otherStarter);assert.equal(next.context.starters[club.id],next.restProof.actualStarter);assert.equal(canonicalJson(context),before);assert.deepEqual(JSON.parse(JSON.stringify(next.restProof)),next.restProof);
+ const unavailable={...context,unavailableKeys:[...context.unavailableKeys,otherStarter]};
+ assert.deepEqual(prepareCareerAdviceGame(requested,world,scheduled,unavailable),{context:unavailable});
+ assert.equal(requested.advice.restRequests[0]!.status,'PENDING');
  const noProtagonist={...context,starters:{[club.id]:next.restProof.actualStarter}};assert.equal(prepareCareerAdviceGame(requested,world,scheduled,noProtagonist).context,noProtagonist);
 });
 
