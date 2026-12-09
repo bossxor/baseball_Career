@@ -1632,3 +1632,5 @@ CV는 종료 경계, CW는 새 미지급 기간의 개막 증거를 바로잡았
 - 증명 상태: 24경로 4/24(P01·P03·P07·P12). 군복무 2년 재계약은 통제 fixture만 통과, 원본 2년 완주 미검증.
 - 기기: Flow/Career/Decision/Club 화면은 HTTPS API 부재로 실기기 미확인(터널은 사용자 승인 필요).
 - 사용자가 직접 지울 임시 파일: apps/api/wire-kbo.cjs, edit-college.cjs, dbg-presses.test.ts, packages/engine/test/_prof, .prof-us* (삭제가 안전검사에 막힘). 로컬 전용 대형 evidence runtime JSON은 커밋 금지.
+
+> 중단 기록 (2026-12-09 18:20, 사용량 리셋·PC 종료): P11 2038 AG 결과 미확인, Android 기기 재검증은 폰 사용 허용 대기, 최종 npm run check 미실행. M2 미완료.
