@@ -12,7 +12,7 @@ import {createApp} from '../src/app.js';
 import {json} from './json.js';
 import {applyEngineCommand} from '../src/engine-command.js';
 import {refreshProCareerResultEvents} from '../../../packages/engine/src/pro-career-results.js';
-import {proCareerAdviceView} from '../../../packages/engine/src/pro-career-advice.js';
+import {proCareerAdviceView,refreshProCareerAdvice} from '../../../packages/engine/src/pro-career-advice.js';
 import {refreshProCareerAwards} from '../../../packages/engine/src/pro-career-awards.js';
 import {createWorldEvent,eventDefinition,resolveEventChoice,completeEventDomain} from '../../../packages/engine/src/events.js';
 import {createStreams} from '../../../packages/engine/src/rng.js';
@@ -73,6 +73,38 @@ test('controlled E12 uses the actual position-training domain writer; unrelated 
  const targetPosition=proCareerAdviceView(c).targetPositions[0]!,before=canonicalJson(c),next=dispatch(c,'ADVICE',e,'START_POSITION_PLAN',{targetPosition}).nextState.career as KboCareer;
  assert.equal(next.advice!.positionPlans[0]!.status,'TRAINING');assert.equal(next.advice!.positionPlans[0]!.targetPosition,targetPosition);assert.deepEqual(next.world.players,c.world.players);assert.deepEqual(next.records,c.records);assert.equal(canonicalJson(c),before);
  assert.throws(()=>dispatch(c,'ADVICE',e,'START_POSITION_PLAN',{targetPosition,focus:[]}),/INVALID_PAYLOAD/);
+ const fluid=kboPlayFlow(c)!,options=fluid.commands.filter(row=>row.type==='CAREER_PRO_EVENT_ADVICE');
+ assert.deepEqual(options.filter(row=>row.payload.command==='START_POSITION_PLAN').map(row=>row.payload.targetPosition),proCareerAdviceView(c).targetPositions);
+ const keep=options.find(row=>row.payload.command==='ACK_EVENT')!;
+ const kept=applyEngineCommand({schemaVersion:1,career:c},{commandId:keep.id,expectedRevision:0,type:keep.type,payload:keep.payload}).nextState.career as KboCareer;
+ assert.equal(kept.advice!.positionPlans.length,0);
+ const pick=options.find(row=>row.payload.targetPosition===targetPosition)!;
+ const started=applyEngineCommand({schemaVersion:1,career:c},{commandId:pick.id,expectedRevision:0,type:pick.type,payload:pick.payload}).nextState.career as KboCareer;
+ assert.deepEqual(started,next);
+ assert.ok(kboPlayFlow(started)!.lines.some(row=>row.label==='포지션 훈련'&&row.value.includes('0/24')));
+ const progress=refreshProCareerAdvice({...controlled(47),advice:started.advice,revision:started.revision},47);
+ assert.ok(kboPlayFlow(progress)!.lines.some(row=>row.label==='포지션 훈련'&&row.value.includes('23/24')));
+ const ready=refreshProCareerAdvice({...controlled(48),advice:progress.advice,revision:progress.revision},48);
+ const plan=ready.advice!.positionPlans[0]!;
+ assert.equal(plan.games.length,24);
+ assert.deepEqual(plan.games.map(game=>game.worldDay),Array.from({length:24},(_,index)=>index+25));
+ const completion=kboPlayFlow(ready)!.commands.filter(row=>['CONFIRM_POSITION','CANCEL_POSITION_PLAN'].includes(String(row.payload.command)));
+ assert.deepEqual(completion.map(row=>row.payload.command),['CONFIRM_POSITION','CANCEL_POSITION_PLAN']);
+ for(const row of completion){
+  assert.equal(row.payload.planVersion,plan.version);
+  const apply=(payload:Record<string,unknown>)=>applyEngineCommand({schemaVersion:1,career:ready},{commandId:row.id,expectedRevision:0,type:row.type,payload}).nextState.career as KboCareer;
+  assert.throws(()=>apply({...row.payload,planVersion:plan.version-1}),/POSITION_PLAN_VERSION_CHANGED/);
+  const resolved=apply(row.payload),confirm=row.payload.command==='CONFIRM_POSITION';
+  assert.equal(resolved.world.players[c.protagonistKey]!.position,confirm?targetPosition:c.world.players[c.protagonistKey]!.position);
+  assert.equal(resolved.advice!.positionPlans[0]!.status,confirm?'CONFIRMED':'CANCELLED');
+  assert.deepEqual(resolved.records,ready.records);
+  assert.ok(!kboPlayFlow(resolved)!.commands.some(option=>option.id===row.id));
+ }
+ const injured=structuredClone(ready);
+ injured.health.injuries[c.protagonistKey]={severity:'MILD',remainingTeamGames:3,diagnosedGameKey:'api-pro-48',seasonKey:c.world.seasonKey};
+ const injuryOptions=kboPlayFlow(injured)!.commands;
+ assert.ok(!injuryOptions.some(row=>row.payload.command==='CONFIRM_POSITION'));
+ assert.ok(injuryOptions.some(row=>row.payload.command==='CANCEL_POSITION_PLAN'));
 });
 
 test('actual medical owner confirms only proven recovery; acknowledgment never heals or changes player abilities',()=>{

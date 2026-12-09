@@ -134,8 +134,33 @@ export function kboPlayFlow(c:engine.KboCareer):FlowScreen|null{
   const usageReview=c.advice?.usageReviews?.at(-1);
   if(usageReview?.seasonKey===c.world.seasonKey)lines.push({label:'첫 콜업 역할 평가',value:`같은 포지션 ${usageReview.competitors.length}명 중 ${usageReview.rank}위`});
   const commands:FlowCommand[]=[];
-  if (!phase.pendingGame && c.advice?.notices.some(event => event.status === 'OPEN' && ['E10','E14','E15','E16'].includes(event.definitionId))) {
-   for (const event of engine.proCareerAdviceView(c).notices) {
+  const hasPositionPlan=c.advice?.positionPlans.some(plan=>plan.status==='TRAINING'||plan.status==='READY');
+  const hasAdvice=c.advice?.notices.some(event=>event.status==='OPEN'&&['E10','E12','E13','E14','E15','E16'].includes(event.definitionId));
+  if (!phase.pendingGame && (hasPositionPlan||hasAdvice)) {
+   const advice=engine.proCareerAdviceView(c);
+   for(const plan of advice.plans){
+    if(plan.status==='TRAINING'||plan.status==='READY')lines.push({label:'포지션 훈련',value:plan.targetPosition+' · '+plan.completedGames+'/'+plan.requiredGames+'경기'});
+   }
+   for (const event of advice.notices) {
+    if(event.definitionId==='E12'||event.definitionId==='E13'){
+     const add=(command:string,label:string,selection:Record<string,string|number>={})=>{
+      if(!event.commands.includes(command))return;
+      commands.push({
+       id:JSON.stringify([event.eventKey,command,selection.targetPosition??null]),label,type:'CAREER_PRO_EVENT_ADVICE',
+       payload:{careerRevision:c.revision,eventKey:event.eventKey,eventVersion:event.eventVersion,command,...selection},
+      });
+     };
+     if(event.definitionId==='E12'){
+      for(const targetPosition of advice.targetPositions)add('START_POSITION_PLAN',targetPosition+' 훈련 시작',{targetPosition});
+      add('ACK_EVENT','현재 포지션 유지');
+     }else{
+      const plan=advice.plans.find(plan=>plan.planId===event.positionPlanId&&plan.status==='READY');
+      if(!plan)continue;
+      if(plan.canConfirm)add('CONFIRM_POSITION',plan.targetPosition+' 포지션 확정',{planVersion:plan.version});
+      add('CANCEL_POSITION_PLAN','포지션 훈련 취소',{planVersion:plan.version});
+     }
+     continue;
+    }
     if (event.definitionId === 'E16') {
      const adviceCommand = (command:string,label:string,focus?:readonly string[]):FlowCommand => ({
       id: JSON.stringify([event.eventKey,command,...(focus??[])]),label,type:'CAREER_PRO_EVENT_ADVICE',
