@@ -45,7 +45,12 @@ function Root() {
     );
   }
 
-  return <App logo={logo} {...(api ? { api } : {})} />;
+  return <>
+    {!api && <p role="note" style={{ margin: 0, padding: '12px 16px', background: '#fff1c2', color: '#382800', textAlign: 'center' }}>
+      <strong>체험 모드</strong> · 진행 상황은 이 화면을 열어 둔 동안만 유지됩니다. 새로고침하거나 창을 닫으면 초기화됩니다.
+    </p>}
+    <App logo={logo} {...(api ? { api } : {})} />
+  </>;
 }
 
 createRoot(root).render(<StrictMode><Root /></StrictMode>);
