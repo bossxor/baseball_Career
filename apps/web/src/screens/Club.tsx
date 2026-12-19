@@ -29,6 +29,12 @@ export function ClubView({
       <header className="topbar"><button type="button" className="ghost" onClick={onBack}>뒤로</button></header>
       <h1 className="screen-title">{view?.title ?? '구단'}</h1>
       {state === 'conflict' && onReload ? <Button primary onClick={onReload}>최신 저장 불러오기</Button> : null}
+      {state === 'error' && !view ? (
+        <div>
+          <p className="banner banner-error" role="alert">구단 화면을 불러오지 못했습니다.</p>
+          {onReload ? <Button onClick={onReload}>다시 시도</Button> : null}
+        </div>
+      ) : null}
       {view ? (
         <>
           <ul aria-label="내용">

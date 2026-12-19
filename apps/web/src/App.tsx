@@ -22,21 +22,33 @@ type Route =
   | { name: 'club-new' }
   | { name: 'club'; saveId: string; screenId: ClubScreenId };
 
+function decodeSaveId(encoded: string): string | null {
+  try { return decodeURIComponent(encoded); }
+  catch { return null; }
+}
+
 export function parseRoute(hash: string): Route {
   const club = /^#\/club\/([^/]+)(?:\/(S1[3-9]))?$/.exec(hash);
   if (club) {
-    const id = decodeURIComponent(club[1]!);
+    const id = decodeSaveId(club[1]!);
+    if (!id) return { name: 'home' };
     if (id === 'new') return { name: 'club-new' };
     const screenId = club[2] && CLUB_SCREENS.has(club[2]) ? club[2] as ClubScreenId : 'S13';
     return { name: 'club', saveId: id, screenId };
   }
   const play = /^#\/play\/([^/]+)\/(S\d{2})$/.exec(hash);
-  if (play && isPlayScreen(play[2]!)) return { name: 'play', saveId: decodeURIComponent(play[1]!), screenId: play[2] };
+  if (play && isPlayScreen(play[2]!)) {
+    const id = decodeSaveId(play[1]!);
+    return id ? { name: 'play', saveId: id, screenId: play[2] } : { name: 'home' };
+  }
   const m = /^#\/?([a-z]*)\/?(.*)$/.exec(hash);
-  const name = m?.[1], id = m?.[2];
-  return name === 'create' ? { name: 'create' } : name === 'career' && id ? { name: 'career', saveId: decodeURIComponent(id) } : { name: 'home' };
+  const name = m?.[1], encoded = m?.[2];
+  if (name === 'create') return { name: 'create' };
+  const id = name === 'career' && encoded ? decodeSaveId(encoded) : null;
+  return id ? { name: 'career', saveId: id } : { name: 'home' };
 }
 const go = (path: string) => { location.hash = path; };
+const readLocation = () => ({ route: parseRoute(location.hash), hash: location.hash });
 const openPlay = (saveId: string, screenId: PlayScreenId) => go(`#/play/${encodeURIComponent(saveId)}/${screenId}`);
 const screenFromAction = (actionId: string): PlayScreenId | null => {
   const m = /^open:(S\d{2})$/.exec(actionId);
@@ -56,24 +68,34 @@ function useIntentIds() {
 /** Hash-routed shell over `PlayballApi`. Failed calls map to error/conflict; conflict offers reload. */
 export function App({ api: injected, logo }: { api?: PlayballApi; logo?: string }) {
   const api = useMemo(() => injected ?? createFixtureApi(), [injected]);
-  const [route, setRoute] = useState<Route>(() => parseRoute(location.hash));
+  const [{ route, hash }, setRoute] = useState(readLocation);
+  const routeGeneration = useRef(0);
   const [tick, setTick] = useState(0);
-  useEffect(() => { const on = () => setRoute(parseRoute(location.hash)); addEventListener('hashchange', on); return () => removeEventListener('hashchange', on); }, []);
+  useEffect(() => {
+    const on = () => { routeGeneration.current++; setRoute(readLocation()); };
+    addEventListener('hashchange', on);
+    return () => removeEventListener('hashchange', on);
+  }, []);
 
   const [state, setState] = useState<ScreenState>('loading');
   const [home, setHome] = useState<HomeData | null>(null), [showSaves, setShowSaves] = useState(false);
   const [career, setCareer] = useState<CareerView | null>(null), [mode, setMode] = useState<ProgressMode>('NEXT_MAJOR_EVENT');
   const [decision, setDecision] = useState<DecisionView | null>(null), [selected, setSelected] = useState<string | null>(null);
-  const [clubView, setClubView] = useState<ClubScreen | null>(null);
+  const [clubView, setClubView] = useState<{ saveId: string; screenId: ClubScreenId; view: ClubScreen } | null>(null);
   const [draft, setDraft] = useState<CreationDraft>(emptyDraft), [step, setStep] = useState<CreationStep>('NAME'), [errors, setErrors] = useState<FieldErrors>({});
   const creationId = useRef(newId());
   const intents = useIntentIds();
-  const reload = () => setTick(t => t + 1);
+  const reload = () => { routeGeneration.current++; setTick(t => t + 1); };
 
-  const run = async (work: () => Promise<void>) => {
+  // An action can finish after the user leaves its view. Its result belongs
+  // to the route instance which initiated it, not whatever is on screen now.
+  const run = async (work: (ownsView: () => boolean) => Promise<void>) => {
+    const generation = routeGeneration.current;
+    const ownsView = () => generation === routeGeneration.current && location.hash === hash;
+    if (!ownsView()) return;
     setState('saving');
-    try { await work(); setState('ready'); }
-    catch (err) { setState(stateFromError(err)); }
+    try { await work(ownsView); if (ownsView()) setState('ready'); }
+    catch (err) { if (ownsView()) setState(stateFromError(err)); }
   };
   useEffect(() => {
     let alive = true;
@@ -84,7 +106,10 @@ export function App({ api: injected, logo }: { api?: PlayballApi; logo?: string 
         if (route.name === 'home') { const d = await api.home(); if (alive) { setHome(d); setState('ready'); } }
         else if (route.name === 'career') { const c = await api.career(route.saveId); if (alive) { setCareer(c); setMode(c.progress.mode); setState('ready'); } }
         else if (route.name === 'play') { const d = await api.decision(route.saveId, route.screenId); if (alive) { setDecision(d); setState(d.options.length ? 'ready' : 'empty'); } }
-        else if (route.name === 'club') { const view = await api.club(route.saveId, route.screenId); if (alive) { setClubView(view); setState(view.lines.length ? 'ready' : 'empty'); } }
+        else if (route.name === 'club') {
+          const view = await api.club(route.saveId, route.screenId);
+          if (alive) { setClubView({ saveId: route.saveId, screenId: route.screenId, view }); setState(view.lines.length ? 'ready' : 'empty'); }
+        }
         else setState('ready');
       } catch (err) { if (alive) setState(stateFromError(err)); }
     })();
@@ -101,20 +126,26 @@ export function App({ api: injected, logo }: { api?: PlayballApi; logo?: string 
       const bad = firstInvalidStep(draft);
       if (bad) { setStep(bad); setErrors(validateStep(draft, bad)); return; }
       const request = toCreationRequest(draft, creationId.current)!;
-      void run(async () => { const { saveId } = await api.create(request); creationId.current = newId(); go(`#/career/${encodeURIComponent(saveId)}`); });
+      void run(async ownsView => {
+        const { saveId } = await api.create(request);
+        if (creationId.current === request.commandId) creationId.current = newId();
+        if (ownsView()) go(`#/career/${encodeURIComponent(saveId)}`);
+      });
     };
     return <Create draft={draft} step={step} state={state === 'loading' ? 'ready' : state} errors={errors} onDraft={d => { setDraft(d); setErrors({}); }} onStep={toStep} onSubmit={submit} onCancel={() => go('#/')} />;
   }
   if (route.name === 'play') {
     const saveId = route.saveId, screenId = route.screenId;
-    return <Decision view={decision} screenId={screenId} state={state} selectedId={selected} onReload={reload}
+    const currentDecision = decision?.saveId === saveId && decision.screenId === screenId ? decision : null;
+    return <Decision view={currentDecision} screenId={screenId} state={state} selectedId={selected} onReload={reload}
       onSelect={setSelected} onBack={() => go(`#/career/${encodeURIComponent(saveId)}`)}
       onConfirm={() => {
-        if (!selected) return;
-        void run(async () => {
+        if (!currentDecision || !selected) return;
+        void run(async ownsView => {
           const key = `choose|${saveId}|${screenId}|${selected}`;
           const { next } = await api.choose(saveId, screenId, selected, intents.of(key));
           intents.done(key);
+          if (!ownsView()) return;
           if (next.kind === 'home') go('#/');
           else if (next.kind === 'screen') openPlay(saveId, next.screenId);
           else go(`#/career/${encodeURIComponent(saveId)}`);
@@ -127,33 +158,47 @@ export function App({ api: injected, logo }: { api?: PlayballApi; logo?: string 
   };
   if (route.name === 'club-new') {
     return <ClubNew state={state === 'loading' ? 'ready' : state} onBack={() => go('#/')} onPick={clubId => {
-      void run(async () => {
-        const { saveId } = await api.createClub({ commandId: creationId.current, clubId });
-        creationId.current = newId();
-        go(`#/club/${encodeURIComponent(saveId)}/S13`);
+      const commandId = creationId.current;
+      void run(async ownsView => {
+        const { saveId } = await api.createClub({ commandId, clubId });
+        if (creationId.current === commandId) creationId.current = newId();
+        if (ownsView()) go(`#/club/${encodeURIComponent(saveId)}/S13`);
       });
     }} />;
   }
   if (route.name === 'club') {
     const saveId = route.saveId, screenId = route.screenId;
-    return <ClubView view={clubView} state={state} onBack={() => go('#/')} onReload={reload}
+    const currentClub = clubView?.saveId === saveId && clubView.screenId === screenId ? clubView.view : null;
+    return <ClubView view={currentClub} state={state} onBack={() => go('#/')} onReload={reload}
       onOpen={next => go(`#/club/${encodeURIComponent(saveId)}/${next}`)}
       onCommand={(type, payload) => {
-        void run(async () => { await api.clubCommand(saveId, newId(), type, payload); setClubView(await api.club(saveId, screenId)); });
+        if (!currentClub) return;
+        void run(async ownsView => {
+          await api.clubCommand(saveId, newId(), type, payload);
+          if (!ownsView()) return;
+          const view = await api.club(saveId, screenId);
+          if (ownsView()) setClubView({ saveId, screenId, view });
+        });
       }} />;
   }
   if (route.name === 'career') {
     const saveId = route.saveId;
-    return <Career view={career} state={state} mode={mode} onMode={setMode} onBack={() => go('#/')} onReload={reload}
+    const currentCareer = career?.saveId === saveId ? career : null;
+    return <Career view={currentCareer} state={state} mode={mode} onMode={setMode} onBack={() => go('#/')} onReload={reload}
       onAction={(actionId, m) => {
+        if (!currentCareer) return;
         const screen = screenFromAction(actionId);
         if (screen) { openPlay(saveId, screen); return; }
         const key = `act|${saveId}|${actionId}|${m}`;
-        void run(async () => { setCareer(await api.act(saveId, actionId, m, intents.of(key))); intents.done(key); });
+        void run(async ownsView => {
+          const view = await api.act(saveId, actionId, m, intents.of(key));
+          intents.done(key);
+          if (ownsView()) setCareer(view);
+        });
       }} />;
   }
   return <Home {...(logo ? { logo } : {})} data={home} state={state} showSaves={showSaves} onToggleSaves={() => setShowSaves(v => !v)} onReload={reload}
     onResume={openSave} onSelect={openSave}
-    onNew={m => { if (m === 'CAREER') { setDraft(emptyDraft()); setStep('NAME'); setErrors({}); go('#/create'); } else go('#/club/new'); }}
+    onNew={m => { creationId.current = newId(); if (m === 'CAREER') { setDraft(emptyDraft()); setStep('NAME'); setErrors({}); go('#/create'); } else go('#/club/new'); }}
     {...(home?.resume ? { onSettings: () => openPlay(home.resume!.saveId, 'S21') } : {})} />;
 }
