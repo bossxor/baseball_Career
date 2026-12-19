@@ -218,11 +218,21 @@ export function App({ api: injected, logo }: { api?: PlayballApi; logo?: string 
       onCommand={(type, payload) => {
         if (!currentClub) return;
         void runSave(saveId, async ownsView => {
-          await api.clubCommand(saveId, newId(), type, payload);
-          if (!ownsView()) return false;
-          const view = await api.club(saveId, screenId);
-          if (!ownsView()) return false;
+          const key = JSON.stringify(['club', saveId, type, payload]);
+          await api.clubCommand(saveId, intents.of(key), type, payload);
+          // An acknowledged action is retired when ownership moves; the
+          // next route visit reads fresh data. A failed ACK still keeps its ID.
+          if (!ownsView()) { intents.done(key); return false; }
+          let view: ClubScreen;
+          try {
+            view = await api.club(saveId, screenId);
+          } catch (error) {
+            if (!ownsView()) intents.done(key);
+            throw error;
+          }
+          if (!ownsView()) { intents.done(key); return false; }
           setClubView({ saveId, screenId, view });
+          intents.done(key);
           return true;
         });
       }} />;
