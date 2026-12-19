@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ABILITY_LABELS, FOCUS_COUNT } from '@playball/rules';
 import type { PlayerKind } from '@playball/rules';
 import { ScreenFrame, Button, FieldError, isBusy } from '../ui.js';
@@ -28,6 +28,20 @@ function Radio<T extends string>({ name, value, current, label, onPick, describe
 /** S02 생성: one decision per step in the 01 order. Moving forward is blocked by that step's own validation; going back is free. */
 export function Create({ draft, step, state = 'ready', errors, onDraft, onStep, onSubmit, onCancel }: CreateProps) {
   const [composing, setComposing] = useState(false);
+  const form = useRef<HTMLFormElement>(null);
+
+  useEffect(() => {
+    const selector = step === 'NAME' ? '#player-name'
+      : step === 'CONFIRM' ? '[aria-label="생성 확인"]' : 'fieldset';
+    form.current?.querySelector<HTMLElement>(selector)?.focus();
+  }, [step]);
+
+  useEffect(() => {
+    if (!errors || !Object.values(errors).some(Boolean)) return;
+    const alert = form.current?.querySelector<HTMLElement>('[role="alert"]');
+    const field = alert?.closest<HTMLFieldSetElement>('fieldset') ?? alert?.closest('.field')?.querySelector('input');
+    field?.focus();
+  }, [errors]);
   const set = (patch: Partial<CreationDraft>) => onDraft?.({ ...draft, ...patch });
   const index = CREATION_STEPS.indexOf(step), busy = isBusy(state), err = errors ?? {};
   // The shell validates the leaving step and shows its errors; this screen only asks to move on.
@@ -38,7 +52,7 @@ export function Create({ draft, step, state = 'ready', errors, onDraft, onStep, 
       <ol className="stepper" aria-label="생성 단계">
         {CREATION_STEPS.map((s, i) => <li key={s} aria-current={s === step ? 'step' : undefined} className={i < index ? 'done' : s === step ? 'now' : ''}>{STEP_LABELS[s]}</li>)}
       </ol>
-      <form className="panel" onSubmit={e => {
+      <form ref={form} className="panel" onSubmit={e => {
         e.preventDefault();
         if (composing) return; // Hangul IME: do not advance mid-composition
         if (step === 'CONFIRM') onSubmit?.(); else next();
@@ -57,30 +71,30 @@ export function Create({ draft, step, state = 'ready', errors, onDraft, onStep, 
           </div>
         ) : null}
         {step === 'KIND' ? (
-          <fieldset><legend>타자 또는 투수</legend>
+          <fieldset tabIndex={-1}><legend>타자 또는 투수</legend>
             <Radio name="kind" value="HITTER" current={kind} label="타자" onPick={() => onDraft?.(setKind(draft, 'HITTER'))} />
             <Radio name="kind" value="PITCHER" current={kind} label="투수" onPick={() => onDraft?.(setKind(draft, 'PITCHER'))} />
             <FieldError id="kind-error" message={err.kind} />
           </fieldset>
         ) : null}
         {step === 'POSITION' && kind ? (
-          <fieldset><legend>{kind === 'HITTER' ? '포지션' : '보직'}</legend>
+          <fieldset tabIndex={-1}><legend>{kind === 'HITTER' ? '포지션' : '보직'}</legend>
             {POSITIONS[kind].map(p => <Radio key={p} name="position" value={p} current={draft.position} label={POSITION_LABELS[p] ?? p} onPick={v => set({ position: v })} />)}
             <FieldError id="position-error" message={err.position} />
           </fieldset>
         ) : null}
         {step === 'HANDS' ? (
           <>
-            <fieldset><legend>던지는 손</legend>
+            <fieldset tabIndex={-1}><legend>던지는 손</legend>
               {(['R', 'L'] as const).map(v => <Radio key={v} name="throws" value={v} current={draft.throws} label={`${hand(v)}투`} onPick={x => set({ throws: x })} describedBy="throws-error" />)}
               <FieldError id="throws-error" message={err.throws} />
             </fieldset>
-            <fieldset><legend>치는 쪽</legend>
+            <fieldset tabIndex={-1}><legend>치는 쪽</legend>
               {(['R', 'L', 'S'] as const).map(v => <Radio key={v} name="bats" value={v} current={draft.bats} label={v === 'S' ? '양타' : `${hand(v)}타`} onPick={x => set({ bats: x })} />)}
               <FieldError id="bats-error" message={err.bats} />
             </fieldset>
             {kind === 'PITCHER' ? (
-              <fieldset><legend>투구폼</legend>
+              <fieldset tabIndex={-1}><legend>투구폼</legend>
                 {PITCH_FORM_LIST.map((f: PitchForm) => <Radio key={f} name="form" value={f} current={draft.pitchForm} label={FORM_LABELS[f]} onPick={x => set({ pitchForm: x })} />)}
                 <FieldError id="form-error" message={err.pitchForm} />
               </fieldset>
@@ -88,13 +102,13 @@ export function Create({ draft, step, state = 'ready', errors, onDraft, onStep, 
           </>
         ) : null}
         {step === 'TYPE' && kind ? (
-          <fieldset><legend>유형</legend>
+          <fieldset tabIndex={-1}><legend>유형</legend>
             {Object.entries(typesFor(kind)).map(([key, t]) => <Radio key={key} name="archetype" value={key} current={draft.archetype} label={t.label} onPick={v => set({ archetype: v })} />)}
             <FieldError id="archetype-error" message={err.archetype} />
           </fieldset>
         ) : null}
         {step === 'FOCUS' && kind ? (
-          <fieldset><legend>집중 육성 {FOCUS_COUNT}개 ({draft.focus.length}/{FOCUS_COUNT})</legend>
+          <fieldset tabIndex={-1}><legend>집중 육성 {FOCUS_COUNT}개 ({draft.focus.length}/{FOCUS_COUNT})</legend>
             {abilitiesFor(kind).map(k => (
               <label key={k} className={draft.focus.includes(k) ? 'choice on' : 'choice'}>
                 <input type="checkbox" name="focus" value={k} checked={draft.focus.includes(k)} disabled={!draft.focus.includes(k) && draft.focus.length >= FOCUS_COUNT} onChange={() => onDraft?.(toggleFocus(draft, k))} />
@@ -105,7 +119,7 @@ export function Create({ draft, step, state = 'ready', errors, onDraft, onStep, 
           </fieldset>
         ) : null}
         {step === 'CONFIRM' ? (
-          <section aria-label="생성 확인">
+          <section aria-label="생성 확인" tabIndex={-1}>
             <p>{draft.name} · {kind === 'HITTER' ? '타자' : '투수'} · {draft.position ? POSITION_LABELS[draft.position] : ''} · {draft.throws ? hand(draft.throws) : ''}투 {draft.bats ? (draft.bats === 'S' ? '양타' : `${hand(draft.bats)}타`) : ''}{draft.pitchForm ? ` · ${FORM_LABELS[draft.pitchForm]}` : ''}</p>
           </section>
         ) : null}
