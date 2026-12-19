@@ -9,16 +9,16 @@ export const isBusy = (state: ScreenState) => state === 'loading' || state === '
 
 export interface FrameProps {
   id: ScreenId; state?: ScreenState; saveLabel?: string;
-  onBack?: (() => void) | undefined; onReload?: (() => void) | undefined; children: ReactNode;
+  onBack?: (() => void) | undefined; backDisabled?: boolean; onReload?: (() => void) | undefined; children: ReactNode;
 }
 /** Common structure (17): top bar (back / save state) → title → state banner → content. Content is kept while loading;
  * only confirming controls are disabled by the screens through `isBusy`. */
-export function ScreenFrame({ id, state = 'ready', saveLabel, onBack, onReload, children }: FrameProps) {
+export function ScreenFrame({ id, state = 'ready', saveLabel, onBack, backDisabled, onReload, children }: FrameProps) {
   const banner = bannerFor(id, state), busy = isBusy(state), titleId = `${id}-title`;
   return (
     <main className="screen" aria-labelledby={titleId} aria-busy={busy} data-screen={id} data-state={state}>
       <header className="topbar">
-        {onBack ? <button type="button" className="ghost" onClick={onBack}>뒤로</button> : <span />}
+        {onBack ? <button type="button" className="ghost" onClick={onBack} disabled={backDisabled}>뒤로</button> : <span />}
         {saveLabel ? <span className="save-state" role="status">{saveLabel}</span> : null}
       </header>
       <h1 id={titleId} className="screen-title">{SCREEN_TITLES[id]}</h1>
