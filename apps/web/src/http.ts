@@ -88,8 +88,19 @@ export function createHttpApi(opts: HttpApiOptions): PlayballApi {
 
   return {
     async home(): Promise<HomeData> {
-      const data = await req('/api/saves', { headers: await headers(false) }) as { items: SaveListItem[] };
-      const saves = data.items.map(toSummary);
+      const saves: SaveSummary[] = [];
+      const seen = new Set<string>(), visited = new Set<string>();
+      let cursor: string | null = null;
+      do {
+        const path: string = '/api/saves' + (cursor ? '?' + new URLSearchParams({cursor}) : '');
+        const data = await req(path, { headers: await headers(false) }) as { items: SaveListItem[]; nextCursor?: string | null };
+        for (const row of data.items) {
+          if (!seen.has(row.id)) { saves.push(toSummary(row)); seen.add(row.id); }
+        }
+        cursor = data.nextCursor ?? null;
+        if (cursor && visited.has(cursor)) throw new ApiError('INVALID_SAVE_CURSOR');
+        if (cursor) visited.add(cursor);
+      } while (cursor);
       for (const s of saves) revisions.set(s.saveId, s.revision);
       return {
         saves, archiveCount: 0,

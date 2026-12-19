@@ -19,6 +19,13 @@ function errorBody(
 /** Postgres keeps microseconds; the cursor carries them as text so no row sharing a millisecond is skipped. */
 const CURSOR = /^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{6}Z)\|(.{1,200})$/;
 
+// Command summaries are transient; derive the display name from the saved protagonist
+// so existing careers are recognizable before another command is issued.
+const displaySummary = sql<Record<string, unknown>>`CASE
+  WHEN ${gameSaves.mode} = 'CAREER' AND ${gameSaves.state} #>> '{ui,protagonist,name}' IS NOT NULL
+  THEN ${gameSaves.summary} || jsonb_build_object('name', ${gameSaves.state} #>> '{ui,protagonist,name}')
+  ELSE ${gameSaves.summary} END`;
+
 export async function listSaves(c: Context<{ Variables: AppVariables }>) {
   const db = c.get('db');
   const subject = c.get('subject');
@@ -38,7 +45,7 @@ export async function listSaves(c: Context<{ Variables: AppVariables }>) {
       mode: gameSaves.mode,
       revision: gameSaves.revision,
       phase: gameSaves.phase,
-      summary: gameSaves.summary,
+      summary: displaySummary,
       updatedAt: gameSaves.updatedAt,
       stamp,
     })
@@ -76,7 +83,7 @@ export async function getSaveSummary(c: Context<{ Variables: AppVariables }>) {
       mode: gameSaves.mode,
       revision: gameSaves.revision,
       phase: gameSaves.phase,
-      summary: gameSaves.summary,
+      summary: displaySummary,
       updatedAt: gameSaves.updatedAt,
       ownerId: gameSaves.ownerId,
       deletedAt: gameSaves.deletedAt,

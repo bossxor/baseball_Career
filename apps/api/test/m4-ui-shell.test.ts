@@ -43,6 +43,12 @@ test('M4 UI shell: create → seed → advance → settle → choose S04→S28',
     assert.equal(adv.status, 200, await adv.text());
   }
 
+  async function assertListName() {
+    const res = await app.request('/api/saves', {headers:auth});
+    const list = await json<{items: {id:string; summary:{name?:string}}[]}>(res);
+    assert.equal(list.items.find(item => item.id===saveId)?.summary.name, '김테스트');
+  }
+  await assertListName();
   const career = await app.request(`/api/saves/${saveId}/career`, { headers: auth });
   const c = await json<{ nextActions: { id: string }[] }>(career);
   assert.ok(c.nextActions.some(a => a.id === 'open:S04'), JSON.stringify(c.nextActions));
@@ -59,6 +65,7 @@ test('M4 UI shell: create → seed → advance → settle → choose S04→S28',
     }),
   });
   assert.equal(choose.status, 200);
+  await assertListName();
   const early = await app.request(`/api/saves/${saveId}/commands`, {
     method: 'POST', headers: auth,
     body: JSON.stringify({ commandId: 'adv-late', expectedRevision: 5, type: 'UI_ADVANCE', payload: { mode: 'ONE_WEEK' } }),

@@ -13,8 +13,8 @@ export function Login({ busy = false, error = null, onSubmit, onDev }: LoginProp
   return (
     <main className="screen" data-screen="LOGIN" aria-labelledby="login-title">
       <h1 id="login-title" className="screen-title">다시, 플레이볼</h1>
-      <p className="lead"><span>계정으로 이어서 합니다.</span></p>
-      <form className="panel" onSubmit={e => { e.preventDefault(); onSubmit?.(email.trim(), password); }} noValidate>
+      <p className="lead"><span>{onSubmit ? '계정으로 이어서 합니다.' : onDev ? '이 환경에서는 개발 토큰으로 이어서 합니다.' : '현재 사용할 수 있는 로그인 방법이 없습니다.'}</span></p>
+      {onSubmit ? <form className="panel" onSubmit={e => { e.preventDefault(); onSubmit?.(email.trim(), password); }} noValidate>
         <div className="field">
           <label htmlFor="login-email">이메일</label>
           <input id="login-email" type="email" autoComplete="username" value={email} disabled={busy}
@@ -27,7 +27,7 @@ export function Login({ busy = false, error = null, onSubmit, onDev }: LoginProp
         </div>
         <FieldError id="login-error" message={error ?? undefined} />
         <Button type="submit" primary busy={busy} disabled={!email.trim() || !password}>로그인</Button>
-      </form>
+      </form> : null}
       {onDev ? <Button busy={busy} onClick={onDev}>개발 토큰으로 계속</Button> : null}
     </main>
   );

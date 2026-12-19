@@ -92,3 +92,22 @@ test('http api: a retried command keeps the revision it was first sent with (los
   await api.choose('s1', 'S06', 'opt-a', 'k1');
   assert.equal(sent.at(-1)!.expectedRevision, 4, 'after a conflict the same command id may use the fresh revision');
 });
+
+test('home follows the server cursor and keeps the newest copy of each save in order', async () => {
+  const urls: string[] = [];
+  const row = (i: number) => ({ id: `s${i}`, mode:'CAREER', revision:'4', phase:'season', summary:{name:`선수${i}`}, updatedAt:'2026-12-19T00:00:00Z' });
+  const cursor = '2026-12-19T01:03:04.000123Z|s19';
+  globalThis.fetch = (async input => {
+    const u = new URL(String(input)); urls.push(u.search);
+    const page = u.searchParams.has('cursor')
+      ? { items:[row(19),row(20)], nextCursor:null }
+      : { items:Array.from({length:20}, (_,i)=>row(i)), nextCursor:cursor };
+    return Response.json(page);
+  }) as typeof fetch;
+  const api = createHttpApi({ baseUrl:'http://api.test', getToken:()=> 'fixture' });
+  const home = await api.home();
+  assert.equal(new URLSearchParams(urls[1]).get('cursor'), cursor);
+  assert.equal(home.saves.length, 21);
+  assert.equal(home.resume?.saveId, 's0');
+  assert.equal(home.saves.at(-1)?.title, '선수20');
+});
