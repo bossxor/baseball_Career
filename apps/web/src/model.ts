@@ -60,6 +60,7 @@ export interface ClubScreen {
   links: readonly { screenId: ClubScreenId; label: string }[];
   commands: readonly { id: string; label: string; type: string; payload: Record<string, unknown> }[];
 }
+export interface ClubReadback { screenId: ClubScreenId; query?: { playerKey?: string; gameKey?: string } }
 export interface ClubCreateRequest { commandId: string; clubId: string }
 
 /** Server-driven flow (school graduation/KBO entry, pro retry). The web replays `type`/`payload` exactly as served; it never builds a command. */

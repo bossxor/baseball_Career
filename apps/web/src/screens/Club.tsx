@@ -66,14 +66,14 @@ export function ClubView({
     <main ref={screen} className="screen club-play" data-screen={screenId} data-state={state} aria-busy={busy} aria-labelledby="club-title">
       <GameHeader onBack={onBack} backLabel={screenId === 'S16' ? '선수단으로' : '뒤로'} />
       <h1 ref={screenTitle} tabIndex={-1} className="screen-title" id="club-title">{view?.title ?? '구단'}</h1>
-      {state === 'error' ? <p className="banner banner-error" role="alert">구단 정보를 불러오지 못했습니다.</p> : null}
+      {state === 'error' ? <p className="banner banner-error" role="alert">{view && screenId === 'S14' ? '요청 결과를 확인하지 못했습니다. 같은 작업을 다시 시도하거나 최신 명단을 불러오세요.' : '구단 정보를 불러오지 못했습니다.'}</p> : null}
       {state === 'error' && onReload ? <Button onClick={onReload}>다시 불러오기</Button> : null}
       {state === 'conflict' && onReload ? <Button primary onClick={onReload}>최신 저장 불러오기</Button> : null}
       {view ? (
         <div className="play-area club-play-area">
           {home || screenId === 'S14' || screenId === 'S16' ? board : null}
           <aside className="club-workbench">
-            {screenId === 'S14' && view.rosterExchange && <RosterExchange exchange={view.rosterExchange} lines={view.lines} disabled={state !== 'ready'} onCommand={onCommand} />}
+            {screenId === 'S14' && view.rosterExchange && <RosterExchange exchange={view.rosterExchange} lines={view.lines} disabled={busy || state === 'conflict'} onCommand={onCommand} />}
             {home ? commands : null}
             {view.links.length ? <nav className="play-area-panel" aria-labelledby="club-links-title">
               <h2 id="club-links-title">구단 메뉴</h2>

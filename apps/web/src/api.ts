@@ -1,5 +1,5 @@
 import type {
-  CareerView, ChooseReceipt, ClubCreateRequest, ClubScreen, ClubScreenId, CreationReceipt, CreationRequest, DecisionView, FlowView, HomeData, PlayScreenId, ProgressMode, SeasonJobView,
+  CareerView, ChooseReceipt, ClubCreateRequest, ClubReadback, ClubScreen, ClubScreenId, CreationReceipt, CreationRequest, DecisionView, FlowView, HomeData, PlayScreenId, ProgressMode, SeasonJobView,
 } from './model.js';
 
 /** The boundary M3 will implement over HTTP. Screens depend on this interface only; `fixtureApi` stands in until then.
@@ -23,5 +23,5 @@ export interface PlayballApi {
     read(saveId: string, signal?: AbortSignal): Promise<SeasonJobView | null | undefined>;
     start(saveId: string, requestId: string, expectedRevision: string): Promise<SeasonJobView>;
   };
-  clubCommand(saveId: string, commandId: string, type: string, payload: Record<string, unknown>): Promise<ClubScreen>;
+  clubCommand(saveId: string, commandId: string, type: string, payload: Record<string, unknown>, readback?: ClubReadback): Promise<ClubScreen>;
 }

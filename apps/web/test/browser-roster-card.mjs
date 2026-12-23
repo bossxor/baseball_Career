@@ -20,9 +20,32 @@ let browser;
 try {
   const origin='http://127.0.0.1:'+server.address().port;
   browser=await chromium.launch(process.env.CHROMIUM_BIN?{executablePath:process.env.CHROMIUM_BIN,args:['--no-sandbox','--disable-dev-shm-usage']}: {});
-  for(const width of [320,390,1440]){
+  const failReadback = process.env.INJECT_ROSTER_READBACK === '1';
+  for(const width of failReadback ? [390] : [320,390,1440]){
     const context=await browser.newContext({viewport:{width,height:850},reducedMotion:'reduce'});
     try {
+      // Optional fault injection: the real worker commits to IndexedDB as usual; lose only the first
+      // S14 response after a roster command. The next click must replay the original receipt.
+      if (failReadback) await context.addInitScript(() => {
+        const state = window.clubReadbackProof = { seen:[], failed:false };
+        window.Worker = class extends Worker {
+          constructor(...args) {
+            super(...args);
+            this.addEventListener('message', event => {
+              if (!this.dropId || this.dropId !== event.data.id) return;
+              this.dropId = null; state.failed = true;
+              event.stopImmediatePropagation();
+              this.dispatchEvent(new MessageEvent('message',{data:{id:event.data.id,reply:[503,{code:'READBACK_UNAVAILABLE'}]}}));
+            });
+          }
+          postMessage(request,...rest) {
+            const body=request.body && JSON.parse(request.body);
+            if (request.method==='POST' && body?.type==='CLUB_FIRST_TEAM') state.seen.push(body);
+            if (!state.failed && state.seen.length && request.path.endsWith('/screens/S14')) this.dropId=request.id;
+            super.postMessage(request,...rest);
+          }
+        };
+      });
       const blocked=[];
       await context.route('**/*',route=>{
         if (route.request().url().startsWith(origin+'/')) return route.continue();
@@ -78,14 +101,23 @@ try {
       assert.equal(await tierOf(downKey),'1군');assert.equal(await tierOf(upKey),'2군');
       await down.selectOption(downKey);await up.selectOption(upKey);
       await page.getByRole('button',{name:'승강 확정'}).focus();await page.keyboard.press('Enter');
+      if (failReadback) {
+        await page.getByRole('alert').waitFor();
+        await page.getByRole('button',{name:'승강 확정'}).click();
+      }
       await page.getByText(/승강을 저장했습니다/).waitFor();
+      if (failReadback) {
+        const proof=await page.evaluate(()=>window.clubReadbackProof);
+        assert.equal(proof.failed,true);assert.equal(proof.seen.length,2);
+        assert.deepEqual(proof.seen[0],proof.seen[1]);
+      }
       assert.equal(await down.inputValue(),'');
       assert.equal(await tierOf(downKey),'2군');assert.equal(await tierOf(upKey),'1군');
       await page.reload();await links.first().waitFor();
       assert.equal(await tierOf(downKey),'2군');assert.equal(await tierOf(upKey),'1군');
       assert.equal(await page.locator('a[data-player-key]').filter({has:page.getByText('1군',{exact:true})}).count(),28);
       assert.deepEqual(errors,[]);assert.deepEqual(blocked,[]);
-      console.log('PASS',width,'200% roster, filters, keyboard identity/return, persisted reload, missing-player recovery, cancel/confirm promotion, reload and 28-player roster');
+      console.log('PASS',width,failReadback ? '503 readback; identical write replay' : 'normal','200% roster, filters, keyboard identity/return, persisted reload, missing-player recovery, cancel/confirm promotion, reload and 28-player roster');
     } finally { await context.close(); }
   }
 } finally {if(browser) await browser.close();server.close();}

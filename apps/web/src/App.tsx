@@ -274,7 +274,12 @@ export function App({ api: injected, logo, onStorageSwitch, storageSwitchLabel, 
       onOpen={next => go(`#/club/${encodeURIComponent(saveId)}/${next}`)}
       onCommand={(type, payload) => {
         if (!currentView) return;
-        void run(async () => { await api.clubCommand(saveId, newId(), type, payload); setClubView({ saveId, view: await api.club(saveId, screenId) }); });
+        void run(async () => {
+          const key = JSON.stringify(['club', saveId, type, payload]), commandId = intents.of(key);
+          const view = await api.clubCommand(saveId, commandId, type, payload, { screenId, ...(route.playerKey ? { query: { playerKey: route.playerKey } } : {}) });
+          intents.done(key, commandId);
+          setClubView({ saveId, ...(route.playerKey ? { playerKey: route.playerKey } : {}), view });
+        });
       }} />;
   }
   const chronicleDownload = (saveId: string) => {

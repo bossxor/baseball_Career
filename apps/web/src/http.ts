@@ -1,7 +1,7 @@
 import type { PlayballApi } from './api.js';
 import { ApiError } from './errors.js';
 import type {
-  CareerView, ChooseReceipt, ClubCreateRequest, ClubScreen, ClubScreenId, CreationReceipt, CreationRequest, DecisionView, FlowView, HomeData, PlayScreenId, ProgressMode, SaveSummary, SeasonJobView,
+  CareerView, ChooseReceipt, ClubCreateRequest, ClubReadback, ClubScreen, ClubScreenId, CreationReceipt, CreationRequest, DecisionView, FlowView, HomeData, PlayScreenId, ProgressMode, SaveSummary, SeasonJobView,
 } from './model.js';
 
 export type HttpApiOptions = {
@@ -224,9 +224,9 @@ export function createHttpApi(opts: HttpApiOptions): PlayballApi {
       if (Number.isSafeInteger(rev) && rev >= 0) revisions.set(saveId, Math.max(revisions.get(saveId) ?? 0, rev));
       return view;
     },
-    async clubCommand(saveId: string, commandId: string, type: string, payload: Record<string, unknown>): Promise<ClubScreen> {
+    async clubCommand(saveId: string, commandId: string, type: string, payload: Record<string, unknown>, readback?: ClubReadback): Promise<ClubScreen> {
       await command(saveId, commandId, type, payload,true);
-      const view=await this.club(saveId, 'S13');
+      const view=await this.club(saveId, readback?.screenId ?? 'S13', readback?.query);
       sentCommands.delete(JSON.stringify([saveId,commandId]));
       return view;
     },

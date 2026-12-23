@@ -1,6 +1,6 @@
 import type { PlayballApi } from './api.js';
 import type {
-  CareerView, ChooseReceipt, ClubCreateRequest, ClubScreen, ClubScreenId, CreationReceipt, CreationRequest, DecisionView, FlowView, HomeData, NextAction, PlayScreenId, ProgressMode, SaveSummary,
+  CareerView, ChooseReceipt, ClubCreateRequest, ClubReadback, ClubScreen, ClubScreenId, CreationReceipt, CreationRequest, DecisionView, FlowView, HomeData, NextAction, PlayScreenId, ProgressMode, SaveSummary,
 } from './model.js';
 import { CLUB_CHOICES } from './club.js';
 import { POSITION_LABELS } from './creation.js';
@@ -113,7 +113,7 @@ export function createFixtureApi(): PlayballApi {
   const saves = new Map<string, FixtureSave>(), created = new Map<string, string>();
   const acted = new Map<string, CareerView>(), chosen = new Map<string, ChooseReceipt>();
   const clubs = new Map<string, { summary: SaveSummary; started: boolean; lineup: boolean }>();
-  const clubCreated = new Map<string, string>(), clubCommands = new Map<string, ClubScreen>();
+  const clubCreated = new Map<string, string>(), clubCommands = new Map<string, string>();
 
   const view = (s: FixtureSave): CareerView => {
     const p = s.request, week = Math.floor(s.day / 7) + 1;
@@ -250,9 +250,13 @@ export function createFixtureApi(): PlayballApi {
           : screenId === 'S15' ? [{ id: 'auto', label: '자동 편성', type: 'CLUB_LINEUP', payload: { auto: true } }] : [],
       };
     },
-    async clubCommand(saveId: string, commandId: string, type: string, payload: Record<string, unknown>): Promise<ClubScreen> {
-      const prior = clubCommands.get(commandId);
-      if (prior) return prior;
+    async clubCommand(saveId: string, commandId: string, type: string, payload: Record<string, unknown>, readback?: ClubReadback): Promise<ClubScreen> {
+      const receiptKey = JSON.stringify([saveId, commandId]), intent = JSON.stringify([type, payload]);
+      const prior = clubCommands.get(receiptKey);
+      if (prior !== undefined) {
+        if (prior !== intent) throw new Error('COMMAND_ID_REUSED');
+        return this.club(saveId, readback?.screenId ?? 'S13', readback?.query);
+      }
       const row = clubs.get(saveId);
       if (!row) throw new Error('NOT_FOUND');
       if (type === 'CLUB_START') row.started = true;
@@ -260,9 +264,8 @@ export function createFixtureApi(): PlayballApi {
       if (type === 'CLUB_LINEUP' && payload.clear === true) row.lineup = false;
       if (type === 'CLUB_ADVANCE' && !row.started) throw new Error('INVALID_CLUB_PHASE');
       row.summary = { ...row.summary, revision: row.summary.revision + 1, phaseLabel: row.started ? 'SEASON_PROGRESS' : row.summary.phaseLabel };
-      const screen = await this.club(saveId, 'S13');
-      clubCommands.set(commandId, screen);
-      return screen;
+      clubCommands.set(receiptKey, intent);
+      return this.club(saveId, readback?.screenId ?? 'S13', readback?.query);
     },
   };
 }
