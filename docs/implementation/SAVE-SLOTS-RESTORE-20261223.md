@@ -7,3 +7,12 @@
 - 지원하는 v1 백업은 미리보기와 확정에 같은 검사를 적용한다. 본문 길이, 해시, 출처, 리비전, 게임 상태가 맞지 않으면 기존 저장을 건드리지 않는다. 구버전의 생략된 모드만 CAREER로 해석한다.
 - 재현: `node --import=tsx --test apps/api/test/save-slot-recovery.test.ts`. 수정 전 마지막 1자리에 세 요청이 성공했고, 복원 결과 조회는 404였으며 게임 상태 없는 백업도 미리보기가 됐다. 수정 후 세 테스트 통과.
 - 검증은 로컬 PGlite/합성 계정의 실제 Hono 경로다. 운영 Neon, 실기기, 운영 배포는 범위 밖이다.
+
+## 실제 선수·구단으로 새 게임 시작
+
+- 웹은 `POST /api/game-creations` 한 번에 `creationId, mode, creationSchemaVersion: 2, rulesVersion: "1.0.0", payload`를 보낸다. 커리어는 화면에서 선택한 선수·학교 값, 구단은 `{ clubId }`만 보낸다. 서버가 기존 게임 엔진의 초기화 명령을 실행해 실제 선수 또는 구단과 revision 1을 같은 트랜잭션에 저장한다. 입력이 틀리면 빈 슬롯도 명령 기록도 남지 않는다.
+- 같은 계정·같은 ID·같은 값은 최초 성공 영수증을 그대로 돌려준다. 다른 값은 `409 CREATION_ID_REUSED`다. 응답을 놓쳤다면 `GET /api/game-creations/{creationId}`로 확정한 세이브를 찾는다. 이후 경기가 진행돼도 **영수증의 revision·phase는 최초 값**이다. 최신 게임 상태는 해당 세이브 조회로 읽는다.
+- 구버전 클라이언트의 무-payload 생성과 기존 BOOT 후 명령 흐름은 유지한다. 새 웹을 옛 서버에 붙여도 `initialized`가 없을 때만 예전 두 번째 명령을 전송한다. v2 선택값을 확인할 수 없는 예전 ID는 v2로 덮어쓰지 않는다.
+- DB에는 **`0004_save_activation.sql`**의 nullable 메타데이터 열만 추가한다. 기존 행을 수정·삭제하지 않는다. 새 복원의 요청 ID와 출처는 이 열에 따로 저장해 백업의 엔진 상태·RNG에 섞지 않는다. 이전 버전에서 이미 만든 복원은 기존 메타데이터를 읽는 경로를 유지한다.
+- 경계: 이 구현은 동기 응답 또는 확정 영수증 조회다. 비동기 작업 큐·중간 진행률·미확인 작업 목록·ack까지 구현했다는 뜻은 아니다. 운영 DB 마이그레이션·원격 배포는 하지 않았다.
+- 회귀 검사: `node --import=tsx --test --test-concurrency=1 apps/api/test/save-activation.test.ts apps/web/test/new-game-atomic-http.test.ts`. 잘못된 입력 후 재시도, 다른 소유자, 동일 ID로 바뀐 선택, 두 탭, 최대 길이 ID, 새 클라이언트의 응답 유실, 복원된 빈 세이브에서 선수 시작, 마이그레이션 재적용을 포함한다.

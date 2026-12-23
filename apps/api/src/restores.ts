@@ -1,6 +1,6 @@
 /** M7 restore preview + activate (70 shell). New saveId; source backup unchanged. */
 import { createHash, randomUUID } from 'node:crypto';
-import { and, eq } from 'drizzle-orm';
+import { and, eq, isNull } from 'drizzle-orm';
 import type { Context } from 'hono';
 import { gameSaves, privateFiles, readSaveState, writeSaveState } from '@playball/db';
 import type { AppVariables } from './auth.js';
@@ -133,6 +133,13 @@ export async function postRestore(c: Context<{ Variables: AppVariables }>) {
     const receipt = { restoreRequestId, status: 'ACTIVATED', targetSaveId, sourceBackupId: backupId };
     if (existing) {
       if (existing.deletedAt) return errorBody(c, 'REQUEST_ID_CONFLICT', 400);
+      if (existing.activation) {
+        if (existing.activation.kind !== 'RESTORE' || existing.activation.requestId !== restoreRequestId || existing.activation.backupId !== backupId) {
+          return errorBody(c, 'REQUEST_ID_CONFLICT', 400);
+        }
+        return c.json(receipt);
+      }
+      // Before migration 0004, provenance was embedded inside the game.
       const state = await readSaveState(tx, existing.id, existing.revision, existing.state, existing.stateFormat);
       if (!isRecord(state) || state.restoredFromBackupId !== backupId) return errorBody(c, 'REQUEST_ID_CONFLICT', 400);
       return c.json(receipt);
@@ -140,10 +147,12 @@ export async function postRestore(c: Context<{ Variables: AppVariables }>) {
     if (await activeSaveCount(tx, subject) >= ACTIVE_SAVE_CAP) return errorBody(c, 'SAVE_SLOT_REQUIRED', 422);
     const [inserted] = await tx.insert(gameSaves).values({
       id: targetSaveId, ownerId: subject, mode: snapshot.mode ?? 'CAREER',
-      revision, phase: snapshot.phase, summary: { ...snapshot.summary, restoredFrom: backupId, displayName }, state: {},
+      revision, phase: snapshot.phase,
+      activation: { kind: 'RESTORE', requestId: restoreRequestId, backupId, revision: snapshot.revision, phase: snapshot.phase },
+      summary: { ...snapshot.summary, restoredFrom: backupId, displayName }, state: {},
     }).onConflictDoNothing().returning();
     if (!inserted) return errorBody(c, 'REQUEST_ID_CONFLICT', 400);
-    const stored = await writeSaveState(tx, targetSaveId, revision, { ...snapshot.state, restoredFromBackupId: backupId, restoreRequestId });
+    const stored = await writeSaveState(tx, targetSaveId, revision, snapshot.state);
     await tx.update(gameSaves).set(stored).where(eq(gameSaves.id, targetSaveId));
     return c.json({ ...receipt, revision: snapshot.revision, phase: snapshot.phase, nonce: randomUUID() }, 201);
   });
@@ -154,7 +163,14 @@ export async function getRestore(c: Context<{ Variables: AppVariables }>) {
   const restoreRequestId = cleanId(c.req.param('jobId'));
   if (!restoreRequestId) return errorBody(c, 'INVALID_REQUEST', 400);
   const subject = c.get('subject');
-  const row = await readOwnedSave(c.get('db'), subject, restoreSaveId(subject, restoreRequestId));
+  const db = c.get('db'), id = restoreSaveId(subject, restoreRequestId);
+  const [meta] = await db.select({ activation: gameSaves.activation }).from(gameSaves)
+    .where(and(eq(gameSaves.id, id), eq(gameSaves.ownerId, subject), isNull(gameSaves.deletedAt))).limit(1);
+  if (!meta) return errorBody(c, 'RESTORE_NOT_FOUND', 404);
+  if (meta.activation?.kind === 'RESTORE' && meta.activation.requestId === restoreRequestId) {
+    return c.json({ restoreRequestId, status: 'ACTIVATED', targetSaveId: id, sourceBackupId: meta.activation.backupId });
+  }
+  const row = await readOwnedSave(db, subject, id);
   if (!row || !isRecord(row.state) || row.state.restoreRequestId !== restoreRequestId || typeof row.state.restoredFromBackupId !== 'string') {
     return errorBody(c, 'RESTORE_NOT_FOUND', 404);
   }

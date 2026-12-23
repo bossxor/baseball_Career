@@ -5,7 +5,7 @@ import { RULES_VERSION } from '@playball/rules';
 import type { AuthDb, AppVariables, AuthOptions } from './auth.js';
 import { createRequireAuth } from './auth.js';
 import { getCommand, postCommand } from './commands.js';
-import { postGameCreation } from './game-creations.js';
+import { getGameCreation, postGameCreation } from './game-creations.js';
 import { getCareer, getScreen } from './career-views.js';
 import { getSaveSummary, listSaves } from './saves.js';
 import { downloadFile, getFileMeta, listBackups, postBackup, postChronicleExport } from './private-files.js';
@@ -106,6 +106,7 @@ export function createApp(options: CreateAppOptions = {}) {
     return requireAuth(c, next);
   });
   protectedRoutes.post('/game-creations', postGameCreation);
+  protectedRoutes.get('/game-creations/:creationId', getGameCreation);
   protectedRoutes.get('/saves', listSaves);
   protectedRoutes.get('/saves/:id/career', getCareer);
   protectedRoutes.get('/saves/:id/device-copy', getDeviceSaveCopy);

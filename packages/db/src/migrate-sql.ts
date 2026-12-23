@@ -133,4 +133,7 @@ CREATE TABLE IF NOT EXISTS device_backup_parts (
   PRIMARY KEY (owner_id, backup_id, part),
   FOREIGN KEY (owner_id, backup_id) REFERENCES device_backups(owner_id, id) ON DELETE CASCADE
 );
+
+-- Nullable and metadata-only: existing saves and backup content remain unchanged.
+ALTER TABLE game_saves ADD COLUMN IF NOT EXISTS activation jsonb;
 `;

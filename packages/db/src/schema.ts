@@ -31,6 +31,11 @@ export const authAllowedSubjects = pgTable('auth_allowed_subjects', {
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 });
 
+// Activation provenance is immutable across later gameplay; never mix it into engine state.
+export type SaveActivation =
+  | { kind: 'CREATE'; requestId: string; requestHash: string; revision: string; phase: string }
+  | { kind: 'RESTORE'; requestId: string; backupId: string; revision: string; phase: string };
+
 export const gameSaves = pgTable(
   'game_saves',
   {
@@ -43,6 +48,7 @@ export const gameSaves = pgTable(
     versions: integer('versions').notNull().default(1),
     phase: text('phase').notNull().default('BOOT'),
     summary: jsonb('summary').notNull().default({}),
+    activation: jsonb('activation').$type<SaveActivation>(),
     state: jsonb('state').notNull().default({}),
     stateFormat: text('state_format').notNull().default('JSONB'),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),

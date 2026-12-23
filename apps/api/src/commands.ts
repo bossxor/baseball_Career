@@ -6,6 +6,8 @@ import { requestHash } from './canonical-json.js';
 import { applyEngineCommand, type AppliedCommand, type CommandBody, type SaveState } from './engine-command.js';
 import { channel } from 'node:diagnostics_channel';
 
+// Server-generated save ids include a prefix and an owner tag around the 128-character request id.
+const MAX_SAVE_ID_LENGTH = 'save_restore_'.length + 12 + 1 + 128;
 const commandDiagnostic = channel('playball.command.memory');
 const diagnostic = (stage:string) => { if(commandDiagnostic.hasSubscribers) commandDiagnostic.publish({stage}); };
 
@@ -56,7 +58,7 @@ export async function executeCommandTransaction(tx: CommandTransaction, input: {
   onCommit?: (tx: CommandTransaction, committed: { result: CommandReceipt; applied: AppliedCommand }) => Promise<void>;
 }): Promise<CommandExecutionResult> {
   const { saveId, subject } = input;
-  if (!saveId || saveId.length > 128) return { status: 400, code: 'INVALID_REQUEST' };
+  if (!saveId || saveId.length > MAX_SAVE_ID_LENGTH) return { status: 400, code: 'INVALID_REQUEST' };
   diagnostic('lock-start');
   const locked = await tx.execute(
     sql`SELECT id, owner_id, mode, revision, state, state_format, deleted_at FROM game_saves WHERE id = ${saveId} FOR UPDATE`,
@@ -135,7 +137,7 @@ function validCommand(body: unknown): body is CommandBody {
 export async function postCommand(c: Context<{ Variables: AppVariables }>) {
   const db = c.get('db');
   const saveId = c.req.param('id');
-  if (!saveId || saveId.length > 128) return errorBody(c, 'INVALID_REQUEST', 400);
+  if (!saveId || saveId.length > MAX_SAVE_ID_LENGTH) return errorBody(c, 'INVALID_REQUEST', 400);
 
   let body: CommandBody;
   try {

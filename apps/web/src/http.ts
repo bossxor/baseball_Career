@@ -90,6 +90,15 @@ export function createHttpApi(opts: HttpApiOptions): PlayballApi {
     }
   };
 
+  // Pin the implemented wire contract: a newer server must reject an incompatible client, not silently reinterpret choices.
+  const createNative = async (creationId: string, mode: 'CAREER' | 'CLUB', payload: Record<string, unknown>) => {
+    const receipt = await req('/api/game-creations', { method: 'POST', headers: await headers(),
+      body: JSON.stringify({ creationId, mode, creationSchemaVersion: 2, rulesVersion: '1.0.0', payload }),
+    }) as { saveId: string; revision: string; initialized?: boolean };
+    revisions.set(receipt.saveId, Number(receipt.revision));
+    return receipt;
+  };
+
   return {
     async home(): Promise<HomeData> {
       const data = await req('/api/saves', { headers: await headers(false) }) as { items: SaveListItem[] };
@@ -122,21 +131,17 @@ export function createHttpApi(opts: HttpApiOptions): PlayballApi {
       return { blob, fileName: file.fileName };
     },
     async create(request: CreationRequest): Promise<CreationReceipt> {
-      const created = await req('/api/game-creations', {
-        method: 'POST', headers: await headers(),
-        body: JSON.stringify({ creationId: request.commandId, mode: 'CAREER' }),
-      }) as { saveId: string; revision: string };
-      revisions.set(created.saveId, Number(created.revision));
-      // Native high-school creation: the server owns world key, seed and roster; the client sends only visible choices.
-      // sentCommands keeps the exact intent, so a retry after a lost response replays the same payload (no COMMAND_ID_REUSED).
       const s = request.school;
-      await command(created.saveId, `${request.commandId}:school`, 'CAREER_SCHOOL_CREATE', {
+      const payload = {
         name: request.name, kind: request.kind, position: request.position,
         throws: request.throws, bats: request.bats, pitchForm: request.pitchForm,
         archetype: request.archetype, focus: [...request.focus],
         difficulty: s.difficulty, schoolId: s.schoolId, seasonYear: s.seasonYear,
         ...(request.kind === 'PITCHER' && s.secondaryPitch ? { secondaryPitch: s.secondaryPitch } : {}),
-      });
+      };
+      const created = await createNative(request.commandId, 'CAREER', payload);
+      // Older servers ignore v2 fields and only reserve a BOOT slot. Keep their original idempotent command.
+      if (!created.initialized) await command(created.saveId, `${request.commandId}:school`, 'CAREER_SCHOOL_CREATE', payload);
       return { saveId: created.saveId };
     },
     async act(saveId: string, actionId: string, mode: ProgressMode, commandId: string): Promise<CareerView> {
@@ -165,12 +170,8 @@ export function createHttpApi(opts: HttpApiOptions): PlayballApi {
       return { next: result.next ?? { kind: 'career' } };
     },
     async createClub(request: ClubCreateRequest): Promise<CreationReceipt> {
-      const created = await req('/api/game-creations', {
-        method: 'POST', headers: await headers(),
-        body: JSON.stringify({ creationId: request.commandId, mode: 'CLUB' }),
-      }) as { saveId: string; revision: string };
-      revisions.set(created.saveId, Number(created.revision));
-      await command(created.saveId, `${request.commandId}:club`, 'CLUB_CREATE', {
+      const created = await createNative(request.commandId, 'CLUB', { clubId: request.clubId });
+      if (!created.initialized) await command(created.saveId, `${request.commandId}:club`, 'CLUB_CREATE', {
         worldKey: 'kbo-club', seed: request.commandId, difficulty: 'REALISTIC', clubId: request.clubId,
       });
       return { saveId: created.saveId };
