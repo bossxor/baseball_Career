@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { and, count, eq, isNull } from 'drizzle-orm';
 import type { Context } from 'hono';
 import { gameSaves, profiles, writeSaveState } from '@playball/db';
-import type { AppVariables } from './auth.js';
+import type { AppVariables, AuthDb } from './auth.js';
 import { createEmptyGameState } from './ui-shell.js';
 
 /** 70: one owner keeps at most this many active saves (creation and restore share the cap). */
@@ -27,11 +27,17 @@ function errorBody(
   );
 }
 
-export async function activeSaveCount(c: Context<{ Variables: AppVariables }>): Promise<number> {
-  const [row] = await c.get('db')
-    .select({ n: count() })
-    .from(gameSaves)
-    .where(and(eq(gameSaves.ownerId, c.get('subject')), isNull(gameSaves.deletedAt)));
+type SlotDb = Pick<AuthDb, 'select' | 'insert'>;
+
+/** Both writers hold the same owner row through the slot check and save insert. */
+export async function lockSaveSlots(tx: SlotDb, subject: string): Promise<void> {
+  await tx.insert(profiles).values({ id: subject, displayName: subject }).onConflictDoNothing();
+  await tx.select({ id: profiles.id }).from(profiles).where(eq(profiles.id, subject)).for('update');
+}
+
+export async function activeSaveCount(db: Pick<AuthDb, 'select'>, subject: string): Promise<number> {
+  const [row] = await db.select({ n: count() }).from(gameSaves)
+    .where(and(eq(gameSaves.ownerId, subject), isNull(gameSaves.deletedAt)));
   return Number(row?.n ?? 0);
 }
 
@@ -65,39 +71,23 @@ export async function postGameCreation(c: Context<{ Variables: AppVariables }>) 
     phase: row.phase,
     mode: row.mode,
   });
-  const find = async () => (await db
-    .select({ id: gameSaves.id, revision: gameSaves.revision, mode: gameSaves.mode, phase: gameSaves.phase })
-    .from(gameSaves)
-    .where(and(eq(gameSaves.id, saveId), eq(gameSaves.ownerId, subject)))
-    .limit(1))[0];
-
-  const existing = await find();
-  if (existing) {
-    if (existing.mode !== mode) return errorBody(c, 'COMMAND_ID_REUSED', 409);
-    return c.json(view(existing));
-  }
-  if ((await activeSaveCount(c)) >= ACTIVE_SAVE_CAP) return errorBody(c, 'SAVE_SLOT_REQUIRED', 422);
-
-  await db.insert(profiles).values({ id: subject, displayName: subject }).onConflictDoNothing();
-  await db.transaction(async tx => {
-    const state = createEmptyGameState(creationId);
-    const [inserted] = await tx.insert(gameSaves).values({
-      id: saveId,
-      ownerId: subject,
-      mode,
-      revision: 0n,
-      phase: 'BOOT',
-      summary: { creationId: body.creationId },
-      state: {},
-    }).onConflictDoNothing().returning();
-    if (inserted) {
-      const stored = await writeSaveState(tx, saveId, 0n, state);
-      await tx.update(gameSaves).set(stored).where(eq(gameSaves.id, saveId));
+  return db.transaction(async tx => {
+    await lockSaveSlots(tx, subject);
+    const [existing] = await tx
+      .select({ id: gameSaves.id, revision: gameSaves.revision, mode: gameSaves.mode, phase: gameSaves.phase, deletedAt: gameSaves.deletedAt })
+      .from(gameSaves).where(and(eq(gameSaves.id, saveId), eq(gameSaves.ownerId, subject))).limit(1);
+    if (existing) {
+      if (existing.deletedAt || existing.mode !== mode) return errorBody(c, 'COMMAND_ID_REUSED', 409);
+      return c.json(view(existing));
     }
-    });
-
-  // A concurrent identical request may have inserted first: both callers read the one row.
-  const saved = await find();
-  if (!saved || saved.mode !== mode) return errorBody(c, 'COMMAND_ID_REUSED', 409);
-  return c.json(view(saved));
+    if (await activeSaveCount(tx, subject) >= ACTIVE_SAVE_CAP) return errorBody(c, 'SAVE_SLOT_REQUIRED', 422);
+    const [inserted] = await tx.insert(gameSaves).values({
+      id: saveId, ownerId: subject, mode, revision: 0n, phase: 'BOOT',
+      summary: { creationId }, state: {},
+    }).onConflictDoNothing().returning();
+    if (!inserted) return errorBody(c, 'COMMAND_ID_REUSED', 409);
+    const stored = await writeSaveState(tx, saveId, 0n, createEmptyGameState(creationId));
+    await tx.update(gameSaves).set(stored).where(eq(gameSaves.id, saveId));
+    return c.json(view(inserted));
+  });
 }

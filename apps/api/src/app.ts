@@ -9,7 +9,7 @@ import { postGameCreation } from './game-creations.js';
 import { getCareer, getScreen } from './career-views.js';
 import { getSaveSummary, listSaves } from './saves.js';
 import { downloadFile, getFileMeta, listBackups, postBackup, postChronicleExport } from './private-files.js';
-import { postRestore, previewRestore } from './restores.js';
+import { getRestore, postRestore, previewRestore } from './restores.js';
 import { getSeasonJob, postSeasonJob } from './season-job-routes.js';
 import { getDeviceSaveCopy } from './device-save-copy.js';
 import { getDeviceBackupContent, listDeviceBackups, postDeviceBackup } from './device-backups.js';
@@ -127,6 +127,7 @@ export function createApp(options: CreateAppOptions = {}) {
   protectedRoutes.get('/files/:fileId/content', downloadFile);
   protectedRoutes.post('/restores/preview', previewRestore);
   protectedRoutes.post('/restores', postRestore);
+  protectedRoutes.get('/restores/:jobId', getRestore);
   app.route('/api', protectedRoutes);
 
   app.notFound(c => c.json({ code: 'NOT_FOUND' }, 404));

@@ -2,9 +2,9 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { and, eq } from 'drizzle-orm';
 import type { Context } from 'hono';
-import { gameSaves, privateFiles, profiles, readSaveState, writeSaveState } from '@playball/db';
+import { gameSaves, privateFiles, readSaveState, writeSaveState } from '@playball/db';
 import type { AppVariables } from './auth.js';
-import { ACTIVE_SAVE_CAP, activeSaveCount, ownerTag } from './game-creations.js';
+import { ACTIVE_SAVE_CAP, activeSaveCount, lockSaveSlots, ownerTag } from './game-creations.js';
 import { cleanId } from './private-files.js';
 import { readOwnedSave } from './save-state.js';
 
@@ -26,16 +26,23 @@ function sha256Hex(body: string): string {
   return createHash('sha256').update(body, 'utf8').digest('hex');
 }
 
-type BackupPayload = {
-  schemaVersion?: number;
-  kind?: string;
-  saveId?: string;
-  mode?: string;
-  revision?: string;
-  phase?: string;
-  summary?: unknown;
-  state?: unknown;
+const restoreSaveId = (subject: string, job: string) => `save_restore_${ownerTag(subject)}_${job}`;
+const isRecord = (v: unknown): v is Record<string, unknown> => v !== null && typeof v === 'object' && !Array.isArray(v);
+
+type BackupV1 = {
+  schemaVersion: 1; kind: 'BACKUP'; saveId: string; mode?: 'CLUB' | 'CAREER'; revision: string;
+  phase: string; summary: Record<string, unknown>; state: Record<string, unknown>;
 };
+
+/** Old v1 files may omit mode; no v1 writer omits actual game state. */
+function isBackupV1(v: Record<string, unknown>, source: string | null): v is BackupV1 {
+  return v.schemaVersion === 1 && v.kind === 'BACKUP' && typeof v.saveId === 'string' && !!v.saveId
+    && (source === null || v.saveId === source)
+    && (v.mode === undefined || v.mode === 'CLUB' || v.mode === 'CAREER')
+    && typeof v.revision === 'string' && /^(0|[1-9]\d{0,18})$/.test(v.revision)
+    && BigInt(v.revision) <= 9223372036854775807n
+    && typeof v.phase === 'string' && !!v.phase && isRecord(v.summary) && isRecord(v.state);
+}
 
 async function loadOwnedBackup(c: Context<{ Variables: AppVariables }>, backupId: string) {
   const db = c.get('db');
@@ -44,13 +51,16 @@ async function loadOwnedBackup(c: Context<{ Variables: AppVariables }>, backupId
   if (!row) return { missing: true as const };
   if (row.ownerId !== subject) return { forbidden: true as const };
   if (row.kind !== 'BACKUP' || row.status !== 'READY') return { missing: true as const };
-  if (sha256Hex(row.body) !== row.contentHash) return { corrupt: true as const };
-  let parsed: BackupPayload;
+  if (Buffer.byteLength(row.body, 'utf8') !== row.byteSize || sha256Hex(row.body) !== row.contentHash) return { corrupt: true as const };
+  let parsed: unknown;
   try {
-    parsed = JSON.parse(row.body) as BackupPayload;
+    parsed = JSON.parse(row.body);
   } catch {
     return { corrupt: true as const };
   }
+  if (!isRecord(parsed) || !Number.isSafeInteger(parsed.schemaVersion)) return { corrupt: true as const };
+  if (parsed.schemaVersion !== SUPPORTED_SCHEMA) return { row, unsupported: parsed.schemaVersion as number };
+  if (!isBackupV1(parsed, row.saveId)) return { corrupt: true as const };
   return { row, parsed };
 }
 
@@ -65,9 +75,9 @@ export async function previewRestore(c: Context<{ Variables: AppVariables }>) {
   if ('missing' in found) return errorBody(c, 'FILE_NOT_FOUND', 404);
   if ('corrupt' in found) return errorBody(c, 'BACKUP_INTEGRITY_ERROR', 400);
 
-  const schemaVersion = found.parsed.schemaVersion ?? 0;
+  const schemaVersion = 'unsupported' in found ? found.unsupported : found.parsed.schemaVersion;
   const supported = schemaVersion === SUPPORTED_SCHEMA;
-  const used = await activeSaveCount(c);
+  const used = await activeSaveCount(c.get('db'), c.get('subject'));
   const blockingReasons: string[] = [];
   if (!supported) blockingReasons.push('UNSUPPORTED_BACKUP_VERSION');
   if (used >= ACTIVE_SAVE_CAP) blockingReasons.push('SAVE_SLOT_REQUIRED');
@@ -80,8 +90,8 @@ export async function previewRestore(c: Context<{ Variables: AppVariables }>) {
     targetSlotAvailable: used < ACTIVE_SAVE_CAP,
     estimatedRows: 1,
     attachmentsStatus: 'NONE',
-    sourceSaveId: found.parsed.saveId ?? found.row.saveId,
-    sourceRevision: found.parsed.revision ?? null,
+    sourceSaveId: found.parsed?.saveId ?? found.row.saveId,
+    sourceRevision: found.parsed?.revision ?? null,
     blockingReasons,
   });
 }
@@ -106,73 +116,47 @@ export async function postRestore(c: Context<{ Variables: AppVariables }>) {
   if ('corrupt' in found) return errorBody(c, 'BACKUP_INTEGRITY_ERROR', 400);
   if (found.row.contentHash !== backupHash) return errorBody(c, 'BACKUP_INTEGRITY_ERROR', 400);
 
-  const schemaVersion = found.parsed.schemaVersion ?? 0;
-  if (schemaVersion !== SUPPORTED_SCHEMA) {
+  if ('unsupported' in found) {
     return errorBody(c, 'UNSUPPORTED_BACKUP_VERSION', 422);
   }
 
   const db = c.get('db');
   const subject = c.get('subject');
-  // Owner-scoped: another user's request id can never name this save.
-  const targetSaveId = `save_restore_${ownerTag(subject)}_${restoreRequestId}`;
-
-  const existing = await readOwnedSave(db, subject, targetSaveId);
-  if (existing) {
-    // The same request id must mean the same restore.
-    if ((existing.state as { restoredFromBackupId?: string } | null)?.restoredFromBackupId !== backupId) return errorBody(c, 'REQUEST_ID_CONFLICT', 400);
-    return c.json({
-      restoreRequestId,
-      status: 'ACTIVATED',
-      targetSaveId: existing.id,
-      sourceBackupId: backupId,
-    });
-  }
-
-  const used = await activeSaveCount(c);
-  if (used >= ACTIVE_SAVE_CAP) return errorBody(c, 'SAVE_SLOT_REQUIRED', 422);
-
-  await db.insert(profiles).values({ id: subject, displayName: subject }).onConflictDoNothing();
-
-  const phase = typeof found.parsed.phase === 'string' ? found.parsed.phase : 'BOOT';
-  const rawRevision = found.parsed.revision ?? '0';
-  if (typeof rawRevision !== 'string' || !/^\d{1,18}$/.test(rawRevision)) return errorBody(c, 'BACKUP_INTEGRITY_ERROR', 400);
-  const revision = BigInt(rawRevision);
-  // Backups made before the mode field existed restore as career saves.
-  const mode = found.parsed.mode === 'CLUB' ? 'CLUB' : 'CAREER';
-  const summary =
-    found.parsed.summary && typeof found.parsed.summary === 'object'
-      ? { ...(found.parsed.summary as Record<string, unknown>), restoredFrom: backupId, displayName }
-      : { restoredFrom: backupId, displayName };
-  const state =
-    found.parsed.state && typeof found.parsed.state === 'object'
-      ? { ...(found.parsed.state as Record<string, unknown>), restoredFromBackupId: backupId, restoreRequestId }
-      : { schemaVersion: 1, restoredFromBackupId: backupId, restoreRequestId };
-
-  const activated = await db.transaction(async tx => {
-    const [inserted] = await tx.insert(gameSaves).values({
-      id: targetSaveId, ownerId: subject, mode, revision, phase, summary, state: {},
-    }).onConflictDoNothing().returning();
-    if (inserted) {
-      const stored = await writeSaveState(tx, targetSaveId, revision, state);
-      await tx.update(gameSaves).set(stored).where(eq(gameSaves.id, targetSaveId));
-      return 'CREATED';
+  const targetSaveId = restoreSaveId(subject, restoreRequestId);
+  const snapshot = found.parsed;
+  const revision = BigInt(snapshot.revision);
+  return db.transaction(async tx => {
+    await lockSaveSlots(tx, subject);
+    // Replaying a committed job must still work when that restore used the last slot.
+    const [existing] = await tx.select().from(gameSaves)
+      .where(and(eq(gameSaves.id, targetSaveId), eq(gameSaves.ownerId, subject))).limit(1).for('share');
+    const receipt = { restoreRequestId, status: 'ACTIVATED', targetSaveId, sourceBackupId: backupId };
+    if (existing) {
+      if (existing.deletedAt) return errorBody(c, 'REQUEST_ID_CONFLICT', 400);
+      const state = await readSaveState(tx, existing.id, existing.revision, existing.state, existing.stateFormat);
+      if (!isRecord(state) || state.restoredFromBackupId !== backupId) return errorBody(c, 'REQUEST_ID_CONFLICT', 400);
+      return c.json(receipt);
     }
-    const [won] = await tx.select().from(gameSaves)
-      .where(and(eq(gameSaves.id, targetSaveId), eq(gameSaves.ownerId, subject)))
-      .limit(1).for('share');
-    if (!won || won.deletedAt) return 'CONFLICT';
-    const restored = await readSaveState(tx, won.id, won.revision, won.state, won.stateFormat) as { restoredFromBackupId?: string };
-    return restored?.restoredFromBackupId === backupId ? 'REPLAY' : 'CONFLICT';
+    if (await activeSaveCount(tx, subject) >= ACTIVE_SAVE_CAP) return errorBody(c, 'SAVE_SLOT_REQUIRED', 422);
+    const [inserted] = await tx.insert(gameSaves).values({
+      id: targetSaveId, ownerId: subject, mode: snapshot.mode ?? 'CAREER',
+      revision, phase: snapshot.phase, summary: { ...snapshot.summary, restoredFrom: backupId, displayName }, state: {},
+    }).onConflictDoNothing().returning();
+    if (!inserted) return errorBody(c, 'REQUEST_ID_CONFLICT', 400);
+    const stored = await writeSaveState(tx, targetSaveId, revision, { ...snapshot.state, restoredFromBackupId: backupId, restoreRequestId });
+    await tx.update(gameSaves).set(stored).where(eq(gameSaves.id, targetSaveId));
+    return c.json({ ...receipt, revision: snapshot.revision, phase: snapshot.phase, nonce: randomUUID() }, 201);
   });
-  if (activated === 'CONFLICT') return errorBody(c, 'REQUEST_ID_CONFLICT', 400);
+}
 
-  return c.json({
-    restoreRequestId,
-    status: 'ACTIVATED',
-    targetSaveId,
-    sourceBackupId: backupId,
-    revision: revision.toString(),
-    phase,
-    nonce: randomUUID(),
-  }, activated === 'CREATED' ? 201 : 200);
+/** POST is synchronous: only a committed activation can be recovered. */
+export async function getRestore(c: Context<{ Variables: AppVariables }>) {
+  const restoreRequestId = cleanId(c.req.param('jobId'));
+  if (!restoreRequestId) return errorBody(c, 'INVALID_REQUEST', 400);
+  const subject = c.get('subject');
+  const row = await readOwnedSave(c.get('db'), subject, restoreSaveId(subject, restoreRequestId));
+  if (!row || !isRecord(row.state) || row.state.restoreRequestId !== restoreRequestId || typeof row.state.restoredFromBackupId !== 'string') {
+    return errorBody(c, 'RESTORE_NOT_FOUND', 404);
+  }
+  return c.json({ restoreRequestId, status: 'ACTIVATED', targetSaveId: row.id, sourceBackupId: row.state.restoredFromBackupId });
 }
