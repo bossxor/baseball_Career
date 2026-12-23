@@ -1,7 +1,8 @@
 import type { Difficulty } from '@playball/rules';
 import type { KboClubGame } from './kbo-club-game.js';
 import { createKboClubGame } from './kbo-club-game.js';
-import { advanceKboClubGame, startKboClubSeason } from './kbo-club-progress.js';
+import { applyKboClubCommand } from './kbo-club-command.js';
+import { currentClubTournament, dueClubTournament } from './kbo-club-tournament.js';
 
 /** 73: the twelve planned runs. A row here is not a passing balance result. */
 export const CLUB_LONG_RUN_PLAN = [
@@ -45,7 +46,7 @@ export function openClubLongRun(input: { runId: string; seed: string; clubId: st
   if (!IDS.has(input.runId)) fail('UNKNOWN_LONG_RUN');
   if (input.runId !== 'L04') fail('LONG_RUN_NOT_WIRED');
   if (typeof input.seed !== 'string' || input.seed.length < 1 || input.seed.length > 64) fail('INVALID_KBO_CLUB_GAME');
-  const game = createKboClubGame({ worldKey: 'kbo-club-long-l04', seed: input.seed, clubId: input.clubId, difficulty: input.difficulty });
+  const game = createKboClubGame({ worldKey: 'kbo-club-long-l04', seed: input.seed, clubId: input.clubId, difficulty: input.difficulty, calendarVersion: 'calendar-2' });
   return {
     schemaVersion: 1, runId: 'L04', seed: input.seed, clubId: input.clubId, difficulty: input.difficulty,
     seasonsTarget: 50, seasonsClosed: 0, gamesPlayed: 0, report: 'RUNNING', balance: 'INCONCLUSIVE', game,
@@ -56,16 +57,23 @@ export function openClubLongRun(input: { runId: string; seed: string; clubId: st
 export function stepClubLongRun(source: ClubLongCheckpoint, maxDays: number): ClubLongCheckpoint {
   if (source.schemaVersion !== 1 || source.balance !== 'INCONCLUSIVE') fail('LONG_RUN_NOT_JUDGED');
   if (!Number.isSafeInteger(maxDays) || maxDays < 0 || maxDays > 7) fail('INVALID_ADVANCE_DAYS');
-  const next = structuredClone(source);
-  if (maxDays === 0) return next;
-  let game = next.game;
-  if (game.phase === 'PRESEASON_SETUP') game = startKboClubSeason(game, game.revision);
-  if (game.phase === 'SEASON_PROGRESS') game = advanceKboClubGame(game, game.revision, maxDays).game;
-  next.game = game;
-  next.gamesPlayed = Object.keys(game.records.games).length;
-  next.report = 'RUNNING';
-  next.balance = 'INCONCLUSIVE';
-  return next;
+  if (maxDays === 0 || source.seasonsClosed >= source.seasonsTarget) return structuredClone(source);
+  let game = source.game;
+  const apply = (type:string,payload:Record<string,unknown>={}) => {game=applyKboClubCommand(game,{type,payload});};
+  // Each transition uses the same commands as a manager, including actual international games.
+  const active=currentClubTournament(game), due=dueClubTournament(game);
+  if(active)apply('CLUB_NATIONAL_ADVANCE',{revision:game.revision});
+  else if(due)apply('CLUB_NATIONAL',{type:due});
+  else if(game.phase==='PRESEASON_SETUP'){
+    apply('CLUB_START');
+    if(!dueClubTournament(game))apply('CLUB_ADVANCE',{maxDays});
+  }else if(game.phase==='SEASON_PROGRESS')apply('CLUB_ADVANCE',{maxDays});
+  else if(game.phase==='POSTSEASON_PROGRESS')apply('CLUB_POSTSEASON_ADVANCE');
+  else if(!game.postseason)apply('CLUB_POSTSEASON_START');
+  else if(!game.seasonClose)apply('CLUB_SEASON_CLOSE');
+  else apply('CLUB_NEXT');
+  const seasonsClosed=(game.seasons?.length??0)+(game.seasonClose?1:0),gamesPlayed=Object.keys(game.records.games).length;
+  return {...source,game,seasonsClosed,gamesPlayed,report:seasonsClosed>=source.seasonsTarget?'INCONCLUSIVE':'RUNNING',balance:'INCONCLUSIVE'};
 }
 
 export function encodeClubLongCheckpoint(source: ClubLongCheckpoint): string {
