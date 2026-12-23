@@ -55,6 +55,8 @@ export interface ClubScreen {
   screenId: ClubScreenId;
   title: string;
   lines: readonly { label: string; value: string; playerKey?: string }[];
+  saveRevision?: string;
+  rosterExchange?: { gameRevision: number; locked: boolean; eligible: Readonly<Record<string, readonly string[]>> };
   links: readonly { screenId: ClubScreenId; label: string }[];
   commands: readonly { id: string; label: string; type: string; payload: Record<string, unknown> }[];
 }

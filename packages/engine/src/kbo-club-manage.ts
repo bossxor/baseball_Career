@@ -12,12 +12,43 @@ import type { KboFreeAgentPool } from './kbo-free-agents.js';
 
 const assertRevision = (g: KboClubGame, expected: number) => { if (g.schemaVersion !== 1 || g.revision !== expected) throw new RangeError('CLUB_GAME_REVISION_CHANGED'); };
 
+/** The same phase gate and roster validator are used for both the read-only picker and the write. */
+function firstTeamLocked(game: KboClubGame): boolean {
+  return game.phase === 'SEASON_REVIEW' || (game.phase === 'SEASON_PROGRESS' && !!game.progress?.pendingGame)
+    || (game.phase === 'POSTSEASON_PROGRESS' && !!game.postseasonProgress?.pendingGame);
+}
+
+export function clubRosterExchange(game: KboClubGame) {
+  const locked = firstTeamLocked(game);
+  const eligible: Record<string, string[]> = {};
+  if (!locked) {
+    const club = game.world.clubs.find(c => c.id === game.userClubId)!;
+    const reserve = club.roster.filter(key => !club.firstTeam.includes(key));
+    for (const down of club.firstTeam) {
+      const peers = reserve.filter(up => {
+        const candidate = { ...club, firstTeam: club.firstTeam.map(key => key === down ? up : key) };
+        const world = { ...game.world, clubs: [candidate] };
+        return !kboClubRosterIssues({ ...game, world }).some(issue => issue !== 'FIRST_TEAM_INJURED');
+      });
+      if (peers.length) eligible[down] = peers;
+    }
+  }
+  return { gameRevision: game.revision, locked, eligible };
+}
+
+export function exchangeKboClubPlayers(game: KboClubGame, revision: number, down: string, up: string) {
+  assertRevision(game, revision);
+  const club = game.world.clubs.find(c => c.id === game.userClubId)!;
+  if (!club.firstTeam.includes(down) || club.firstTeam.includes(up) || !club.roster.includes(up)) throw new RangeError('INVALID_CLUB_FIRST_TEAM');
+  return setKboClubFirstTeam(game, revision, club.firstTeam.map(key => key === down ? up : key));
+}
+
 /** S14 승강: the manager sets the 28-man first team from my club's roster. Structure must hold (28, pitchers 10..15, two catchers,
  * every fielding position); injured players may stay on it. Only between games (preseason or no pending game). A stored lineup
  * that no longer fits is dropped, never silently changed. */
 export function setKboClubFirstTeam(source: KboClubGame, expectedRevision: number, firstTeam: readonly string[]): KboClubGame {
   assertRevision(source, expectedRevision);
-  if (source.phase === 'SEASON_REVIEW' || (source.phase === 'SEASON_PROGRESS' && source.progress?.pendingGame)) throw new RangeError('CLUB_FIRST_TEAM_LOCKED');
+  if (firstTeamLocked(source)) throw new RangeError('CLUB_FIRST_TEAM_LOCKED');
   const game = structuredClone(source), club = game.world.clubs.find(c => c.id === game.userClubId)!;
   if (firstTeam.length !== KBO_ROSTER_LIMITS.firstTeam || new Set(firstTeam).size !== firstTeam.length || firstTeam.some(k => !club.roster.includes(k))) throw new RangeError('INVALID_CLUB_FIRST_TEAM');
   club.firstTeam = [...firstTeam].sort();

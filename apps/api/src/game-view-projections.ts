@@ -29,10 +29,10 @@ export function gameCareerView(id:string, state:UiShellState, revision:string) {
 export function gameScreenView(id:string, state:UiShellState, revision:string, screenId:string, query:Record<string,string>={}) {
     if ((CLUB_SCREEN_IDS as readonly string[]).includes(screenId)) {
       const { playerKey, gameKey } = query;
-      return clubScreenOf(state, screenId, {
+      return { ...clubScreenOf(state, screenId, {
         ...(playerKey ? { playerKey } : {}),
         ...(gameKey ? { gameKey } : {}),
-      });
+      }), saveRevision: revision };
     }
     if ((RETRY_SCREEN_IDS as readonly string[]).includes(screenId)) return retryScreenOf(state, screenId);
     if ((US_RETURN_SCREEN_IDS as readonly string[]).includes(screenId)) return usReturnScreen(state, screenId);

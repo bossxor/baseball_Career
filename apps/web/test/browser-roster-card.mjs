@@ -65,8 +65,27 @@ try {
       await page.getByText('조건에 맞는 선수가 없습니다.').waitFor();
       await page.getByRole('button',{name:'검색 조건 지우기'}).click();
       assert.equal(await links.count(),50);
+      await page.getByText('1·2군 승강',{exact:true}).click();
+      const down = page.getByRole('combobox',{name:'2군으로 내릴 선수'});
+      const up = page.getByRole('combobox',{name:'1군으로 올릴 선수'});
+      assert.ok(await up.isDisabled());
+      await down.selectOption({index:1});await up.selectOption({index:1});
+      const downKey=await down.inputValue(), upKey=await up.inputValue();
+      assert.equal(await fits(),true);
+      await page.getByRole('button',{name:'변경 취소'}).click();
+      assert.equal(await down.inputValue(),'');
+      const tierOf=key=>page.locator('a[data-player-key]').evaluateAll((els,k)=>els.find(e=>e.dataset.playerKey===k)?.firstElementChild?.textContent,key);
+      assert.equal(await tierOf(downKey),'1군');assert.equal(await tierOf(upKey),'2군');
+      await down.selectOption(downKey);await up.selectOption(upKey);
+      await page.getByRole('button',{name:'승강 확정'}).focus();await page.keyboard.press('Enter');
+      await page.getByText(/승강을 저장했습니다/).waitFor();
+      assert.equal(await down.inputValue(),'');
+      assert.equal(await tierOf(downKey),'2군');assert.equal(await tierOf(upKey),'1군');
+      await page.reload();await links.first().waitFor();
+      assert.equal(await tierOf(downKey),'2군');assert.equal(await tierOf(upKey),'1군');
+      assert.equal(await page.locator('a[data-player-key]').filter({has:page.getByText('1군',{exact:true})}).count(),28);
       assert.deepEqual(errors,[]);assert.deepEqual(blocked,[]);
-      console.log('PASS',width,'200% roster, filters, keyboard identity/return, persisted reload, missing-player recovery');
+      console.log('PASS',width,'200% roster, filters, keyboard identity/return, persisted reload, missing-player recovery, cancel/confirm promotion, reload and 28-player roster');
     } finally { await context.close(); }
   }
 } finally {if(browser) await browser.close();server.close();}

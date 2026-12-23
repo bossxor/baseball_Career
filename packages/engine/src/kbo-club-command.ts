@@ -9,7 +9,7 @@ import { startNextKboClubSeason } from './kbo-club-year.js';
 import { clubInternationalWindows, clubMilitaryWatch, clubStrategyReport, enlistClubMilitary, returnClubMilitary } from './kbo-club-labels.js';
 import { saveClubNationalRoster, type NationalEvent } from './kbo-club-national.js';
 import {
-  autoClubBullpen, kboClubFreeAgents, planKboClubOffers, planKboClubRoster, setKboClubBullpen, setKboClubFirstTeam,
+  clubRosterExchange, exchangeKboClubPlayers, autoClubBullpen, kboClubFreeAgents, planKboClubOffers, planKboClubRoster, setKboClubBullpen, setKboClubFirstTeam,
 } from './kbo-club-manage.js';
 import type { BullpenRole, ClubOffer, ClubRosterAction } from './kbo-club-manage.js';
 
@@ -25,6 +25,7 @@ export interface ClubScreenView {
   lines: ClubScreenLine[];
   links: { screenId: ClubScreenId; label: string }[];
   commands: ClubScreenCommand[];
+  rosterExchange?: ReturnType<typeof clubRosterExchange>;
 }
 
 const TITLES: Record<ClubScreenId, string> = {
@@ -72,7 +73,7 @@ export function kboClubScreen(game: KboClubGame, screenId: string, query: { play
       commands.push({ id: `release-${player.playerKey}`, label: `${player.name} 방출`, type: 'CLUB_ROSTER', payload: { actions: [{ playerKey: player.playerKey, action: 'RELEASE' }] } });
     }
   }
-  return { screenId, title: TITLES[screenId], lines: linesFor(game, home, screenId, query), links, commands };
+  return { screenId, title: TITLES[screenId], lines: linesFor(game, home, screenId, query), links, commands, ...(screenId === 'S14' ? { rosterExchange: clubRosterExchange(game) } : {}) };
 }
 
 function linesFor(game: KboClubGame, home: ReturnType<typeof kboClubHome>, screenId: ClubScreenId, query: { playerKey?: string; gameKey?: string }): ClubScreenLine[] {
@@ -163,7 +164,12 @@ export function applyKboClubCommand(game: KboClubGame | null, command: { type: s
     fail('INVALID_CLUB_LINEUP');
   }
   if (command.type === 'CLUB_FIRST_TEAM') {
-    const keys = (command.payload as { playerKeys?: unknown } | null)?.playerKeys;
+    const body = command.payload as { playerKeys?: unknown; demote?: unknown; promote?: unknown; gameRevision?: unknown } | null;
+    if (body && typeof body === 'object' && ('demote' in body || 'promote' in body)) {
+      if (typeof body.demote !== 'string' || typeof body.promote !== 'string' || typeof body.gameRevision !== 'number' || 'playerKeys' in body) fail('INVALID_CLUB_FIRST_TEAM');
+      return exchangeKboClubPlayers(game, body.gameRevision, body.demote, body.promote);
+    }
+    const keys = body?.playerKeys;
     if (!Array.isArray(keys) || !keys.every((key): key is string => typeof key === 'string')) fail('INVALID_CLUB_FIRST_TEAM');
     return setKboClubFirstTeam(game, revision, keys);
   }

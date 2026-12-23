@@ -69,3 +69,12 @@
 .club-roster a { color: var(--ink); display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px; text-decoration: none; }
 .club-roster a:hover, .club-roster a:focus-visible { background: var(--surface-raised); }
 .roster-tier { font-size: .85rem; color: var(--accent); font-weight: 750; }
+
+.roster-exchange-fields, .roster-exchange label, .roster-exchange-review { display: grid; gap: 8px; min-width: 0; }
+.roster-exchange summary { cursor: pointer; min-height: 44px; padding-block: 9px; font-weight: 750; }
+.roster-exchange select { width: 100%; min-width: 0; min-height: 44px; font: inherit; color: inherit; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+.roster-exchange-review { background: var(--surface-raised); border-inline-start: 3px solid var(--accent); padding: 10px; }
+@media (max-width: 799px) {
+  .club-play[data-screen="S14"] .club-workbench { display: contents; }
+  .club-play[data-screen="S14"] .roster-exchange { order: -1; }
+}

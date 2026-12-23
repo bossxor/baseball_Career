@@ -219,7 +219,10 @@ export function createHttpApi(opts: HttpApiOptions): PlayballApi {
       if (query.playerKey) params.set('playerKey', query.playerKey);
       if (query.gameKey) params.set('gameKey', query.gameKey);
       const suffix = params.size ? `?${params}` : '';
-      return req(`/api/saves/${encodeURIComponent(saveId)}/screens/${screenId}${suffix}`, { headers: await headers(false) }) as Promise<ClubScreen>;
+      const view = await req(`/api/saves/${encodeURIComponent(saveId)}/screens/${screenId}${suffix}`, { headers: await headers(false) }) as ClubScreen;
+      const rev = Number(view.saveRevision);
+      if (Number.isSafeInteger(rev) && rev >= 0) revisions.set(saveId, Math.max(revisions.get(saveId) ?? 0, rev));
+      return view;
     },
     async clubCommand(saveId: string, commandId: string, type: string, payload: Record<string, unknown>): Promise<ClubScreen> {
       await command(saveId, commandId, type, payload,true);

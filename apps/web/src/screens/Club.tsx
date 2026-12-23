@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { ABILITY_LABELS } from '@playball/rules';
+import { RosterExchange } from './RosterExchange.js';
 import { ClubRoster, allRoster } from './ClubRoster.js';
 import { Button, GameHeader, isBusy } from '../ui.js';
 import type { ScreenState } from '../screen-states.js';
@@ -72,6 +73,7 @@ export function ClubView({
         <div className="play-area club-play-area">
           {home || screenId === 'S14' || screenId === 'S16' ? board : null}
           <aside className="club-workbench">
+            {screenId === 'S14' && view.rosterExchange && <RosterExchange exchange={view.rosterExchange} lines={view.lines} disabled={state !== 'ready'} onCommand={onCommand} />}
             {home ? commands : null}
             {view.links.length ? <nav className="play-area-panel" aria-labelledby="club-links-title">
               <h2 id="club-links-title">구단 메뉴</h2>
