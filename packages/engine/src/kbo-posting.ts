@@ -33,7 +33,7 @@ export interface KboPostingReturnRights {
 }
 export interface KboPostingWindow {
  postingId:string;seasonKey:string;requestedRevision:number;clubId:string;status:'REQUESTED'|'DEFERRED'|'APPROVED'|'EXPIRED'|'REJECTED'|'SIGNED';
- approvalScore?:number;decision?:'APPROVED'|'DEFERRED';offers?:readonly KboPostingOffer[];issuedWorldDay?:number;expiresWorldDay?:number;negotiationDay?:number;
+ approvalScore?:number;decision?:'APPROVED'|'DEFERRED';offers?:readonly KboPostingOffer[];issuedWorldDay?:number;expiresWorldDay?:number;negotiationDay?:number;offerRatingVersion?:2;
  signedOfferKey?:string;compensationWon?:number;returnRights?:KboPostingReturnRights;sealedPlayer?:DevelopmentPlayer;sealedContract?:KboInitialContract;sealedRepertoire?:Repertoire;
 }
 
@@ -125,9 +125,12 @@ export function resolveKboPostingEvent(c:KboCareer,revision:number,input:{eventK
  const next={...c,events:c.events.map(x=>x.eventKey===e.eventKey?picked.event:x)};next.revision++;return {career:next,navigation:null};
 }
 
-function buildOffers(c:KboCareer,postingId:string):KboPostingOffer[] {
+function buildOffers(c:KboCareer,postingId:string,offerRatingVersion:2|undefined):KboPostingOffer[] {
  const p=performance(c);if(p.player.age>=45)return [];
- const years=usMlbOfferYears(p.player.age+1),value=usMajorContractValue(p.player,p.bat,p.pit),kind:KboPostingOfferKind|null=p.ovr>=75?'MLB':p.ovr>=65?'MILB':null;if(!kind)return [];
+ // A legacy open window must reproduce the exact terms previously offered on sign/reload.
+ if(offerRatingVersion!==undefined&&offerRatingVersion!==2)throw new RangeError('KBO_POSTING_OFFER_CHANGED');
+ const eligibilityScore=offerRatingVersion===2?p.role:p.ovr;
+ const years=usMlbOfferYears(p.player.age+1),value=usMajorContractValue(p.player,p.bat,p.pit),kind:KboPostingOfferKind|null=eligibilityScore>=75?'MLB':eligibilityScore>=65?'MILB':null;if(!kind)return [];
  let rng=createWorldStream(c.world.seed,JSON.stringify(['kbo-posting-offers',postingId]),'roster');const pool=[...KBO_US_ORGANIZATIONS],offers:KboPostingOffer[]=[];
  const countDraw=nextInteger(rng,4);rng=countDraw.state;const count=Math.min(3,countDraw.value);if(!count)return [];
  while(pool.length&&offers.length<count){const pick=nextInteger(rng,pool.length);rng=pick.state;const org=pool.splice(pick.value,1)[0]!;
@@ -139,7 +142,7 @@ function buildOffers(c:KboCareer,postingId:string):KboPostingOffer[] {
 export function openKboPostingOffers(c:KboCareer,revision:number,issuedWorldDay:number):KboCareer {
  assertKboCareerRevision(c,revision);offseason(c);const open=current(c);if(!open||open.status!=='APPROVED'||open.offers)throw new RangeError('KBO_POSTING_OFFERS_NOT_AVAILABLE');
  if(!Number.isSafeInteger(issuedWorldDay)||issuedWorldDay<0)throw new RangeError('INVALID_KBO_POSTING_DAY');
- const next=structuredClone(c),w=next.posting!.windows.find(x=>x.postingId===open.postingId)!;w.offers=buildOffers(c,open.postingId);w.issuedWorldDay=issuedWorldDay;w.expiresWorldDay=issuedWorldDay+KBO_POSTING_WINDOW_DAYS;
+ const next=structuredClone(c),w=next.posting!.windows.find(x=>x.postingId===open.postingId)!;w.offerRatingVersion=2;w.offers=buildOffers(c,open.postingId,w.offerRatingVersion);w.issuedWorldDay=issuedWorldDay;w.expiresWorldDay=issuedWorldDay+KBO_POSTING_WINDOW_DAYS;
  const e63=next.events.find(e=>e.definitionId==='E63'&&e.status==='OPEN'&&e.evidence.fields.postingWindowId===open.postingId&&e.postingDecision==='APPROVED');
  if(e63){const ctx={worldKey:next.world.worldKey,seasonKey:next.world.seasonKey,worldDay:e63.occurredWorldDay,eligibleCommands:e63.offeredChoices};const closed=completeBlockingEvent(e63,e63.version,{sourceEvidenceKey:e63.evidenceKey,receiptKey:JSON.stringify(['kbo-posting-offers',open.postingId]),command:'OPEN_POSTING_OFFERS'},ctx);next.events=next.events.map(e=>e.eventKey===e63.eventKey?closed:e);}
  const e64=postingEvent(next,'E64',open.postingId,'OFFERS');if(!next.events.some(e=>e.eventKey===e64.eventKey))next.events=[...next.events,e64];
@@ -189,7 +192,7 @@ export function acceptKboPostingOffer(c:KboCareer,revision:number,offerKey:strin
  assertKboCareerRevision(c,revision);offseason(c);const open=current(c);if(!open||open.status!=='APPROVED'||!open.offers||open.issuedWorldDay===undefined||open.expiresWorldDay===undefined)throw new RangeError('KBO_POSTING_OFFERS_NOT_AVAILABLE');
  if(!Number.isSafeInteger(worldDay)||worldDay<(open.negotiationDay??open.issuedWorldDay)||worldDay>=open.expiresWorldDay)throw new RangeError('KBO_POSTING_OFFER_EXPIRED');
  const offer=open.offers.find(o=>o.offerKey===offerKey);if(!offer)throw new RangeError('KBO_POSTING_OFFER_NOT_FOUND');
- const expected=buildOffers(c,open.postingId).find(o=>o.offerKey===offerKey);if(!expected||JSON.stringify(expected)!==JSON.stringify(offer))throw new RangeError('KBO_POSTING_OFFER_CHANGED');
+ const expected=buildOffers(c,open.postingId,open.offerRatingVersion).find(o=>o.offerKey===offerKey);if(!expected||JSON.stringify(expected)!==JSON.stringify(offer))throw new RangeError('KBO_POSTING_OFFER_CHANGED');
  const contract=activeContract(c),player=c.world.players[c.protagonistKey]!,compensationWon=kboPostingFeeWon(offer);
  const next=structuredClone(c),club=next.world.clubs.find(x=>x.id===c.protagonistClubId)!;if(!club.roster.includes(c.protagonistKey))throw new RangeError('KBO_POSTING_ROSTER_CHANGED');
  const returnRights:KboPostingReturnRights={holderClubId:c.protagonistClubId,territory:'KR',sourceType:'POSTING',seasonKey:c.world.seasonKey,contractKey:contract.contractKey,annualSalaryWon:contract.annualSalaryWon,years:contract.years,snapshotRevision:revision};

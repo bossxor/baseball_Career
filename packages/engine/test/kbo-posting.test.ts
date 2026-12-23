@@ -83,3 +83,45 @@ test('E62 invite can request or ACK, and E64 remain keeps the contract',()=>{
  const accepted=resolveKboPostingOfferEvent(signedPath,signedPath.revision,{eventKey:card.eventKey,eventVersion:card.version,command:'ACCEPT_CAREER_OFFER',offerKey:offer.offerKey,worldDay:1});
  assert.equal(accepted.posting!.windows[0]!.status,'SIGNED');assert.equal(accepted.events.find(e=>e.eventKey===card.eventKey)!.resolution?.command,'ACCEPT_CAREER_OFFER');
 });
+
+function catcherPosting(abilities:readonly number[]):KboCareer{
+ const c=postingCareer(),p=c.world.players[c.protagonistKey]!;
+ assert.equal(p.position,'C');
+ p.abilities=Object.fromEntries(['CONTACT','POWER','DISCIPLINE','DEFENSE','RUNNING','CLUTCH'].map((name,i)=>[name,abilities[i]!*UNITS_PER_POINT]));
+ p.careerPeaks={...p.abilities};p.potential={...p.abilities};
+ const requested=requestKboPosting(c,c.revision);
+ const approved=resolveKboPostingClub(requested,requested.revision);
+ assert.equal(approved.posting?.windows[0]?.status,'APPROVED');
+ return openKboPostingOffers(approved,approved.revision,10);
+}
+
+test('posting tiers use the negotiated role rather than the six-axis salary rating',()=>{
+ for(const [abilities,expected] of [
+  [[70,70,70,90,70,70],'MLB'], // C 76, overall 73.33
+  [[80,80,80,50,80,80],'MILB'], // C 71, overall 75
+  [[75,75,75,75,75,75],'MLB'],
+  [[65,65,65,65,65,65],'MILB'],
+  [[70,70,70,50,70,70],null], // C 64, overall 66.67
+ ] as const){
+  const c=catcherPosting(abilities),offers=c.posting!.windows[0]!.offers!;
+  if(expected===null){assert.equal(offers.length,0);continue;}
+  assert.ok(offers.length);
+  assert.ok(offers.every(offer=>offer.kind===expected),`expected all ${expected}, got ${offers.map(o=>o.kind)}`);
+ }
+});
+
+
+test('a legacy posting reload can sign its actual previously issued MiLB terms without being upgraded to MLB',()=>{
+ const legacy=JSON.parse(JSON.stringify(catcherPosting([70,70,70,90,70,70]))) as KboCareer;
+ const window=legacy.posting!.windows[0]!,key=JSON.stringify(['kbo-posting-offer',window.postingId,'US13']);
+ assert.equal(window.offers![0]!.kind,'MLB');
+ // The old engine issued this precise 2040 fixture offer using overall 73.33, not catcher score 76.
+ delete window.offerRatingVersion;
+ window.offers=[{offerKey:key,organizationId:'US13',organizationName:'US Club 13',kind:'MILB',currency:'USD',years:3,
+  annualSalaryUsd:30_000,initialLevel:'AAA',nationalReleaseAllowed:true,militaryReturnOption:true}];
+ const signed=acceptKboPostingOffer(legacy,legacy.revision,key,10),committed=signed.posting!.windows[0]!;
+ assert.equal(committed.status,'SIGNED');
+ assert.deepEqual(committed.offers,window.offers);
+ assert.equal(committed.compensationWon,kboPostingFeeWon(window.offers[0]!));
+ assert.equal(legacy.posting!.windows[0]!.status,'APPROVED');
+});
