@@ -33,6 +33,16 @@ export function createLocalApi() {
 
   return {
     ...createHttpApi({ baseUrl: '', getToken: () => '', transport }),
+    supportsOfflineChronicle: true,
+    async exportChronicle(saveId: string): Promise<{ blob: Blob; fileName: string }> {
+      const response = await transport(`/api/saves/${encodeURIComponent(saveId)}/device-chronicle`, { method: 'GET' });
+      if (!response.ok) {
+        const body = await response.json() as { code?: string };
+        throw new ApiError(body.code ?? 'LOCAL_GAME_ERROR');
+      }
+      const { fileName, payload } = await response.json() as { fileName: string; payload: string };
+      return { fileName, blob: new Blob([payload], { type: 'application/json;charset=utf-8' }) };
+    },
     async copyFromAccount(baseUrl: string, token: string, saveId: string): Promise<void> {
       await accountRequest('/device-copy', baseUrl, token, saveId);
     },

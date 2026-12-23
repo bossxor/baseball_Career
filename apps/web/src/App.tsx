@@ -274,7 +274,7 @@ export function App({ api: injected, logo, onStorageSwitch, storageSwitchLabel, 
   }
   const chronicleDownload = (saveId: string) => {
     const exportChronicle = api.exportChronicle;
-    if (!exportChronicle || !online) return null;
+    if (!exportChronicle || (!online && !api.supportsOfflineChronicle)) return null;
     const key = `chronicle|${saveId}`;
     return <ChronicleDownload key={saveId} disabled={state !== 'ready'} read={async () => {
       const requestId = intents.of(key);

@@ -2,6 +2,7 @@ import { applyEngineCommand, type CommandBody, type SaveState } from '../../api/
 import { gameCareerView, gameScreenView } from '../../api/src/game-view-projections.js';
 import { createEmptyGameState } from '../../api/src/ui-shell.js';
 import { encodeStateParts, StateDecoder } from '../../../packages/db/src/state-codec.js';
+import { projectChronicle } from '../../api/src/chronicle-projection.js';
 import { readDeviceSaveCopy } from './device-save-copy.js';
 
 const tables = ['saves', 'states', 'receipts'];
@@ -165,7 +166,7 @@ async function handle(path: string, method: string, raw: string | undefined): Pr
       return [200, { saveId: id, revision: current?.revision ?? '0' }];
     });
   }
-  const match = /^\/api\/saves\/([^/]+)\/(career|screens\/[^/]+|commands)$/.exec(url.pathname);
+  const match = /^\/api\/saves\/([^/]+)\/(career|device-chronicle|screens\/[^/]+|commands)$/.exec(url.pathname);
   if (!match) return fail(404, 'NOT_FOUND');
   const id = decodeURIComponent(match[1]!);
   const endpoint = match[2]!;
@@ -174,6 +175,12 @@ async function handle(path: string, method: string, raw: string | undefined): Pr
     const saves = tx.objectStore('saves'), states = tx.objectStore('states');
     const save: Save | undefined = await request(saves.get(id));
     if (!save) return fail(404, 'SAVE_NOT_FOUND');
+    if (endpoint === 'device-chronicle') {
+      if (save.mode !== 'CAREER' || save.revision === '0') return fail(404, 'SAVE_NOT_FOUND');
+      return [200, projectChronicle(await readState(states, save), {
+        phase: save.phase, revision: save.revision, at: save.updatedAt,
+      })];
+    }
     if (endpoint === 'career') return [200, gameCareerView(id, await readState(states, save), save.revision)];
     if (endpoint.startsWith('screens/')) {
       return [200, gameScreenView(id, await readState(states, save), save.revision, endpoint.slice(8), Object.fromEntries(url.searchParams))];

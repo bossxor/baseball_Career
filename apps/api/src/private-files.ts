@@ -3,7 +3,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import { and, desc, eq } from 'drizzle-orm';
 import type { Context } from 'hono';
 import { privateFiles } from '@playball/db';
-import type { HighSchoolCareer, KboCareer, UsCareer } from '@playball/engine';
+import { projectChronicle, safeFileName } from './chronicle-projection.js';
 import { readOwnedSave } from './save-state.js';
 import type { AppVariables } from './auth.js';
 
@@ -31,19 +31,6 @@ function cleanName(value: unknown): string | undefined {
 
 function sha256Hex(body: string): string {
   return createHash('sha256').update(body, 'utf8').digest('hex');
-}
-
-function safeFileName(raw: string): string {
-  const cleaned = [...raw.normalize('NFC')]
-    .map(ch => {
-      const code = ch.codePointAt(0) ?? 0;
-      if (code < 32 || '\\/:*?"<>|'.includes(ch)) return '_';
-      return ch;
-    })
-    .join('')
-    .trim();
-  const base = cleaned.length ? cleaned.slice(0, 80) : 'backup';
-  return base.endsWith('.json') ? base : `${base}.json`;
 }
 
 async function loadOwnedSave(c: Context<{ Variables: AppVariables }>, saveId: string) {
@@ -147,15 +134,6 @@ export async function listBackups(c: Context<{ Variables: AppVariables }>) {
   return c.json({ items: ready.map(metaOf) });
 }
 
-type ChronicleState = {
-  career?: HighSchoolCareer | KboCareer | UsCareer;
-  ui?: {
-    protagonist?: { name?: string };
-    day?: number;
-    phase?: string;
-  };
-};
-
 /**
  * POST /api/saves/:id/exports/chronicle — 63 JSON export shell (not a game restore file).
  * Idempotent on owner+exportRequestId. Expires in 24h. No ownerSubject/email/secrets in body.
@@ -187,45 +165,11 @@ export async function postChronicleExport(c: Context<{ Variables: AppVariables }
     return c.json(metaOf(prior));
   }
 
-  const state = save.state as ChronicleState | null;
-  const career = state?.career;
-  const world = career?.world;
-  const playerKey = career && ('protagonistKey' in career ? career.protagonistKey : career.world?.protagonistKey);
-  const player = playerKey ? world?.players?.[playerKey] : undefined;
-  const playerName = player?.name?.trim() || state?.ui?.protagonist?.name?.trim() || '선수';
-  const seasonKey = world?.seasonKey;
-  let day = career ? 0 : state?.ui?.day ?? 0;
-  for (const game of Object.values(career?.records?.games ?? {})) {
-    if (game.scope.seasonKey === seasonKey) day = Math.max(day, game.worldDay);
-  }
-  const phase = career?.phaseContext?.phase ?? state?.ui?.phase ?? save.phase;
-  const momentRef = 'moment_1';
-  const exportDoc = {
-    exportSchemaVersion: 1,
-    presentationVersion: 1,
-    kind: 'CHRONICLE_JSON' as const,
-    notAGameBackup: true,
-    playerDisplayName: playerName,
-    scope: 'CAREER',
-    createdGameInstant: new Date().toISOString(),
-    moments: [
-      {
-        momentRef,
-        type: day === 0 ? 'CREATED' : 'PROGRESS',
-        gameInstant: new Date().toISOString(),
-        age: player?.age ?? null,
-        scope: 'CAREER',
-        rawStats: { day, phase, revision: save.revision.toString(), ...(seasonKey ? { seasonKey } : {}) },
-        publicEvidenceRef: momentRef,
-        userTitle: null,
-        userCaption: null,
-      },
-    ],
-  };
-  const payload = `${JSON.stringify(exportDoc)}\n`;
+  const { fileName, payload } = projectChronicle(save.state, {
+    phase: save.phase, revision: save.revision.toString(), at: new Date().toISOString(),
+  }, cleanName(body?.displayName));
   const contentHash = sha256Hex(payload);
   const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000);
-  const fileName = safeFileName(cleanName(body?.displayName) ?? `다시플레이볼_${playerName}_연대기`);
   const id = randomUUID();
   const [row] = await db
     .insert(privateFiles)
