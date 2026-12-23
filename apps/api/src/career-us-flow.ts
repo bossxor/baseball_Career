@@ -2,7 +2,7 @@ import * as engine from '@playball/engine';
 import {ABILITY_LABELS,abilityKeys,HITTER_TYPES,PITCHER_TYPES} from '@playball/rules';
 import {teamProgress} from './span-budget.js';
 import type {FlowCommand,FlowScreen} from './career-flow-screen.js';
-import {majorContractView} from './career-us-play-shell.js';
+import {majorContractView,usOffseasonGrowthReady} from './career-us-play-shell.js';
 import {proRestAdviceFlow} from './career-pro-events-shell.js';
 
 /** US road play loop. Commands are the existing owned CAREER_US_PLAY_* ones; availability is decided by engine previews/readiness, never by the client. */
@@ -124,6 +124,11 @@ export function usFlow(c:engine.UsCareer):FlowScreen{
  if(phase.phase==='POSTSEASON_PROGRESS')return out('포스트시즌',[cmd('post-advance','포스트시즌 진행','ADVANCE_POSTSEASON')]);
  if(phase.phase==='SEASON_REVIEW'){
   const t=engine.usYearTransitionReadiness(c);
+  if(usOffseasonGrowthReady(t))return out('시즌 성장 정산',[cmd('season-growth','이번 시즌 성장 정산','SETTLE_GROWTH')],'정규시즌과 포스트시즌 기록을 바탕으로 이번 시즌의 성장을 확정합니다.');
+  if(p.age===45&&t.blockers.includes('MAX_AGE_REACHED')&&engine.usOffseasonRetirementReady(c,t.blockers))return out('마지막 시즌 결산',[{
+   id:'retire-age-limit',label:'커리어 마무리 · 기록 보관',type:'CAREER_PRO_RETIRE_MAX_AGE',payload:{careerRevision:c.revision},
+   confirm:'45세 시즌이 끝났습니다. 커리어를 마무리하고 기록을 보관할까요?',
+  }],'다음 시즌으로 넘어가지 않습니다. 이번 시즌까지의 출장 기록과 수입은 보관됩니다.');
   let preview:ReturnType<typeof engine.usMilitaryPlanPreview>|undefined;try{preview=engine.usMilitaryPlanPreview(c);}catch{preview=undefined;}
   const planCommands=preview?.choices.map(choice=>military('military-'+choice.toLowerCase(),choice==='FREEZE'?'계약 동결 후 복무':'계약 종료 후 복무','PLAN',{choice},'이 병역 계획을 확정할까요?'))??[];
   if(t.ready)return out('시즌 종료',[...planCommands,cmd('next-minor-year','다음 시즌 시작','NEXT_MINOR_YEAR')],`다음 시즌: ${t.targetSeasonKey}`);

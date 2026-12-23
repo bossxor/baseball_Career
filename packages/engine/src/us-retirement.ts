@@ -19,11 +19,14 @@ export function assertUsRetirementState(c:UsCareer):void {
  const p=c.world.players[c.protagonistKey];
  if(!r||!p||r.receiptKey!==taskKey(c)||r.seasonKey!==c.world.seasonKey||r.age!==p.age||r.clubId!==c.protagonistOrganizationId||r.endedContractKey!==c.contract.contractKey||!['VOLUNTARY','MAX_AGE'].includes(r.reason)||r.reason==='MAX_AGE'&&r.age!==45||!Number.isSafeInteger(r.sourceRevision)||r.sourceRevision<1||r.sourceRevision>c.revision)throw new RangeError('INVALID_US_RETIREMENT');
 }
+// Shared display/command gate. The command additionally audits season and postseason receipts before writing.
+export function usOffseasonRetirementReady(c:UsCareer,blockers:ReturnType<typeof usYearTransitionReadiness>['blockers']):boolean {
+ // Retirement needs no next-season contract or permission to depart for another overseas season.
+ return !blockers.some(b=>!['MAX_AGE_REACHED','CONTRACT_DECISION_REQUIRED','MILITARY_PLAN_REQUIRED'].includes(b)&&!(b==='OPEN_EVENT'&&(hasOnlyUsMajorFaWindowEvent(c)||hasOnlyEmptyUsMinorMarketEvent(c))));
+}
 function ready(c:UsCareer):void {
  if(isUsMilitaryDischargeWithoutContract(c)){auditUsClosedDays(c);return;}
- const blockers=usYearTransitionReadiness(c).blockers;
- // Retirement needs no next-season contract or permission to depart for another overseas season.
- if(blockers.some(b=>!['MAX_AGE_REACHED','CONTRACT_DECISION_REQUIRED','MILITARY_PLAN_REQUIRED'].includes(b)&&!(b==='OPEN_EVENT'&&(hasOnlyUsMajorFaWindowEvent(c)||hasOnlyEmptyUsMinorMarketEvent(c)))))throw new RangeError('US_RETIREMENT_NOT_AVAILABLE');
+ if(!usOffseasonRetirementReady(c,usYearTransitionReadiness(c).blockers))throw new RangeError('US_RETIREMENT_NOT_AVAILABLE');
  auditUsClosedDays(c);auditUsCompletedPostseason(c);
 }
 function notice(c:UsCareer,id:'E36'|'E37'|'E69',revision:number){return createWorldEvent({definitionId:id,worldKey:c.world.worldKey,seasonKey:c.world.seasonKey,evidence:{version:1,type:eventDefinition(id).evidenceDomain,fields:{playerSimulationKey:c.protagonistKey,retirementTaskOrReceiptId:id==='E36'?retirementConfirmationId(taskKey(c),revision):taskKey(c)}},resume:{worldKey:c.world.worldKey,seasonKey:c.world.seasonKey,phase:c.phaseContext.phase==='SEASON_PROGRESS'?'SEASON_PROGRESS':'SEASON_REVIEW',competitionKey:null,registrationKey:c.protagonistOrganizationId,sourceRevision:revision},sourceSequence:c.events.length+1,worldDay:isUsMilitaryDischargeWithoutContract(c)?c.military.service!.cursor!.worldDay:Object.values(c.records.games).reduce((day,g)=>g.scope.seasonKey===c.world.seasonKey?Math.max(day,g.worldDay):day,c.season!.lastDay)});}

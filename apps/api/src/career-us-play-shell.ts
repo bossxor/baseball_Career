@@ -7,7 +7,7 @@ import type {AppliedCommand,CommandBody,SaveState} from './engine-command.js';
 const fields=new Map<string,readonly string[]>([
  ['ADVANCE_SPAN',['span']],['RESOLVE_CAMP',['eventKey','eventVersion','command','focus']],['CONFIRM_PRESEASON',[]],
  ['PUBLISH_SCHEDULE',[]],['START',[]],['ADVANCE',['maxDays']],['RESOLVE_HIDDEN',['eventKey','eventVersion','command']],
- ['RESOLVE_WINDOW',['eventKey','eventVersion','command']],['RESOLVE_LEVEL',['eventKey','eventVersion','command']],['OPTION_CHOICE',['reviewKey','choice']],['TRAIN',['choice']],['CHANGE_STYLE',['archetype']],
+ ['RESOLVE_WINDOW',['eventKey','eventVersion','command']],['RESOLVE_LEVEL',['eventKey','eventVersion','command']],['OPTION_CHOICE',['reviewKey','choice']],['TRAIN',['choice']],['CHANGE_STYLE',['archetype']],['SETTLE_GROWTH',[]],
  ['NEXT_MINOR_YEAR',[]],['OPEN_MINOR_MARKET',[]],['RESOLVE_MINOR_MARKET',['eventKey','eventVersion','command']],['ACCEPT_MINOR_OFFER',['offerKey']],
  ['CONFIGURE_LEAGUES',[]],['START_POSTSEASON',[]],['ADVANCE_POSTSEASON',[]],
  ['OPEN_MAJOR_FA_WINDOW',[]],['RESOLVE_MAJOR_FA_WINDOW',['eventKey','eventVersion','command']],
@@ -18,6 +18,10 @@ function domainError(error:unknown):never {fail(error instanceof Error&&/^[A-Z][
 function owner(state:SaveState):engine.UsCareer {
  if(!state.career||typeof state.career!=='object'||Array.isArray(state.career))fail('CAREER_NOT_FOUND');
  return state.career as engine.UsCareer;
+}
+// Growth uses official regular and postseason records; never turn an unmade training choice into a forfeit.
+export function usOffseasonGrowthReady(t:ReturnType<typeof engine.usYearTransitionReadiness>):boolean {
+ return t.blockers.includes('GROWTH_NOT_FINALIZED')&&t.blockers.every(b=>['GROWTH_NOT_FINALIZED','CONTRACT_DECISION_REQUIRED','MILITARY_PLAN_REQUIRED','MAX_AGE_REACHED'].includes(b));
 }
 function majorFunding(c:engine.UsCareer){
  return c.agents?.usSalaryOffers?.find(o=>o.fromSeasonKey===c.world.seasonKey)?.funding??c.inventory.clubs.map(club=>({organizationId:club.id,addedBudgetUsd:0}));
@@ -75,6 +79,10 @@ export function applyUsPlay(state:SaveState,command:CommandBody):AppliedCommand 
     const choice=string('choice');if(choice!=='STAY'&&choice!=='FA')fail('INVALID_PAYLOAD');
     next=engine.decideUsMinorOptionReview(c,revision,string('reviewKey'),choice);break;
    }
+   case 'SETTLE_GROWTH':
+    engine.assertUsCareerRevision(c,revision);engine.assertUsMilitaryPlayable(c);
+    if(!usOffseasonGrowthReady(engine.usYearTransitionReadiness(c)))fail('US_GROWTH_NOT_READY');
+    next=engine.settleUsSeasonGrowth(c,revision,false);break;
    case 'CONFIRM_PRESEASON':next=engine.confirmUsPreseasonPlan(c,revision);break;
    case 'PUBLISH_SCHEDULE':next=engine.publishUsSeasonSchedule(c,revision);break;
    case 'START':next=engine.startUsRegularSeason(c,revision);break;
