@@ -7,7 +7,7 @@ import {proRestAdviceFlow} from './career-pro-events-shell.js';
 
 /** US road play loop. Commands are the existing owned CAREER_US_PLAY_* ones; availability is decided by engine previews/readiness, never by the client. */
 export const isUs=(c:object):c is engine.UsCareer=>'protagonistOrganizationId' in c;
-const LABELS:Record<string,string>={ACK_EVENT:'확인하고 계속',OPEN_STYLE:'스타일 변경 열기',OPEN_TRAINING:'훈련 창 열기',DEFER_TRAINING:'나중에 하기',FORFEIT_TRAINING:'이번 시즌 훈련 포기',ACCEPT_PROMOTION:'승격 수락',DEFER_PROMOTION:'승격 보류',OPEN_TRAITS:'특성 확인'};
+const LABELS:Record<string,string>={ACK_EVENT:'확인하고 계속',OPEN_STYLE:'스타일 변경 열기',OPEN_TRAINING:'훈련 창 열기',DEFER_TRAINING:'나중에 하기',FORFEIT_TRAINING:'이번 시즌 훈련 포기',CONFIRM_PROMOTION:'승격 수락',DEFER_PROMOTION:'현재 레벨에서 다음 평가 기다리기',CONFIRM_CALLUP:'메이저리그 합류',CONFIRM_DEMOTION:'하위 레벨에서 다시 도전',OPEN_TRAITS:'특성 확인'};
 const UNSUPPORTED='이 단계는 아직 웹에서 지원하지 않습니다. 저장은 그대로 유지됩니다.';
 const BLOCKERS:Record<string,string>={SEASON_NOT_IN_REVIEW:'시즌 결산 전',POSTSEASON_NOT_COMPLETE:'포스트시즌 미완료',OPEN_EVENT:'확인할 사건',GROWTH_NOT_FINALIZED:'성장 정산 전',TRAINING_DECISION_REQUIRED:'연간 훈련 결정',PITCH_LEARNING_NOT_SETTLED:'구종 습득 정산',MILITARY_PLAN_REQUIRED:'병역 계획',MILITARY_SERVICE_ACTIVE:'병역 복무 중',MILITARY_RETURN_REQUIRED:'복귀 확인',MAX_AGE_REACHED:'최대 나이',CONTRACT_DECISION_REQUIRED:'계약 결정'};
 
@@ -91,7 +91,19 @@ export function usFlow(c:engine.UsCareer):FlowScreen{
   if(e&&phase.resume.phase==='SEASON_PROGRESS'){
    if(e.definitionId==='E43')return out('연간 훈련 창',choices(['OPEN_TRAINING','DEFER_TRAINING','FORFEIT_TRAINING']));
    if(e.definitionId==='E41')return out('시즌 중반 점검',choices(['OPEN_STYLE','ACK_EVENT']));
-   if(['E59','E60','E61'].includes(e.definitionId))return out('레벨 변경 제안',choices(['ACCEPT_PROMOTION','DEFER_PROMOTION','ACK_EVENT']));
+   if(e.definitionId==='E59'||e.definitionId==='E60'||e.definitionId==='E61'){
+    const review=c.season?.levelReviews?.at(-1);
+    if(review?.to)lines.push({label:'이동할 레벨',value:`${c.registration.level} → ${review.to}`});
+    if(e.definitionId==='E59')return out('마이너리그 승격 제안',choices(['CONFIRM_PROMOTION','DEFER_PROMOTION']));
+    if(e.definitionId==='E60')return out('메이저리그 콜업',choices(['CONFIRM_CALLUP']),'합류하면 메이저리그 명단에 등록됩니다. 첫 출장은 실제로 경기에 나설 때 기록됩니다.');
+    // Show the rights in place: this read must never resolve E61 or silently move the player.
+    if(e.offeredChoices.includes('OPEN_RIGHTS')){
+     lines.push({label:'현재 계약',value:c.contract.type==='US_MAJOR'?'메이저리그 계약':'마이너리그 계약'},
+      {label:'계약 연봉',value:`$${c.contract.annualSalaryUsd.toLocaleString('en-US')}`},
+      {label:'사용한 마이너 옵션',value:`${Math.min(3,c.season?.options?.[c.protagonistKey]?.used??0)} / 3시즌`});
+    }
+    return out('하위 레벨 재배치',choices(['CONFIRM_DEMOTION']),'소속 레벨만 바뀝니다. 현재 계약과 지급된 급여는 유지됩니다.');
+   }
    if(e.definitionId==='E84')return out('특성 알림',choices(['OPEN_TRAITS']));
   }
   return out('미국 단계',[],UNSUPPORTED);
