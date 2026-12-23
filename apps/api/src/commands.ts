@@ -2,6 +2,7 @@ import { and, eq, sql } from 'drizzle-orm';
 import type { Context } from 'hono';
 import { commandReceipts, gameSaves, readSaveState, writeSaveState } from '@playball/db';
 import type { AppVariables } from './auth.js';
+import { modeMismatch } from './save-command-mode.js';
 import { requestHash } from './canonical-json.js';
 import { applyEngineCommand, type AppliedCommand, type CommandBody, type SaveState } from './engine-command.js';
 import { channel } from 'node:diagnostics_channel';
@@ -76,6 +77,8 @@ export async function executeCommandTransaction(tx: CommandTransaction, input: {
     ? input.command({ state, revision: currentRevision, mode: String(row.mode) }) : input.command;
   if (body === undefined && typeof input.command === 'function') return { status: 400, code: 'SEASON_NOT_READY' };
   if (!validCommand(body)) return { status: 400, code: 'INVALID_REQUEST' };
+  const wrongMode = modeMismatch(String(row.mode), body.type);
+  if (wrongMode) return { status: 400, code: wrongMode };
   const expectedRevision = parseRevision(body.expectedRevision);
   if (expectedRevision === null) return { status: 400, code: 'INVALID_REQUEST' };
   const hash = requestHash({ type: body.type, payload: body.payload, expectedRevision });
@@ -94,7 +97,6 @@ export async function executeCommandTransaction(tx: CommandTransaction, input: {
     state = (await readSaveState(tx, saveId, currentRevision, row.state, String(row.state_format)) ?? {}) as SaveState;
   }
   try {
-    if ((body.type.startsWith('CAREER_SCHOOL_') || body.type.startsWith('CAREER_COLLEGE_') || body.type.startsWith('CAREER_KBO_PLAY_') || body.type.startsWith('CAREER_KBO_NATIONAL_') || body.type.startsWith('CAREER_US_NATIONAL_') || body.type.startsWith('CAREER_KBO_DEPARTURE_') || body.type.startsWith('CAREER_US_KBO_RETURN_')) && row.mode !== 'CAREER') return { status: 400, code: 'CAREER_SAVE_REQUIRED' };
     diagnostic('engine-start');
     applied = applyEngineCommand(state, body);
     diagnostic('engine-return');

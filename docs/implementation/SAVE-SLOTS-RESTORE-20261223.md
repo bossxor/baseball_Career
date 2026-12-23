@@ -16,3 +16,15 @@
 - DB에는 **`0004_save_activation.sql`**의 nullable 메타데이터 열만 추가한다. 기존 행을 수정·삭제하지 않는다. 새 복원의 요청 ID와 출처는 이 열에 따로 저장해 백업의 엔진 상태·RNG에 섞지 않는다. 이전 버전에서 이미 만든 복원은 기존 메타데이터를 읽는 경로를 유지한다.
 - 경계: 이 구현은 동기 응답 또는 확정 영수증 조회다. 비동기 작업 큐·중간 진행률·미확인 작업 목록·ack까지 구현했다는 뜻은 아니다. 운영 DB 마이그레이션·원격 배포는 하지 않았다.
 - 회귀 검사: `node --import=tsx --test --test-concurrency=1 apps/api/test/save-activation.test.ts apps/web/test/new-game-atomic-http.test.ts`. 잘못된 입력 후 재시도, 다른 소유자, 동일 ID로 바뀐 선택, 두 탭, 최대 길이 ID, 새 클라이언트의 응답 유실, 복원된 빈 세이브에서 선수 시작, 마이그레이션 재적용을 포함한다.
+
+## 기기 단독 플레이와 모드 경계
+
+- 기기 저장도 생성과 동시에 실제 선수나 구단을 같은 IndexedDB 트랜잭션으로 기록한다. 워커를 다시 시작한 뒤 같은 선택을 재전송해도 처음 받은 세이브 ID와 영수증은 같다. 변한 선택으로 같은 ID를 쓰면 덮어쓰지 않는다.
+- 계정 API와 기기 워커는 **저장된 모드**를 기준으로 구단(`CLUB_*`), 커리어(`CAREER_*`, 기존 `UI_SEED/ADVANCE/CHOOSE`) 명령을 검증한다. 다른 모드의 명령을 보내도 상태·revision·영수증은 바뀌지 않는다.
+- 검증: `apps/api/test/command-mode.test.ts`, 실제 빌드와 빈 Chromium 프로필을 쓰는 선택적 `apps/web/test/browser-atomic-device.mjs`. 브라우저에서 직접 입력·양방향 모드 오류·워커 재시작·계속하기를 확인한다. Android 실기기 검증과는 별개다.
+
+### 실제 PostgreSQL 동시성 검증 (운영 Neon 아님)
+
+새로 띄운 로컬 PostgreSQL 17.12에서 빈 슬롯 하나를 두고 생성과 복원 10건을 겹쳐 보냈다. 풀의 실제 연결 10개 중 한 요청만 성공하고 나머지 9건은 422였으며, 최종 활성 세이브는 정확히 10개였다. 외부 접속 없이 테스트 후 서버를 종료했다.
+
+재현할 때는 폐기 가능한 로컬 테스트 DB에만 `PLAYBALL_LOCAL_QA_DATABASE_URL`을 지정하여 `node --import=tsx --test apps/api/test/save-slots-local-postgres.test.ts`를 실행한다. 일반 `DATABASE_URL`은 사용하지 않으며, 숫자 loopback 주소·`playball_qa_*` DB 이름·쿼리 옵션 없음 조건을 만족하지 않으면 **연결 전에** 실패한다. 설정이 없으면 이 별도 검사는 skip이다.

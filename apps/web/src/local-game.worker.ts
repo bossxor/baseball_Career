@@ -1,4 +1,6 @@
 import { applyEngineCommand, type CommandBody, type SaveState } from '../../api/src/engine-command.js';
+import { CREATION_ID, creationFingerprint, firstNativeCommand, parseCreation } from '../../api/src/native-creation.js';
+import { modeMismatch } from '../../api/src/save-command-mode.js';
 import { gameCareerView, gameScreenView } from '../../api/src/game-view-projections.js';
 import { createEmptyGameState } from '../../api/src/ui-shell.js';
 import { encodeStateParts, StateDecoder } from '../../../packages/db/src/state-codec.js';
@@ -8,6 +10,8 @@ const tables = ['saves', 'states', 'receipts'];
 const MAX_ACCOUNT_BACKUP_BYTES = 128 * 1024 * 1024;
 type Save = {
   id: string; mode: 'CAREER' | 'CLUB'; revision: string; phase: string; summary: Record<string, unknown>; updatedAt: string; partCount: number;
+  creationReceipt?: { seal: string; value: { creationId: string; saveId: string; mode: 'CAREER' | 'CLUB'; revision: string;
+    phase: string; status: 'SUCCEEDED'; stage: 'ACTIVATED'; initialized: true } };
   accountBackup?: { id: string; revision: string };
 };
 type Receipt = { intent: string; value: { revision: string; summary: Record<string, unknown>; next?: unknown } };
@@ -138,6 +142,9 @@ async function listAccountBackups(raw: string | undefined): Promise<Reply> {
   return [200, await response.json()];
 }
 
+// Previously accepted ids retain their exact keys. Newly accepted punctuation cannot collide with imported backup/account ids.
+const creationKey = (id: string) => /^[A-Za-z0-9_-]+$/.test(id) ? 'local-' + id : 'local-created:' + id;
+
 async function handle(path: string, method: string, raw: string | undefined): Promise<Reply> {
   if (path === '/device-copy' && method === 'POST') return copyAccountSave(raw);
   if (path === '/device-backups/restore' && method === 'POST') return copyAccountSave(raw, true);
@@ -151,18 +158,42 @@ async function handle(path: string, method: string, raw: string | undefined): Pr
     });
   }
   if (url.pathname === '/api/game-creations' && method === 'POST') {
-    const { creationId, mode } = JSON.parse(raw ?? '{}');
-    if (typeof creationId !== 'string' || !/^[\w-]{1,128}$/.test(creationId) || (mode !== 'CAREER' && mode !== 'CLUB')) return fail(400, 'INVALID_REQUEST');
-    const id = `local-${creationId}`;
+    const input = parseCreation(JSON.parse(raw ?? '{}'));
+    if ('error' in input) return fail(400, input.error);
+    const { creationId, mode, payload } = input;
+    const id = creationKey(creationId);
+    const seal = payload === undefined ? null : creationFingerprint(mode, payload);
     return transaction('readwrite', async tx => {
       const saves = tx.objectStore('saves');
       const current: Save | undefined = await request(saves.get(id));
-      if (current && current.mode !== mode) return fail(409, 'COMMAND_ID_REUSED');
-      if (!current) {
-        const partCount = await writeState(tx.objectStore('states'), id, createEmptyGameState(creationId), 0);
-        saves.add({ id, mode, revision: '0', phase: 'BOOT', summary: { creationId }, updatedAt: new Date().toISOString(), partCount } satisfies Save, id);
+      if (current) {
+        if (current.mode !== mode || (seal !== null && current.creationReceipt?.seal !== seal)) {
+          return fail(409, seal === null ? 'COMMAND_ID_REUSED' : 'CREATION_ID_REUSED');
+        }
+        return [200, current.creationReceipt?.value ?? { saveId: id, revision: current.revision }];
       }
-      return [200, { saveId: id, revision: current?.revision ?? '0' }];
+      const boot = createEmptyGameState(creationId);
+      if (payload !== undefined && seal !== null) {
+        // Derive the complete initial state before publishing anything; if an IDB write fails all stores roll back.
+        const applied = applyEngineCommand(boot, firstNativeCommand(mode, payload));
+        const value = { creationId, saveId: id, mode, revision: '1', phase: applied.phase,
+          status: 'SUCCEEDED', stage: 'ACTIVATED', initialized: true } as const;
+        const partCount = await writeState(tx.objectStore('states'), id, applied.nextState, 0);
+        await request(saves.add({ id, mode, revision: '1', phase: applied.phase, summary: applied.summary,
+          creationReceipt: { seal, value }, updatedAt: new Date().toISOString(), partCount } satisfies Save, id));
+        return [200, value];
+      }
+      const partCount = await writeState(tx.objectStore('states'), id, boot, 0);
+      await request(saves.add({ id, mode, revision: '0', phase: 'BOOT', summary: { creationId }, updatedAt: new Date().toISOString(), partCount } satisfies Save, id));
+      return [200, {saveId:id, revision:'0'}];
+    });
+  }
+  if (method === 'GET' && url.pathname.startsWith('/api/game-creations/')) {
+    const creationId = decodeURIComponent(url.pathname.slice('/api/game-creations/'.length));
+    if (!CREATION_ID.test(creationId)) return fail(400,'INVALID_REQUEST');
+    return transaction('readonly', async tx => {
+      const save: Save | undefined = await request(tx.objectStore('saves').get(creationKey(creationId)));
+      return save?.creationReceipt?.value ? [200,save.creationReceipt.value] : fail(404,'CREATION_NOT_FOUND');
     });
   }
   const match = /^\/api\/saves\/([^/]+)\/(career|screens\/[^/]+|commands)$/.exec(url.pathname);
@@ -180,6 +211,8 @@ async function handle(path: string, method: string, raw: string | undefined): Pr
     }
     const command: CommandBody = JSON.parse(raw ?? '{}');
     if (typeof command.commandId !== 'string' || !command.commandId || typeof command.type !== 'string') return fail(400, 'INVALID_REQUEST');
+    const wrongMode = modeMismatch(save.mode, command.type);
+    if (wrongMode) return fail(400, wrongMode);
     const receipts = tx.objectStore('receipts'), key = [id, command.commandId];
     const prior: Receipt | undefined = await request(receipts.get(key));
     const intent = JSON.stringify([String(command.expectedRevision), command.type, command.payload]);
