@@ -78,3 +78,12 @@
   .club-play[data-screen="S14"] .club-workbench { display: contents; }
   .club-play[data-screen="S14"] .roster-exchange { order: -1; }
 }
+
+.lineup-editor, .lineup-editor fieldset, .lineup-editor details[open], .lineup-editor label { display: grid; gap: 8px; min-width: 0; }
+.lineup-editor summary { min-height: 44px; cursor: pointer; padding-block: 8px; font-weight: 750; }
+.lineup-editor fieldset { margin: 0; padding: 0; border: 0; }
+.lineup-editor legend { font-weight: 700; }
+.lineup-editor select { width: 100%; max-width: 100%; min-width: 0; min-height: 44px; color: inherit; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); font: inherit; }
+.lineup-row { display: grid; grid-template-columns: minmax(0,.8fr) minmax(0,1.4fr); gap: 8px; border-top: 1px solid var(--line); padding-top: 8px; }
+.lineup-row .field-error { grid-column: 1/-1; }
+.lineup-actions { display: flex; flex-wrap: wrap; gap: 6px; }

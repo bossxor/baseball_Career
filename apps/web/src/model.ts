@@ -51,11 +51,18 @@ export interface ChooseReceipt { next: ChooseNext }
 
 /** S13–S19 club shell. The server fills lines, links and commands; the web does not import the engine. */
 export type ClubScreenId = 'S13' | 'S14' | 'S15' | 'S16' | 'S17' | 'S18' | 'S19';
+export interface WebLineupDraft { battingOrder:readonly string[]; fielders: Readonly<Record<string,string>>; dhKey:string; startingPitcher:string }
+export interface LineupEditorData {
+  gameRevision:number; saved:boolean; canAuto:boolean; draft:WebLineupDraft | null;
+  positions:readonly string[]; names:readonly {key:string;name:string;position:string;injured:boolean}[];
+  options:Readonly<Record<string,readonly string[]>>; starters:readonly string[];
+}
 export interface ClubScreen {
   screenId: ClubScreenId;
   title: string;
   lines: readonly { label: string; value: string; playerKey?: string }[];
   saveRevision?: string;
+  lineupEditor?: LineupEditorData;
   rosterExchange?: { gameRevision: number; locked: boolean; eligible: Readonly<Record<string, readonly string[]>> };
   links: readonly { screenId: ClubScreenId; label: string }[];
   commands: readonly { id: string; label: string; type: string; payload: Record<string, unknown> }[];

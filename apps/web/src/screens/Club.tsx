@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { ABILITY_LABELS } from '@playball/rules';
+import { ManualLineup } from './ManualLineup.js';
 import { RosterExchange } from './RosterExchange.js';
 import { ClubRoster, allRoster } from './ClubRoster.js';
 import { Button, GameHeader, isBusy } from '../ui.js';
@@ -72,6 +73,7 @@ export function ClubView({
       {view ? (
         <div className="play-area club-play-area">
           {home || screenId === 'S14' || screenId === 'S16' ? board : null}
+          {screenId === 'S15' && view.lineupEditor && <ManualLineup data={view.lineupEditor} disabled={busy || state === 'conflict'} onCommand={onCommand} onRoster={() => onOpen('S14')} />}
           <aside className="club-workbench">
             {screenId === 'S14' && view.rosterExchange && <RosterExchange exchange={view.rosterExchange} lines={view.lines} disabled={busy || state === 'conflict'} onCommand={onCommand} />}
             {home ? commands : null}

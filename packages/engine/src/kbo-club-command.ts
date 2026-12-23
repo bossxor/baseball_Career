@@ -1,6 +1,7 @@
+import { clubLineupEditor, isClubLineupDraft } from './kbo-club-lineup-editor.js';
 import { UNITS_PER_POINT, abilityKeys, overall } from '@playball/rules';
 import type { Difficulty } from '@playball/rules';
-import type { KboClubGame, ClubLineupDraft } from './kbo-club-game.js';
+import type { KboClubGame } from './kbo-club-game.js';
 import {
   applyKboClubLineup, autoClubLineup, clearKboClubLineup, createKboClubGame, kboClubHome, kboClubRoster,
 } from './kbo-club-game.js';
@@ -26,6 +27,7 @@ export interface ClubScreenView {
   links: { screenId: ClubScreenId; label: string }[];
   commands: ClubScreenCommand[];
   rosterExchange?: ReturnType<typeof clubRosterExchange>;
+  lineupEditor?: ReturnType<typeof clubLineupEditor>;
 }
 
 const TITLES: Record<ClubScreenId, string> = {
@@ -52,8 +54,9 @@ export function kboClubScreen(game: KboClubGame, screenId: string, query: { play
   for (const window of screenId === 'S13' ? clubInternationalWindows(game) : []) {
     if (!game.national?.some(roster => roster.seasonKey === game.world.seasonKey && roster.type === window.type)) commands.push({ id: `nat-${window.type}`, label: `${window.type} 선발`, type: 'CLUB_NATIONAL', payload: { type: window.type } });
   }
+  const lineupEditor = screenId === 'S15' ? clubLineupEditor(game) : undefined;
   if (screenId === 'S15') {
-    commands.push({ id: 'auto', label: '자동 편성', type: 'CLUB_LINEUP', payload: { auto: true } });
+    if (lineupEditor?.canAuto) commands.push({ id: 'auto', label: '자동 편성', type: 'CLUB_LINEUP', payload: { auto: true } });
     if (game.lineup) commands.push({ id: 'clear', label: '라인업 해제', type: 'CLUB_LINEUP', payload: { clear: true } });
     if (game.phase !== 'SEASON_REVIEW') {
       commands.push({ id: 'pen', label: '불펜 자동', type: 'CLUB_BULLPEN', payload: { auto: true } });
@@ -73,10 +76,10 @@ export function kboClubScreen(game: KboClubGame, screenId: string, query: { play
       commands.push({ id: `release-${player.playerKey}`, label: `${player.name} 방출`, type: 'CLUB_ROSTER', payload: { actions: [{ playerKey: player.playerKey, action: 'RELEASE' }] } });
     }
   }
-  return { screenId, title: TITLES[screenId], lines: linesFor(game, home, screenId, query), links, commands, ...(screenId === 'S14' ? { rosterExchange: clubRosterExchange(game) } : {}) };
+  return { screenId, title: TITLES[screenId], lines: linesFor(game, home, screenId, query, lineupEditor), links, commands, ...(lineupEditor ? {lineupEditor} : {}), ...(screenId === 'S14' ? { rosterExchange: clubRosterExchange(game) } : {}) };
 }
 
-function linesFor(game: KboClubGame, home: ReturnType<typeof kboClubHome>, screenId: ClubScreenId, query: { playerKey?: string; gameKey?: string }): ClubScreenLine[] {
+function linesFor(game: KboClubGame, home: ReturnType<typeof kboClubHome>, screenId: ClubScreenId, query: { playerKey?: string; gameKey?: string }, editor?: ReturnType<typeof clubLineupEditor>): ClubScreenLine[] {
   if (screenId === 'S13') {
     const mine = home.standings.find(s => s.mine);
     return [
@@ -93,7 +96,8 @@ function linesFor(game: KboClubGame, home: ReturnType<typeof kboClubHome>, scree
   }
   if (screenId === 'S14') return kboClubRoster(game).map(p => ({ playerKey: p.playerKey, label: p.tier === 'FIRST' ? '1군' : '2군', value: `${p.name} · ${p.position} · ${p.overall}${p.injured ? ' · 부상' : ''}` }));
   if (screenId === 'S15') {
-    const draft = game.lineup?.draft ?? autoClubLineup(game);
+    const draft = editor?.draft;
+    if (!draft) return [{label:'라인업',value:'자동 편성이 불가능합니다. 선수단의 부상과 1군 포지션을 확인하세요.'}];
     return [
       { label: game.lineup ? '저장된 선발' : '자동 선발', value: nameOf(game, draft.startingPitcher) },
       { label: '타순', value: draft.battingOrder.map(key => nameOf(game, key)).join(', ') },
@@ -157,10 +161,14 @@ export function applyKboClubCommand(game: KboClubGame | null, command: { type: s
   const revision = game.revision;
   if (command.type === 'CLUB_START') return startKboClubSeason(game, revision);
   if (command.type === 'CLUB_LINEUP') {
-    const body = command.payload as { auto?: unknown; clear?: unknown; draft?: ClubLineupDraft } | null;
+    const body = command.payload as { auto?: unknown; clear?: unknown; draft?: unknown; gameRevision?: unknown } | null;
+    if (body?.gameRevision !== undefined && body.gameRevision !== revision) fail('CLUB_GAME_REVISION_CHANGED');
     if (body?.clear === true) return clearKboClubLineup(game, revision);
     if (body?.auto === true) return applyKboClubLineup(game, revision, autoClubLineup(game));
-    if (body?.draft) return applyKboClubLineup(game, revision, body.draft);
+    if (body?.draft !== undefined) {
+      if (!isClubLineupDraft(body.draft)) fail('CLUB_LINEUP_INVALID');
+      return applyKboClubLineup(game, revision, body.draft);
+    }
     fail('INVALID_CLUB_LINEUP');
   }
   if (command.type === 'CLUB_FIRST_TEAM') {
