@@ -7,13 +7,14 @@ import { closeKboClubSeason, startNextKboClubSeason } from '../src/kbo-club-year
 import { setKboClubFirstTeam, planKboClubOffers, kboClubFreeAgents } from '../src/kbo-club-manage.js';
 import { createKboCompetitionGameWorld } from '../src/kbo-game-world.js';
 import { assertKboRecruitmentWorld } from '../src/kbo-draft.js';
+import { applyKboClubCommand, kboClubScreen } from '../src/kbo-club-command.js';
 import { canonicalJson } from '../src/game.js';
 import { kboClubBalance } from '../src/kbo-finance.js';
 
 /** Controlled season review: every scheduled day has a closed receipt, no games were played (standings tie), so the
  * year-end path is exercised without simulating 1,440 games. */
-function review(): KboClubGame {
-  const g = structuredClone(startKboClubSeason(createKboClubGame({ worldKey: 'yr-w', seed: 'yr-seed', difficulty: 'REALISTIC', clubId: 'LG' }), 0));
+function review(startYear=2027): KboClubGame {
+  const g = structuredClone(startKboClubSeason(createKboClubGame({ worldKey: 'yr-w', seed: 'yr-seed', difficulty: 'REALISTIC', clubId: 'LG',startYear }), 0));
   const all = [...g.schedule.KBO, ...g.schedule.FUTURES].map(x => x.worldDay), first = Math.min(...all), last = Math.max(...all);
   g.days = { ...g.days!, days: Array.from({ length: last - first + 1 }, (_, i) => ({ day: first + i, evidence: 'test', result: { injured: [], recovered: [] } })) };
   g.phase = 'SEASON_REVIEW'; delete g.progress;
@@ -153,4 +154,37 @@ test('five controlled offseasons in a row keep the league valid (rosters, first 
   }
   assert.deepEqual(seasons, ['2027', '2028', '2029', '2030', '2031']);
   assert.equal(g.world.seasonKey, '2032'); assert.equal(g.seasons!.length, 5); assert.equal(g.rookieDrafts!.length, 5);
+});
+
+
+test('S13 exposes a playable postseason, then closes the season before offering next year', () => {
+  let game = review(2029);
+  const action = (type: string) => {
+    const offered = kboClubScreen(game, 'S13').commands.find(c => c.type === type);
+    assert.ok(offered, type);
+    game = applyKboClubCommand(game, offered);
+  };
+  // Controlled regular-season end, actual subsequent games.
+  assert.equal(kboClubScreen(game, 'S13').commands.some(c => c.type === 'CLUB_NEXT'), false);
+  assert.throws(()=>applyKboClubCommand(game,{type:'CLUB_SEASON_CLOSE',payload:{}}),/POSTSEASON/);
+  action('CLUB_POSTSEASON_START');
+  for(let i=0;i<45 && game.phase==='POSTSEASON_PROGRESS';i++) action('CLUB_POSTSEASON_ADVANCE');
+  assert.ok(game.postseason?.championKey);
+  action('CLUB_SEASON_CLOSE'); action('CLUB_NEXT');
+  assert.equal(game.world.seasonKey, '2030'); assert.ok(game.seasons?.[0]?.championKey);
+});
+
+test('P12 is scheduled from the official KBO final + virtual MLB end, not preseason or a fixed screenshot date',()=>{
+ let game=review();
+ const command=(type:string)=>{const cmd=kboClubScreen(game,'S13').commands.find(c=>c.type===type);assert.ok(cmd,type);game=applyKboClubCommand(game,cmd);};
+ assert.throws(()=>applyKboClubCommand(game,{type:'CLUB_NATIONAL',payload:{type:'P12'}}),/NOT_DUE/);
+ command('CLUB_POSTSEASON_START');for(let n=0;game.phase==='POSTSEASON_PROGRESS';n++){assert.ok(n<55);command('CLUB_POSTSEASON_ADVANCE');}
+ const last=game.days!.days.at(-1)!.day;
+ assert.throws(()=>applyKboClubCommand(game,{type:'CLUB_SEASON_CLOSE',payload:{}}),/NATIONAL_PENDING/);
+ command('CLUB_NATIONAL');const window=game.clubTournaments![0]!.bracket.window;
+ assert.equal(window.basis,'P12_POSTSEASON');assert.ok(window.startDay>last);
+ for(let n=0;game.clubTournaments![0]!.nextDay<window.endDay;n++){assert.ok(n<140);command('CLUB_NATIONAL_ADVANCE');}
+ const bracket=game.clubTournaments![0]!.bracket;assert.equal(bracket.results.length,34);assert.equal(bracket.dayReceipts!.length,14);
+ assert.equal(game.days!.days.at(-1)!.day,last);assert.equal(Object.values(game.records.games).filter(r=>r.scope.leagueKey==='P12').length,34);
+ command('CLUB_SEASON_CLOSE');command('CLUB_NEXT');assert.equal(game.world.seasonKey,'2028');assert.equal(game.clubTournaments![0]!.bracket.results.length,34);
 });

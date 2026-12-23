@@ -9,7 +9,7 @@ import {createMlbPostseason,nextMlbPostseasonGame,recordMlbPostseasonGame} from 
  * seeded winners over the real bracket rules, one game per day after the MLB regular-season last day (growth calendar end),
  * the same day layout us-postseason-progress uses. Nothing is stored; every call reproduces the same end day.
  */
-export function virtualMlbPostseasonEndDay(c:KboCareer):number {
+export function virtualMlbPostseasonEndDay(c:Pick<KboCareer,'world'>):number {
  const seeds={AL:['AL1','AL2','AL3','AL4','AL5','AL6'],NL:['NL1','NL2','NL3','NL4','NL5','NL6']},priority=['AL1','NL1','AL2','NL2','AL3','NL3','AL4','NL4','AL5','NL5','AL6','NL6'];
  let post=createMlbPostseason(c.world.seasonKey,seeds,priority),rng=createStreams(c.world.seed,JSON.stringify(['virtual-mlb-postseason-1',c.world.worldKey,c.world.seasonKey])).worldCreation;
  for(let game=nextMlbPostseasonGame(post);game;game=nextMlbPostseasonGame(post)){

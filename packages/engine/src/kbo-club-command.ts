@@ -5,9 +5,10 @@ import {
   applyKboClubLineup, autoClubLineup, clearKboClubLineup, createKboClubGame, kboClubHome, kboClubRoster,
 } from './kbo-club-game.js';
 import { advanceKboClubGame, startKboClubSeason } from './kbo-club-progress.js';
-import { startNextKboClubSeason } from './kbo-club-year.js';
+import { startKboClubPostseason, advanceKboClubPostseason } from './kbo-club-postseason.js';
+import { closeKboClubSeason, startNextKboClubSeason } from './kbo-club-year.js';
 import { clubInternationalWindows, clubMilitaryWatch, clubStrategyReport, enlistClubMilitary, returnClubMilitary } from './kbo-club-labels.js';
-import { saveClubNationalRoster, type NationalEvent } from './kbo-club-national.js';
+import {currentClubTournament,dueClubTournament,startClubTournament,advanceClubTournament,limitClubDays} from './kbo-club-tournament.js';
 import {
   autoClubBullpen, kboClubFreeAgents, planKboClubOffers, planKboClubRoster, setKboClubBullpen, setKboClubFirstTeam,
 } from './kbo-club-manage.js';
@@ -47,9 +48,17 @@ export function kboClubScreen(game: KboClubGame, screenId: string, query: { play
   if (screenId === 'S13' && (game.phase === 'PRESEASON_SETUP' || game.phase === 'SEASON_REVIEW') && !game.sangmu?.enlistedSeasons.includes(game.world.seasonKey)) commands.push({ id: 'sangmu', label: '상무 입대', type: 'CLUB_SANGMU', payload: {} });
   if (screenId === 'S13' && Object.values(game.sangmu?.members ?? {}).some(member => member.program.completedBlocks >= member.program.scheduledBlocks)) commands.push({ id: 'sangmu-return', label: '상무 복귀', type: 'CLUB_SANGMU_RETURN', payload: {} });
   if (screenId === 'S13' && game.phase === 'SEASON_PROGRESS') commands.push({ id: 'day', label: '1일 진행', type: 'CLUB_ADVANCE', payload: { maxDays: 1 } });
-  if (screenId === 'S13' && game.phase === 'SEASON_REVIEW') commands.push({ id: 'next', label: '다음 시즌', type: 'CLUB_NEXT', payload: {} });
-  for (const window of screenId === 'S13' ? clubInternationalWindows(game) : []) {
-    if (!game.national?.some(roster => roster.seasonKey === game.world.seasonKey && roster.type === window.type)) commands.push({ id: `nat-${window.type}`, label: `${window.type} 선발`, type: 'CLUB_NATIONAL', payload: { type: window.type } });
+  if (screenId === 'S13' && game.phase === 'SEASON_REVIEW' && !game.postseason && !game.seasonClose) commands.push({ id: 'postseason-start', label: '포스트시즌 시작', type: 'CLUB_POSTSEASON_START', payload: {} });
+  if (screenId === 'S13' && game.phase === 'POSTSEASON_PROGRESS') commands.push({ id: 'postseason-advance', label: '포스트시즌 경기 진행', type: 'CLUB_POSTSEASON_ADVANCE', payload: {} });
+  if (screenId === 'S13' && game.phase === 'SEASON_REVIEW' && game.postseason?.championKey && !game.seasonClose) commands.push({ id: 'season-close', label: '시즌 결산', type: 'CLUB_SEASON_CLOSE', payload: {} });
+  if (screenId === 'S13' && game.phase === 'SEASON_REVIEW' && game.seasonClose) commands.push({ id: 'next', label: '다음 시즌', type: 'CLUB_NEXT', payload: {} });
+  if (screenId === 'S13') {
+    const active = currentClubTournament(game), due = dueClubTournament(game);
+    if (active || due) {
+      commands.length = 0;
+      if (active) commands.push({id:'national-play',label:active.bracket.tournament+' 대회 진행',type:'CLUB_NATIONAL_ADVANCE',payload:{revision:game.revision}});
+      else commands.push({id:'national-start',label:due+' 대표팀 선발 및 대회 시작',type:'CLUB_NATIONAL',payload:{type:due}});
+    }
   }
   if (screenId === 'S15') {
     commands.push({ id: 'auto', label: '자동 편성', type: 'CLUB_LINEUP', payload: { auto: true } });
@@ -87,6 +96,10 @@ function linesFor(game: KboClubGame, home: ReturnType<typeof kboClubHome>, scree
       { label: '전략', value: clubStrategyReport(game.world).find(row => row.clubId === game.userClubId)?.strategy ?? 'BALANCED' },
       { label: '상무', value: `${clubMilitaryWatch(game).mine.length}명` },
       { label: '국제', value: clubInternationalWindows(game).map(window => window.type).join(',') || '없음' },
+      ...(game.clubTournaments??[]).filter(t=>t.bracket.seasonKey===game.world.seasonKey).map(t=>({
+        label:t.bracket.tournament,
+        value:t.nextDay<t.bracket.window.endDay?`대회 ${1+t.nextDay-t.bracket.window.startDay}일차 · ${t.bracket.results.length}경기 종료`:`우승 ${t.bracket.results.at(-1)?.winner} · ${t.bracket.results.length}경기 종료`,
+      })),
       ...home.todos.map(todo => ({ label: '할 일', value: todo.code })),
     ];
   }
@@ -150,10 +163,12 @@ export function applyKboClubCommand(game: KboClubGame | null, command: { type: s
     const seed = body?.seed, difficulty = body?.difficulty, clubId = body?.clubId;
     const worldKey = typeof body?.worldKey === 'string' && body.worldKey ? body.worldKey : 'kbo-club';
     if (typeof seed !== 'string' || seed.length < 1 || seed.length > 64 || typeof clubId !== 'string' || !DIFFICULTY.has(difficulty as Difficulty) || worldKey.length > 64) fail('INVALID_KBO_CLUB_GAME');
-    return createKboClubGame({ worldKey, seed, difficulty: difficulty as Difficulty, clubId });
+    return createKboClubGame({ worldKey, seed, difficulty: difficulty as Difficulty, clubId, calendarVersion: 'calendar-2' });
   }
   if (!game) fail('CLUB_NOT_CREATED');
   const revision = game.revision;
+  if(command.type==='CLUB_NATIONAL_ADVANCE')return advanceClubTournament(game,(command.payload as {revision?:unknown}|null)?.revision);
+  if((currentClubTournament(game)||dueClubTournament(game))&&['CLUB_START','CLUB_ADVANCE','CLUB_POSTSEASON_START','CLUB_POSTSEASON_ADVANCE','CLUB_SEASON_CLOSE','CLUB_NEXT','CLUB_SANGMU','CLUB_SANGMU_RETURN'].includes(command.type))fail('CLUB_NATIONAL_PENDING');
   if (command.type === 'CLUB_START') return startKboClubSeason(game, revision);
   if (command.type === 'CLUB_LINEUP') {
     const body = command.payload as { auto?: unknown; clear?: unknown; draft?: ClubLineupDraft } | null;
@@ -170,18 +185,24 @@ export function applyKboClubCommand(game: KboClubGame | null, command: { type: s
   if (command.type === 'CLUB_ADVANCE') {
     const maxDays = (command.payload as { maxDays?: unknown } | null)?.maxDays ?? 1;
     if (typeof maxDays !== 'number') fail('INVALID_ADVANCE_DAYS');
-    return advanceKboClubGame(game, revision, maxDays).game;
+    return advanceKboClubGame(game, revision, limitClubDays(game,maxDays)).game;
   }
   if (command.type === 'CLUB_BULLPEN') return applyBullpen(game, revision, command.payload);
   if (command.type === 'CLUB_OFFERS') return planKboClubOffers(game, revision, parseOffers(command.payload));
   if (command.type === 'CLUB_ROSTER') return planKboClubRoster(game, revision, parseRoster(command.payload));
+  if (command.type === 'CLUB_POSTSEASON_START') return startKboClubPostseason(game, revision);
+  if (command.type === 'CLUB_POSTSEASON_ADVANCE') return advanceKboClubPostseason(game, revision).game;
+  if (command.type === 'CLUB_SEASON_CLOSE') {
+    if (!game.postseason?.championKey) fail('CLUB_POSTSEASON_INCOMPLETE');
+    return closeKboClubSeason(game, revision);
+  }
   if (command.type === 'CLUB_NEXT') return startNextKboClubSeason(game, revision);
   if (command.type === 'CLUB_SANGMU') return enlistClubMilitary(game, revision);
   if (command.type === 'CLUB_SANGMU_RETURN') return returnClubMilitary(game, revision);
   if (command.type === 'CLUB_NATIONAL') {
     const type = (command.payload as { type?: unknown } | null)?.type;
     if (type !== 'WBC' && type !== 'OLY' && type !== 'AG' && type !== 'P12') fail('UNKNOWN_NATIONAL_EVENT');
-    return saveClubNationalRoster(game, revision, type as NationalEvent);
+    return startClubTournament(game,type);
   }
   fail('UNSUPPORTED_COMMAND');
 }

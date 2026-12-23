@@ -104,7 +104,7 @@ function advanceNpcLeagueHostStep(host:CollegeLeagueHost,hostRevision:number,own
  return {host:{...host,game,revision:game.revision},stopReason};
 }
 /** P12 uses the closed Korean Series final, with the native day and official game receipt. */
-export function npcHostPostseasonEndDay(host:CollegeLeagueHost):number {
+export function npcHostPostseasonEndDay(host:Pick<CollegeLeagueHost,'game'>):number {
  const game=host.game,season=game.world.seasonKey,post=game.postseason,series=post?.series.at(-1),final=series?.games.at(-1);
  if(game.phase!=='SEASON_REVIEW'||game.postseasonProgress||game.seasonClose||post?.seasonKey!==season||!post.championKey||series?.round!=='KOREAN_SERIES'||!final||final.winner!==post.championKey)throw new RangeError('NATIONAL_PS_END_REQUIRED');
  const key=JSON.stringify([season,'KBO','POSTSEASON',series.round,final.gameNumber]),row=game.records.games[key],day=game.days?.days.at(-1);
@@ -114,7 +114,7 @@ export function npcHostPostseasonEndDay(host:CollegeLeagueHost):number {
   day.evidence!==canonicalJson({worldKey:game.world.worldKey,seasonKey:season,day:day.day,contributions:[row]}))throw new RangeError('NATIONAL_PS_END_CHANGED');
  return row.worldDay;
 }
-export function collegeLeagueCandidates(host:CollegeLeagueHost):NationalCandidate[]{
+export function collegeLeagueCandidates(host:Pick<CollegeLeagueHost,'game'>):NationalCandidate[]{
  const game=host.game,first=new Set(game.world.clubs.flatMap(club=>club.firstTeam)),sports=new Set([...(game.sangmu?.loaned??[]),...Object.keys(game.sangmu?.members??{})]);
  const players={...game.world.players,...Object.fromEntries(Object.entries(game.sangmu?.members??{}).map(([key,m])=>[key,m.player]))};
  return Object.values(players).map(player=>{const key=player.simulationKey,service=Object.hasOwn(game.world.suspendedContracts??{},key)&&!sports.has(key)?'ACTIVE':sports.has(key)?'SPORTS':'NONE';return {player,nationalTeamId:'nationalTeamId' in player?String(player.nationalTeamId):'KOR',league:first.has(key)&&service==='NONE'?'KBO':'FUTURES',injured:Object.hasOwn(game.health.injuries,key),retired:false,nationalReleaseAllowed:true,service,militaryUnresolved:!sports.has(key)&&!Object.hasOwn(game.sangmu?.npcReturns??{},key),recentTopLeagueRecord:false};});

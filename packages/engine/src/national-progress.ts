@@ -8,6 +8,7 @@ import type {KboCareer,KboNationalResume} from './kbo-career-entry.js';
 import {assertKboCareerRevision} from './kbo-career-version.js';
 import type {NationalLedger,NationalMedal,NationalTournament} from './kbo-national.js';
 import {sealNationalCompetitionResult,queueNationalFirstAppearance} from './kbo-national.js';
+import type {NationalSelectionSnapshot} from './national-selection.js';
 import {assertNationalSelectionSnapshot,nationalLineupBatting} from './national-selection.js';
 import {kboNationalCandidates} from './kbo-national-selection.js';
 import {kboP12Window} from './kbo-p12-window.js';
@@ -34,7 +35,7 @@ function replaceBracket(c:KboCareer,bracket:NationalBracket):void {
 function ephemeralBook(entries:readonly PitchEntry[],seasonId:string):Repertoire {
  return {book:Object.fromEntries(entries.map(e=>[e.pitchId,MASTERY_XP[e.mastery]!])),weights:Object.fromEntries(entries.map(e=>[e.pitchId,e.weight])),ledger:emptyPitchXpLedger(),seasonId,usedWindows:[],learning:null};
 }
-function pitchDevelopment(c:KboCareer,teams:readonly [TeamSnapshot,TeamSnapshot]):GamePitchDevelopment {
+export function nationalPitchDevelopment(c:Pick<KboCareer,'world'|'sangmu'|'difficulty'>&{protagonistKey?:string},teams:readonly [TeamSnapshot,TeamSnapshot]):GamePitchDevelopment {
  const players:GamePitchDevelopment['players']=Object.create(null);
  for(const pitcher of teams.flatMap(t=>t.pitchers)){
   const key=pitcher.simulationKey,real=c.world.repertoires[key]??c.sangmu?.members[key]?.repertoire;
@@ -68,7 +69,7 @@ export function koreaOutcome(bracket:NationalBracket):{medal:NationalMedal;final
  if(semis.some(m=>m.away==='KOR'||m.home==='KOR'))return {medal:null,finalRank:4};
  return {medal:null,finalRank:Math.min({WBC:20,OLY:6,AG:8,P12:12}[bracket.tournament],5)};
 }
-function commitPitchXp(c:KboCareer,game:GameState):void {
+export function commitNationalPitchXp(c:Pick<KboCareer,'world'|'sangmu'>,game:GameState):void {
  if(!game.pitchDevelopment)return;
  c.world={...c.world,repertoires:{...c.world.repertoires}};
  if(c.sangmu)c.sangmu={...c.sangmu,members:{...c.sangmu.members}};
@@ -115,26 +116,11 @@ export function startNationalTournament(c:KboCareer,revision:number,tournament:N
  const next:KboCareer={...c,phaseContext:{phase:'INTERNATIONAL_PROGRESS',competitionId:bracket.competitionId,nextWorldDay:bracket.window.startDay,resume:structuredClone(c.phaseContext as KboNationalResume)},national:{...ledger(c),invitations,brackets:[...(ledger(c).brackets??[]),bracket]}};next.revision++;return next;
 }
 
-/** After every FINAL match on a world day, settle Korea roster fatigue once, then tick injury remainingTeamGames only for each completed Korea national game. Does not call KBO day closer. */
-export function closeCareerNationalDay(c:KboCareer,revision:number,day:number):KboCareer {
- assertKboCareerRevision(c,revision);if(!Number.isSafeInteger(day)||day<0)throw new RangeError('INVALID_NATIONAL_DAY');
- const phase=c.phaseContext.phase==='INTERNATIONAL_PROGRESS'?c.phaseContext:null;
- const bracket=(ledger(c).brackets??[]).find(b=>{
-  if(phase)return b.competitionId===phase.competitionId;
-  if(b.seasonKey!==c.world.seasonKey||b.worldKey!==c.world.worldKey)return false;
-  if(b.fatigueSettledDays?.includes(day))return true;
-  const row=nationalMatchesOnDay(b,day);return row.completed.length>0||row.blocked;
- });
- if(!bracket)throw new RangeError('NATIONAL_DAY_NOT_OPEN');
- assertNationalBracket(bracket);if(bracket.fatigueSettledDays?.includes(day))throw new RangeError('NATIONAL_DAY_ALREADY_SETTLED');
- if(bracket.dayCloseVersion===1&&(!phase||phase.nextWorldDay!==day||day<bracket.window.startDay||day>=bracket.window.endDay))throw new RangeError('NATIONAL_DAY_OUT_OF_ORDER');
- if(bracket.dayCloseVersion===1)auditCareerNationalDays(c);
- if(bracket.fatigueSettledDays?.includes(day))throw new RangeError('NATIONAL_DAY_ALREADY_SETTLED');
- const {completed,blocked}=nationalMatchesOnDay(bracket,day);if(blocked)throw new RangeError('NATIONAL_DAY_GAMES_PENDING');if(!completed.length&&bracket.dayCloseVersion!==1)throw new RangeError('NATIONAL_DAY_NO_GAMES');
+/** Shared single-day settlement for player careers and independent club owners. Returns a detached roster and health ledger. */
+export function settleNationalRosterDay<T extends Pick<KboCareer,'world'|'records'|'health'|'sangmu'>>(c:T,bracket:NationalBracket,day:number,selection:NationalSelectionSnapshot){
+ const {completed,blocked}=nationalMatchesOnDay(bracket,day);if(blocked)throw new RangeError('NATIONAL_DAY_GAMES_PENDING');
  const koreaGames=completed.filter(m=>m.away==='KOR'||m.home==='KOR');
- const selection=ledger(c).selections?.find(s=>s.seasonKey===c.world.seasonKey&&s.tournament===bracket.tournament);if(!selection)throw new RangeError('NATIONAL_SELECTION_REQUIRED');
- assertNationalSelectionSnapshot(selection);
- const next:KboCareer={...c,world:{...c.world,players:{...c.world.players}},...(c.sangmu?{sangmu:{...c.sangmu,...(c.sangmu.emergency?{emergency:{...c.sangmu.emergency,entries:{...c.sangmu.emergency.entries}}}:{})}}:{})};
+ const next:T={...c,world:{...c.world,players:{...c.world.players}},...(c.sangmu?{sangmu:{...c.sangmu,...(c.sangmu.emergency?{emergency:{...c.sangmu.emergency,entries:{...c.sangmu.emergency.entries}}}:{})}}:{})};
  const playerOf=(key:string)=>next.world.players[key]??next.sangmu?.members[key]?.player;
  const rank=(kind:'NONE'|'HITTER'|'STARTER'|'RELIEF')=>({NONE:0,HITTER:1,RELIEF:2,STARTER:3}[kind]);
  const selected=new Set(selection.roster.slots.map(s=>s.playerKey));
@@ -162,6 +148,28 @@ export function closeCareerNationalDay(c:KboCareer,revision:number,day:number):K
  }
  result.injured.sort();result.recovered.sort();
  const gameKeys=completed.map(m=>m.gameKey),receipt={day,gameKeys,rosterKeys:roster,result};
+ return {next,receipt};
+}
+
+/** After every FINAL match on a world day, settle Korea roster fatigue once, then tick injury remainingTeamGames only for each completed Korea national game. Does not call KBO day closer. */
+export function closeCareerNationalDay(c:KboCareer,revision:number,day:number):KboCareer {
+ assertKboCareerRevision(c,revision);if(!Number.isSafeInteger(day)||day<0)throw new RangeError('INVALID_NATIONAL_DAY');
+ const phase=c.phaseContext.phase==='INTERNATIONAL_PROGRESS'?c.phaseContext:null;
+ const bracket=(ledger(c).brackets??[]).find(b=>{
+  if(phase)return b.competitionId===phase.competitionId;
+  if(b.seasonKey!==c.world.seasonKey||b.worldKey!==c.world.worldKey)return false;
+  if(b.fatigueSettledDays?.includes(day))return true;
+  const row=nationalMatchesOnDay(b,day);return row.completed.length>0||row.blocked;
+ });
+ if(!bracket)throw new RangeError('NATIONAL_DAY_NOT_OPEN');
+ assertNationalBracket(bracket);if(bracket.fatigueSettledDays?.includes(day))throw new RangeError('NATIONAL_DAY_ALREADY_SETTLED');
+ if(bracket.dayCloseVersion===1&&(!phase||phase.nextWorldDay!==day||day<bracket.window.startDay||day>=bracket.window.endDay))throw new RangeError('NATIONAL_DAY_OUT_OF_ORDER');
+ if(bracket.dayCloseVersion===1)auditCareerNationalDays(c);
+ if(bracket.fatigueSettledDays?.includes(day))throw new RangeError('NATIONAL_DAY_ALREADY_SETTLED');
+ const {completed,blocked}=nationalMatchesOnDay(bracket,day);if(blocked)throw new RangeError('NATIONAL_DAY_GAMES_PENDING');if(!completed.length&&bracket.dayCloseVersion!==1)throw new RangeError('NATIONAL_DAY_NO_GAMES');
+ const selection=ledger(c).selections?.find(s=>s.seasonKey===c.world.seasonKey&&s.tournament===bracket.tournament);if(!selection)throw new RangeError('NATIONAL_SELECTION_REQUIRED');
+ assertNationalSelectionSnapshot(selection);
+ const {next,receipt}=settleNationalRosterDay(c,bracket,day,selection),{gameKeys,rosterKeys:roster,result}=receipt;
  replaceBracket(next,{...bracket,fatigueSettledDays:[...(bracket.fatigueSettledDays??[]),day].sort((a,b)=>a-b),...(bracket.dayCloseVersion===1?{dayReceipts:[...(bracket.dayReceipts??[]),receipt]}:{})});
  if(phase){
   next.phaseContext={...phase,nextWorldDay:day+1};
@@ -194,7 +202,7 @@ export function prepareCareerNationalMatch(c:KboCareer,revision:number):KboCaree
   if(repaired!==selection)staged={...c,national:{...ledger(c),selections:ledger(c).selections!.map(s=>s.selectionId===selection.selectionId?repaired:s)}};
  }
  const teams:[TeamSnapshot,TeamSnapshot]=[teamFor(staged,m.away,bracket,progress.count),teamFor(staged,m.home,bracket,progress.count+(m.away==='KOR'?1:0))];
- const next:KboCareer={...staged};replaceBracket(next,prepareNationalMatch(bracket,teams,pitchDevelopment(staged,teams)));next.revision++;return next;
+ const next:KboCareer={...staged};replaceBracket(next,prepareNationalMatch(bracket,teams,nationalPitchDevelopment(staged,teams)));next.revision++;return next;
 }
 
 export type NationalProgressStop='CHUNK_LIMIT'|'ENGINE_LIMIT'|'GAME_FINAL'|'TOURNAMENT_COMPLETE';
@@ -208,7 +216,7 @@ export function advanceCareerNationalMatch(c:KboCareer,revision:number,maxPlateA
  if(!out.contribution||!out.finalGame){replaceBracket(next,out.bracket);next.revision++;return {career:next,stopReason:out.stopReason==='ENGINE_LIMIT'?'ENGINE_LIMIT':'CHUNK_LIMIT'};}
  if(Object.hasOwn(next.records.games,out.contribution.gameKey))throw new RangeError('NATIONAL_GAME_ALREADY_RECORDED');
  next.records=putGameContribution(next.records,out.contribution).ledger;
- commitPitchXp(next,out.finalGame);
+ commitNationalPitchXp(next,out.finalGame);
  replaceBracket(next,out.bracket);
  if(bracket.dayCloseVersion===1)queueNationalFirstAppearance(next,bracket.competitionId,out.contribution.gameKey);
  if(!next.achievements?.unlocks.some(u=>u.achievementId==='A04')&&((out.contribution.batting[next.protagonistKey]?.PA??0)+(out.contribution.pitching[next.protagonistKey]?.BF??0)>0))Object.assign(next,refreshCareerAchievements(next));
