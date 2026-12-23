@@ -136,7 +136,7 @@ export function kboPlayFlow(c:engine.KboCareer):FlowScreen|null{
   if(usageReview?.seasonKey===c.world.seasonKey)lines.push({label:'첫 콜업 역할 평가',value:`같은 포지션 ${usageReview.competitors.length}명 중 ${usageReview.rank}위`});
   const commands=proRestAdviceFlow(c,lines);
   const hasPositionPlan=c.advice?.positionPlans.some(plan=>plan.status==='TRAINING'||plan.status==='READY');
-  const hasAdvice=c.advice?.notices.some(event=>event.status==='OPEN'&&['E10','E12','E13','E14','E15','E16'].includes(event.definitionId));
+  const hasAdvice=c.advice?.notices.some(event=>event.status==='OPEN'&&['E10','E11','E12','E13','E14','E15','E16'].includes(event.definitionId));
   if (!phase.pendingGame && (hasPositionPlan||hasAdvice)) {
    const advice=engine.proCareerAdviceView(c);
    for(const plan of advice.plans){
@@ -162,7 +162,7 @@ export function kboPlayFlow(c:engine.KboCareer):FlowScreen|null{
      }
      continue;
     }
-    if (event.definitionId === 'E16') {
+    if (event.definitionId === 'E11' || event.definitionId === 'E16') {
      const adviceCommand = (command:string,label:string,focus?:readonly string[]):FlowCommand => ({
       id: JSON.stringify([event.eventKey,command,...(focus??[])]),label,type:'CAREER_PRO_EVENT_ADVICE',
       payload:{careerRevision:c.revision,eventKey:event.eventKey,eventVersion:event.eventVersion,command,...(focus?{focus}:{})},
@@ -172,7 +172,7 @@ export function kboPlayFlow(c:engine.KboCareer):FlowScreen|null{
       const keys=abilityKeys(p.kind);
       for(let first=0;first<keys.length;first++)for(let second=first+1;second<keys.length;second++){
        const focus=keys.filter((_,index)=>index!==first&&index!==second);
-       if(focus.includes('COMMAND'))commands.push(adviceCommand('CHOOSE_FOCUS',focus.map(key=>ABILITY_LABELS[key]).join(' · '),focus));
+       if(event.definitionId==='E11'||focus.includes('COMMAND'))commands.push(adviceCommand('CHOOSE_FOCUS',focus.map(key=>ABILITY_LABELS[key]).join(' · '),focus));
       }
      }
      continue;

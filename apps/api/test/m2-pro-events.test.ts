@@ -360,3 +360,89 @@ test('KBO E16 flow offers all ten COMMAND focus combinations and keeps the exist
   assert.equal(next.advice!.notices[0]!.status,'RESOLVED');assert.deepEqual(next.records,c.records);
  }
 });
+
+test('KBO E11 flow offers all fifteen focus combinations after a full futures-only season and hides them when ineligible',async t=>{
+ const {db,client}=await createTestDb();t.after(()=>client.close());
+ const owner='e11-owner',foreign='e11-foreign';
+ await seedAllowedSubject(db,owner);await seedAllowedSubject(db,foreign);
+ const app=createApp({db,auth:{allowDevBearer:true}}),headers={Authorization:'Bearer dev:'+owner,'Content-Type':'application/json'};
+ const c=controlled(1,'HITTER'),key=c.protagonistKey,prevSeason=String(Number(c.world.seasonKey)-1),prevGameKey='api-e11-futures-1';
+ c.records={revision:1,games:{[prevGameKey]:{gameKey:prevGameKey,worldDay:1,scope:{seasonKey:prevSeason,leagueKey:'FUTURES',phase:'REGULAR'},teams:{[c.protagonistClubId]:{games:1,W:1,L:0,T:0,R:1,RA:0}},batting:{},pitching:{},batterSplits:{},pitcherSplits:{},matchups:{}}}};
+ c.health.games=[{evidence:{gameKey:prevGameKey,teamKey:'FUTURES:'+c.protagonistClubId,seasonKey:prevSeason,day:1,roster:[key],appearances:[]},result:{injured:[],recovered:[]}}];
+ c.proSeasons=[{seasonKey:prevSeason,receiptKey:'controlled-e11-prev'} as unknown as NonNullable<KboCareer['proSeasons']>[number]];
+ const definition=eventDefinition('E11'),event=createWorldEvent({definitionId:'E11',worldKey:c.world.worldKey,seasonKey:c.world.seasonKey,
+  evidence:{version:1,type:definition.evidenceDomain,fields:{playerSimulationKey:key,worldSeasonId:c.world.seasonKey,adviceWindowId:'api-e11-window'}},
+  resume:{worldKey:c.world.worldKey,seasonKey:c.world.seasonKey,phase:'SEASON_PROGRESS',competitionKey:'KBO',registrationKey:c.protagonistClubId,sourceRevision:c.revision},sourceSequence:1,worldDay:24});
+ c.advice={schemaVersion:1,worldKey:c.world.worldKey,playerKey:key,rng:createStreams(c.world.seed,'api-e11-control').event,checkpoints:[],notices:[event],positionPlans:[],positionFits:null,roleReviews:[],restRequests:[]};
+ const before=canonicalJson(c),flow=kboPlayFlow(c)!,choices=flow.commands.filter(command=>command.payload.command==='CHOOSE_FOCUS'),keep=flow.commands.find(command=>command.payload.command==='KEEP_FOCUS')!;
+ assert.equal(choices.length,15);assert.ok(keep);assert.equal(keep.type,'CAREER_PRO_EVENT_ADVICE');
+ const expected=abilityKeys('HITTER').flatMap((_,a,keys)=>keys.slice(a+1).map((_,offset)=>keys.filter((_,i)=>i!==a&&i!==a+1+offset)));
+ assert.deepEqual(choices.map(command=>command.payload.focus),expected);
+ assert.equal(new Set(choices.map(command=>command.id)).size,15);
+ assert.equal(canonicalJson(c),before);
+ const ineligible=structuredClone(c);
+ const kboGameKey='api-e11-kbo-1';
+ ineligible.records.games[kboGameKey]={gameKey:kboGameKey,worldDay:2,scope:{seasonKey:prevSeason,leagueKey:'KBO',phase:'REGULAR'},teams:{[c.protagonistClubId]:{games:1,W:1,L:0,T:0,R:1,RA:0}},batting:{},pitching:{},batterSplits:{},pitcherSplits:{},matchups:{}};
+ ineligible.health.games=[...ineligible.health.games,{evidence:{gameKey:kboGameKey,teamKey:'KBO:'+c.protagonistClubId,seasonKey:prevSeason,day:2,roster:[key],appearances:[]},result:{injured:[],recovered:[]}}];
+ assert.ok(!kboPlayFlow(ineligible)!.commands.some(command=>command.payload.command==='CHOOSE_FOCUS'));
+ assert.ok(kboPlayFlow(ineligible)!.commands.some(command=>command.payload.command==='KEEP_FOCUS'));
+ if(c.phaseContext.phase!=='SEASON_PROGRESS')throw new Error('fixture phase');
+ const pending={...c,phaseContext:{...c.phaseContext,pendingGame:{} as NonNullable<typeof c.phaseContext.pendingGame>}};
+ assert.ok(!kboPlayFlow(pending)!.commands.some(command=>command.type==='CAREER_PRO_EVENT_ADVICE'));
+ for(const [index,command] of [choices[0]!,keep].entries()){
+  const saveId='controlled-e11-'+index;
+  await seedSave(db,{id:saveId,ownerId:owner,revision:0n,phase:'SEASON_PROGRESS',state:{schemaVersion:1,career:c}});
+  const path='/api/saves/'+saveId,foreignHeaders={...headers,Authorization:'Bearer dev:'+foreign};
+  const screen=await app.request(path+'/screens/CAREER_FLOW',{headers});assert.equal(screen.status,200);
+  const body=await screen.text();assert.doesNotMatch(body,/"seed"|"rng"|potential|candidateScore/);
+  assert.equal((await app.request(path+'/screens/CAREER_FLOW',{headers:foreignHeaders})).status,404);
+  const post=(requestHeaders:typeof headers,extra:Record<string,unknown>={})=>app.request(path+'/commands',{method:'POST',headers:requestHeaders,body:JSON.stringify({commandId:'e11-choice',expectedRevision:0,type:command.type,payload:{...command.payload,...extra}})});
+  assert.equal((await post(foreignHeaders)).status,404);
+  assert.equal((await post(headers,{eventVersion:event.version+1})).status,400);
+  const first=await post(headers);assert.equal(first.status,200);assert.deepEqual(await json(await post(headers)),await json(first));
+  const [saved]=await storedSave(db,saveId),next=(saved!.state as {career:KboCareer}).career;
+  assert.deepEqual(next.world.players[key]!.focus,command.payload.focus??c.world.players[key]!.focus);
+  assert.equal(next.advice!.notices[0]!.status,'RESOLVED');assert.deepEqual(next.records,c.records);
+ }
+});
+
+test('KBO and US E17, E18, E20, and E26 flows serve navigate and acknowledge choices and resolve cleanly',()=>{
+ const cases=[
+  ['E17','OPEN_STYLE','S22'],
+  ['E18','OPEN_STYLE','S22'],
+  ['E20','OPEN_DEVELOPMENT','S22'],
+  ['E26','OPEN_COMPETITION','S16'],
+ ] as const;
+ const flow=(c:KboCareer|UsCareer)=>'protagonistOrganizationId' in c?usFlow(c):kboPlayFlow(c)!;
+ for(const base of [controlled(1,'HITTER'),activeUsCareer('HITTER')]){
+  const key=base.protagonistKey,isUs='protagonistOrganizationId' in base,team=isUs?base.protagonistOrganizationId:base.protagonistClubId;
+  const league=isUs?base.registration.level:'KBO',seasonKey=base.world.seasonKey;
+  base.phaseContext={phase:'SEASON_PROGRESS',nextWorldDay:2,pendingGame:null};
+  for(const [id,nav,screen] of cases){
+   const c=structuredClone(base),definition=eventDefinition(id);
+   const event=createWorldEvent({definitionId:id,worldKey:c.world.worldKey,seasonKey,
+    evidence:{version:1,type:definition.evidenceDomain,fields:{playerSimulationKey:key,worldSeasonId:seasonKey,adviceWindowId:'api-'+id}},
+    resume:{worldKey:c.world.worldKey,seasonKey,phase:'SEASON_PROGRESS',competitionKey:league,registrationKey:team,sourceRevision:c.revision},
+    sourceSequence:1,worldDay:1});
+   c.advice={schemaVersion:1,worldKey:c.world.worldKey,playerKey:key,rng:createStreams(c.world.seed,'api-'+id).event,
+    checkpoints:[],notices:[event],positionPlans:[],positionFits:null,roleReviews:[],restRequests:[]};
+   const before=canonicalJson(c);
+   const options=flow(c).commands.filter(row=>row.type==='CAREER_PRO_EVENT_ADVICE'&&row.payload.eventKey===event.eventKey);
+   assert.deepEqual(options.map(row=>row.payload.command),[nav,'ACK_EVENT']);
+   const pending=structuredClone(c);
+   if(pending.phaseContext.phase!=='SEASON_PROGRESS')throw new Error('fixture phase');
+   pending.phaseContext.pendingGame={} as NonNullable<typeof pending.phaseContext.pendingGame>;
+   assert.deepEqual(flow(pending).commands.filter(row=>row.type==='CAREER_PRO_EVENT_ADVICE'),[]);
+   for(const option of options){
+    const applied=applyEngineCommand({schemaVersion:1,career:c},{commandId:option.id,expectedRevision:0,type:option.type,payload:option.payload});
+    const next=applied.nextState.career as typeof c;
+    assert.equal(next.advice!.notices[0]!.status,'RESOLVED');
+    assert.deepEqual(next.world,c.world);assert.deepEqual(next.records,c.records);
+    assert.deepEqual(flow(next).commands.filter(row=>row.payload.eventKey===event.eventKey),[]);
+    if(option.payload.command===nav)assert.equal((applied.summary.navigation as {targetScreen?:string}|undefined)?.targetScreen,screen);
+    else assert.equal(applied.summary.navigation,undefined);
+   }
+   assert.equal(canonicalJson(c),before);
+  }
+ }
+});

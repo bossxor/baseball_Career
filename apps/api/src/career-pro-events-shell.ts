@@ -42,6 +42,13 @@ export function applyProEvent(state:SaveState,command:CommandBody):AppliedComman
  }catch(error){domainError(error);}
  const next=result!.career;return {nextState:{...state,career:next},phase:next.phaseContext.phase,eventIds:[],summary:{type:command.type,careerRevision:next.revision,phase:next.phaseContext.phase,...(result!.navigation?{navigation:result!.navigation}:{})}};
 }
+const SIMPLE_ADVICE:Record<string,readonly (readonly [string,string])[]>={
+ E17:[['OPEN_STYLE','교타형 계획 검토'],['ACK_EVENT','현재 유형 유지']],
+ E18:[['OPEN_STYLE','거포형 계획 검토'],['ACK_EVENT','현재 유형 유지']],
+ E19:[['REQUEST_REST','한 차례 선발 휴식 요청'],['ACK_EVENT','현재 등판 계획 유지']],
+ E20:[['OPEN_DEVELOPMENT','육성 계획 확인'],['ACK_EVENT','현재 계획 유지']],
+ E26:[['OPEN_COMPETITION','경쟁 상황 확인'],['ACK_EVENT','계속 진행']],
+};
 /** Preserve the owned advice choices on the normal KBO and US season screens. */
 export function proRestAdviceFlow(c:ProCareer,lines:FlowScreen['lines'][number][]):FlowCommand[]{
  const phase=c.phaseContext;
@@ -49,11 +56,12 @@ export function proRestAdviceFlow(c:ProCareer,lines:FlowScreen['lines'][number][
  if(c.advice?.restRequests.some(request=>request.seasonKey===c.world.seasonKey&&request.status==='PENDING')){
   lines.push({label:'선발 휴식',value:'휴식 요청 대기 중'});
  }
- if(phase.pendingGame||!c.advice?.notices.some(event=>event.definitionId==='E19'&&event.status==='OPEN'))return [];
+ if(phase.pendingGame||!c.advice?.notices.some(event=>event.status==='OPEN'&&Object.hasOwn(SIMPLE_ADVICE,event.definitionId)))return [];
  const commands:FlowCommand[]=[];
  for(const event of engine.proCareerAdviceView(c).notices){
-  if(event.definitionId!=='E19')continue;
-  for(const [command,label] of [['REQUEST_REST','한 차례 선발 휴식 요청'],['ACK_EVENT','현재 등판 계획 유지']] as const){
+  const choices=SIMPLE_ADVICE[event.definitionId];
+  if(!choices)continue;
+  for(const [command,label] of choices){
    if(event.commands.includes(command))commands.push({
     id:JSON.stringify([event.eventKey,command]),label,type:'CAREER_PRO_EVENT_ADVICE',
     payload:{careerRevision:c.revision,eventKey:event.eventKey,eventVersion:event.eventVersion,command},
