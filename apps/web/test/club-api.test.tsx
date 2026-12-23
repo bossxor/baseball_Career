@@ -38,3 +38,11 @@ test('http createClub posts a club creation and CLUB_CREATE', async () => {
   assert.ok(calls.some(call => call.includes('CLUB_CREATE') && call.includes('"clubId":"LG"')));
   assert.equal((await api.club('save_c', 'S13')).screenId, 'S13');
 });
+
+test('a saved roster link addresses exactly one player on that save, including reserved key characters', () => {
+  assert.deepEqual(parseRoute('#/club/save%2Fone/S16/player%2F%ED%83%80%EC%9E%90%3F'), {
+    name:'club', saveId:'save/one', screenId:'S16', playerKey:'player/타자?',
+  });
+  assert.deepEqual(parseRoute('#/club/save/S15/not-a-player-screen'), { name:'home' });
+  assert.deepEqual(parseRoute('#/club/save/S16/%ZZ'), { name:'home' });
+});

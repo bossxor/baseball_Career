@@ -55,3 +55,17 @@
   .career-records { grid-area: records; }
   .career-controls { grid-area: controls; }
 }
+
+.club-roster { display: grid; align-content: start; gap: 10px; min-width: 0; }
+.club-roster h2 { font-size: 1.1rem; }
+.roster-search { display: grid; gap: 4px; font-weight: 700; }
+.roster-search input { width: 100%; min-width: 0; min-height: 44px; padding: 6px 10px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+.roster-tiers { display: flex; gap: 6px; flex-wrap: wrap; }
+.roster-tiers button { min-width: 44px; min-height: 44px; padding: 4px 12px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+.roster-tiers button[aria-pressed=true] { border: 2px solid var(--accent); color: var(--accent); font-weight: 800; }
+.club-roster ul { list-style: none; padding: 0; margin: 0; }
+.club-roster li { border-top: 1px solid var(--line); }
+.club-roster a, .roster-static { min-height: 48px; padding: 6px 8px; }
+.club-roster a { color: var(--ink); display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px; text-decoration: none; }
+.club-roster a:hover, .club-roster a:focus-visible { background: var(--surface-raised); }
+.roster-tier { font-size: .85rem; color: var(--accent); font-weight: 750; }

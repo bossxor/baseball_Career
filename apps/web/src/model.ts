@@ -54,7 +54,7 @@ export type ClubScreenId = 'S13' | 'S14' | 'S15' | 'S16' | 'S17' | 'S18' | 'S19'
 export interface ClubScreen {
   screenId: ClubScreenId;
   title: string;
-  lines: readonly { label: string; value: string }[];
+  lines: readonly { label: string; value: string; playerKey?: string }[];
   links: readonly { screenId: ClubScreenId; label: string }[];
   commands: readonly { id: string; label: string; type: string; payload: Record<string, unknown> }[];
 }

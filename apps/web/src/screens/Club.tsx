@@ -1,3 +1,6 @@
+import { useEffect, useRef, useState } from 'react';
+import { ABILITY_LABELS } from '@playball/rules';
+import { ClubRoster, allRoster } from './ClubRoster.js';
 import { Button, GameHeader, isBusy } from '../ui.js';
 import type { ScreenState } from '../screen-states.js';
 import type { ClubScreen, ClubScreenId } from '../model.js';
@@ -18,18 +21,35 @@ export function ClubNew({ state = 'ready', onPick, onBack }: { state?: ScreenSta
 }
 
 export function ClubView({
-  view, state = 'ready', onOpen, onCommand, onBack, onReload,
+  saveId, screenId, view, state = 'ready', onOpen, onCommand, onBack, onReload,
 }: {
-  view: ClubScreen | null; state?: ScreenState;
+  saveId: string; screenId: ClubScreenId; view: ClubScreen | null; state?: ScreenState;
   onOpen: (screenId: ClubScreenId) => void; onCommand: (type: string, payload: Record<string, unknown>) => void;
   onBack: () => void; onReload?: () => void;
 }) {
   const busy = isBusy(state);
   const home = view?.screenId === 'S13';
-  const board = view && (
+  const [filter, setFilter] = useState(allRoster);
+  const lastPick = useRef<string | null>(null);
+  const screenTitle = useRef<HTMLHeadingElement>(null);
+  const screen = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (!view || busy) return;
+    if (screenId === 'S16') screenTitle.current?.focus();
+    if (screenId === 'S14' && lastPick.current) {
+      const pick = lastPick.current;
+      lastPick.current = null;
+      Array.from(screen.current?.querySelectorAll<HTMLAnchorElement>('a[data-player-key]') ?? [])
+        .find(link => link.dataset.playerKey === pick)?.focus();
+    }
+  }, [view, busy, screenId]);
+  const board = view?.screenId === 'S14'
+    ? <ClubRoster saveId={saveId} lines={view.lines} filter={filter} onFilter={setFilter}
+        onPick={key => { lastPick.current = key; }} />
+    : view && (
     <section className="play-area-panel club-board" aria-label={home ? '구단 현황' : '상세 정보'}>
       {view.lines.length ? <dl>
-        {view.lines.map((line, index) => <div key={`${line.label}:${index}`}><dt>{line.label}</dt><dd>{line.value}</dd></div>)}
+        {view.lines.map((line, index) => <div key={`${line.label}:${index}`}><dt>{screenId === 'S16' && Object.hasOwn(ABILITY_LABELS, line.label) ? ABILITY_LABELS[line.label as keyof typeof ABILITY_LABELS] : line.label}</dt><dd>{line.value}</dd></div>)}
       </dl> : <p className="muted">표시할 기록이 없습니다.</p>}
     </section>
   );
@@ -42,15 +62,15 @@ export function ClubView({
     </section>
   ) : null;
   return (
-    <main className="screen club-play" data-screen={view?.screenId ?? 'S13'} data-state={state} aria-busy={busy} aria-labelledby="club-title">
-      <GameHeader onBack={onBack} />
-      <h1 className="screen-title" id="club-title">{view?.title ?? '구단'}</h1>
+    <main ref={screen} className="screen club-play" data-screen={screenId} data-state={state} aria-busy={busy} aria-labelledby="club-title">
+      <GameHeader onBack={onBack} backLabel={screenId === 'S16' ? '선수단으로' : '뒤로'} />
+      <h1 ref={screenTitle} tabIndex={-1} className="screen-title" id="club-title">{view?.title ?? '구단'}</h1>
       {state === 'error' ? <p className="banner banner-error" role="alert">구단 정보를 불러오지 못했습니다.</p> : null}
       {state === 'error' && onReload ? <Button onClick={onReload}>다시 불러오기</Button> : null}
       {state === 'conflict' && onReload ? <Button primary onClick={onReload}>최신 저장 불러오기</Button> : null}
       {view ? (
         <div className="play-area club-play-area">
-          {home ? board : null}
+          {home || screenId === 'S14' || screenId === 'S16' ? board : null}
           <aside className="club-workbench">
             {home ? commands : null}
             {view.links.length ? <nav className="play-area-panel" aria-labelledby="club-links-title">
@@ -61,7 +81,7 @@ export function ClubView({
             </nav> : null}
             {home ? null : commands}
           </aside>
-          {home ? null : board}
+          {!home && screenId !== 'S14' && screenId !== 'S16' ? board : null}
         </div>
       ) : null}
     </main>

@@ -17,7 +17,7 @@ import type { BullpenRole, ClubOffer, ClubRosterAction } from './kbo-club-manage
  * these calls use the game revision already stored on the game. */
 export const CLUB_SCREEN_IDS = ['S13', 'S14', 'S15', 'S16', 'S17', 'S18', 'S19'] as const;
 export type ClubScreenId = (typeof CLUB_SCREEN_IDS)[number];
-export interface ClubScreenLine { label: string; value: string }
+export interface ClubScreenLine { label: string; value: string; playerKey?: string }
 export interface ClubScreenCommand { id: string; label: string; type: string; payload: Record<string, unknown> }
 export interface ClubScreenView {
   screenId: ClubScreenId;
@@ -90,7 +90,7 @@ function linesFor(game: KboClubGame, home: ReturnType<typeof kboClubHome>, scree
       ...home.todos.map(todo => ({ label: '할 일', value: todo.code })),
     ];
   }
-  if (screenId === 'S14') return kboClubRoster(game).map(p => ({ label: p.tier === 'FIRST' ? '1군' : '2군', value: `${p.name} · ${p.position} · ${p.overall}${p.injured ? ' · 부상' : ''}` }));
+  if (screenId === 'S14') return kboClubRoster(game).map(p => ({ playerKey: p.playerKey, label: p.tier === 'FIRST' ? '1군' : '2군', value: `${p.name} · ${p.position} · ${p.overall}${p.injured ? ' · 부상' : ''}` }));
   if (screenId === 'S15') {
     const draft = game.lineup?.draft ?? autoClubLineup(game);
     return [

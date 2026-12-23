@@ -26,7 +26,7 @@ type Route =
   | { name: 'flow'; saveId: string }
   | { name: 'play'; saveId: string; screenId: PlayScreenId }
   | { name: 'club-new' }
-  | { name: 'club'; saveId: string; screenId: ClubScreenId };
+  | { name: 'club'; saveId: string; screenId: ClubScreenId; playerKey?: string };
 
 export function parseRoute(hash: string): Route {
   try {
@@ -39,6 +39,8 @@ export function parseRoute(hash: string): Route {
 
 function parseKnownRoute(hash: string): Route {
   if (hash === '#/device-backups') return { name: 'device-backups' };
+  const player = /^#\/club\/([^/]+)\/S16\/([^/]+)$/.exec(hash);
+  if (player) return { name: 'club', saveId: decodeURIComponent(player[1]!), screenId: 'S16', playerKey: decodeURIComponent(player[2]!) };
   const club = /^#\/club\/([^/]+)(?:\/(S1[3-9]))?$/.exec(hash);
   if (club) {
     const id = decodeURIComponent(club[1]!);
@@ -155,7 +157,7 @@ export function App({ api: injected, logo, onStorageSwitch, storageSwitchLabel, 
   const [copyNotice, setCopyNotice] = useState('');
   const [career, setCareer] = useState<CareerView | null>(null), [mode, setMode] = useState<ProgressMode>('NEXT_MAJOR_EVENT');
   const [decision, setDecision] = useState<DecisionView | null>(null), [selected, setSelected] = useState<string | null>(null);
-  const [clubView, setClubView] = useState<ClubScreen | null>(null), [flowView, setFlowView] = useState<FlowView | null>(null);
+  const [clubView, setClubView] = useState<{ saveId: string; playerKey?: string; view: ClubScreen } | null>(null), [flowView, setFlowView] = useState<FlowView | null>(null);
   const [seasonJob, setSeasonJob] = useState<SeasonJobView | null>(null);
   const [seasonJobsEnabled, setSeasonJobsEnabled] = useState(false);
   const [draft, setDraft] = useState<CreationDraft>(emptyDraft), [step, setStep] = useState<CreationStep>('NAME'), [errors, setErrors] = useState<FieldErrors>({});
@@ -210,7 +212,7 @@ export function App({ api: injected, logo, onStorageSwitch, storageSwitchLabel, 
             setState(job?.status === 'FAILED' ? 'error' : 'ready');
           }
         }
-        else if (route.name === 'club') { const view = await api.club(route.saveId, route.screenId); if (alive) { setClubView(view); setState(view.lines.length ? 'ready' : 'empty'); } }
+        else if (route.name === 'club') { const view = await api.club(route.saveId, route.screenId, route.playerKey ? { playerKey: route.playerKey } : {}); if (alive) { setClubView({ saveId: route.saveId, ...(route.playerKey ? { playerKey: route.playerKey } : {}), view }); setState(view.lines.length ? 'ready' : 'empty'); } }
         else setState('ready');
       } catch (err) { if (alive) { setSeasonJob(null); setState(stateFromError(err)); } }
     })();
@@ -266,10 +268,13 @@ export function App({ api: injected, logo, onStorageSwitch, storageSwitchLabel, 
   }
   if (route.name === 'club') {
     const saveId = route.saveId, screenId = route.screenId;
-    return <ClubView view={clubView} state={state} onBack={() => go('#/')} onReload={reload}
+    const currentView = clubView?.saveId === saveId && clubView.view.screenId === screenId && clubView.playerKey === route.playerKey ? clubView.view : null;
+    return <ClubView key={saveId} saveId={saveId} screenId={screenId} view={currentView} state={state}
+      onBack={() => go(screenId === 'S16' ? `#/club/${encodeURIComponent(saveId)}/S14` : '#/')} onReload={reload}
       onOpen={next => go(`#/club/${encodeURIComponent(saveId)}/${next}`)}
       onCommand={(type, payload) => {
-        void run(async () => { await api.clubCommand(saveId, newId(), type, payload); setClubView(await api.club(saveId, screenId)); });
+        if (!currentView) return;
+        void run(async () => { await api.clubCommand(saveId, newId(), type, payload); setClubView({ saveId, view: await api.club(saveId, screenId) }); });
       }} />;
   }
   const chronicleDownload = (saveId: string) => {
