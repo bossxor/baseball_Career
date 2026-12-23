@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { presentChronicle } from './chronicle-presentation.js';
 import type { PlayballApi } from './api.js';
 import { createFixtureApi } from './fixtures.js';
 import { ApiError, stateFromError } from './errors.js';
@@ -84,7 +85,7 @@ function observeConnection(notify: () => void) {
 function ChronicleDownload({ read, disabled }: {
   read: () => Promise<ChronicleFile>; disabled: boolean;
 }) {
-  const [status, setStatus] = useState<'idle' | 'saving' | 'done' | 'error'>('idle');
+  const [status, setStatus] = useState<'idle' | 'saving' | 'started' | 'saved' | 'cancelled' | 'error'>('idle');
   const active = useRef(false);
   const downloading = useRef(false);
   useEffect(() => {
@@ -100,18 +101,8 @@ function ChronicleDownload({ read, disabled }: {
     try {
       const { blob, fileName } = await read();
       if (!active.current || location.hash !== routeHash) return;
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = fileName;
-      try {
-        document.body.append(link);
-        link.click();
-      } finally {
-        link.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 1_000);
-      }
-      setStatus('done');
+      const result = await presentChronicle({ blob, fileName });
+      if (active.current && location.hash === routeHash) setStatus(result);
     } catch {
       if (active.current && location.hash === routeHash) setStatus('error');
     } finally {
@@ -122,7 +113,8 @@ function ChronicleDownload({ read, disabled }: {
   return <div>
     <Button busy={status === 'saving'} disabled={disabled} onClick={() => { void download(); }}>연대기 JSON 받기</Button>
     <span className="muted" role="status">
-      {status === 'saving' ? ' 연대기 파일 준비 중' : status === 'done' ? ' 다운로드를 시작했습니다.' : ''}
+      {status === 'saving' ? ' 연대기 파일 준비 중' : status === 'started' ? ' 다운로드를 시작했습니다.' :
+        status === 'saved' ? ' 선택한 위치에 저장했습니다.' : status === 'cancelled' ? ' 저장을 취소했습니다.' : ''}
     </span>
     {status === 'error' ? <p role="alert">연대기를 받지 못했습니다. 다시 시도하세요.</p> : null}
   </div>;
