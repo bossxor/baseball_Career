@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {enteredKboCareer} from './fixtures.js';
+import {enteredKboCareer,game} from './fixtures.js';
 import {activeUsCareer} from './us-fixtures.js';
 import {refreshProCareerAdvice,resolveProCareerAdviceEvent,proCareerAdviceView,careerAdviceStarter,settleCareerAdviceRest,prepareCareerAdviceGame} from '../src/pro-career-advice.js';
 import type {AdviceCareer,CareerAdviceLedger} from '../src/pro-career-advice.js';
@@ -8,8 +8,8 @@ import {refreshCareerRepertoireEvents,resolveCareerRepertoireEvent,careerBatting
 import {refreshProCareerResultEvents,resolveProCareerResultEvent} from '../src/pro-career-results.js';
 import {createWorldEvent,eventDefinition} from '../src/events.js';
 import {createStreams,seedPcg32,nextFloat} from '../src/rng.js';
-import {canonicalJson} from '../src/game.js';
-import type {GameContribution} from '../src/records.js';
+import {canonicalJson,createGame,runGameChunk} from '../src/game.js';
+import {buildGameContribution,type GameContribution} from '../src/records.js';
 import {emptyPitching,emptyBatting} from '../src/stats.js';
 import {grantPracticePitchXp} from '../src/repertoire.js';
 import type {CompetitionGameWorld,HighSchoolGameContext} from '../src/high-school-game.js';
@@ -169,7 +169,15 @@ test('a prior-season rest does not block a new request, and only an official rep
  assert.equal(proCareerAdviceView(c).restPending,true);
  assert.throws(()=>proCareerAdviceView({...c,advice:{...c.advice!,restRequests:[prior,pending,{...pending,receiptKey:'duplicate-rest',eventKey:'another-event'}]}}),/DUPLICATE_CAREER_ADVICE_RECEIPT/);
  const club='protagonistClubId'in c?c.world.clubs.find(x=>x.id===c.protagonistClubId)!:null,pool=club!.firstTeam.filter(k=>c.world.players[k]!.kind==='PITCHER'),replacement=careerAdviceStarter(c,c.protagonistKey,pool);assert.notEqual(replacement,c.protagonistKey);
- closed(c,25);c.records.games['advice-25']!.pitching[replacement]={...emptyPitching(),games:1,starts:1,starterOuts:3,loadedBF:0,W:0,L:0,SV:0,HLD:0,BS:0,shutouts:0,BF:3,outs:3};
+ closed(c,25);
+ // Use the same FINAL record projection as a real replacement start: the pitching line,
+ // handedness splits and head-to-head rows must all describe the same game.
+ const input=game('advice-replacement');input.simulationKey='advice-25';
+ input.teams[0].simulationKey=club!.id;input.teams[0].pitchers[0]!.simulationKey=replacement;
+ const final=runGameChunk(createGame(input)).state;
+ const official=buildGameContribution(final,{seasonKey:c.world.seasonKey,leagueKey:'KBO',phase:'REGULAR'},25);
+ assert.equal(official.pitching[replacement]?.starts,1);assert.equal(official.pitching[c.protagonistKey],undefined);
+ c.records.games[official.gameKey]=official;
  const done=settleCareerAdviceRest(c,'advice-25',c.protagonistKey,replacement);
  assert.deepEqual(done.advice!.restRequests[0],prior);
  assert.equal(done.advice!.restRequests[1]!.status,'COMPLETED');

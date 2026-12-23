@@ -1,0 +1,72 @@
+name: Android debug package
+on:
+  push:
+    paths:
+      - 'apps/**'
+      - 'packages/**'
+      - 'scripts/*android*'
+      - 'package*.json'
+      - '.github/workflows/android-debug.yml'
+  pull_request:
+    paths:
+      - 'apps/**'
+      - 'packages/**'
+      - 'scripts/*android*'
+      - 'package*.json'
+      - '.github/workflows/android-debug.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  debug-package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: npm ci
+      - name: Build device-save debug APK, without an account API or release credentials
+        env:
+          VITE_API_BASE: ''
+        run: npm run build:android
+      - name: Check APK integrity, identity and bundled web entry
+        shell: bash
+        run: |
+          set -eu
+          apk=apps/web/android/app/build/outputs/apk/debug/app-debug.apk
+          unzip -tq "$apk"
+          aapt=$(find "$ANDROID_HOME/build-tools" -name aapt -type f | sort -V | tail -1)
+          "$aapt" dump badging "$apk" > "$RUNNER_TEMP/playball-badging.txt"
+          grep -Fq "package: name='kr.againplayball.app'" "$RUNNER_TEMP/playball-badging.txt"
+          python3 - "$apk" <<'PY'
+          import sys
+          from html.parser import HTMLParser
+          from zipfile import ZipFile
+          class Entries(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.files = []
+              def handle_starttag(self, tag, attrs):
+                  a = dict(attrs)
+                  if tag == 'script' and a.get('src'): self.files.append(a['src'])
+                  if tag == 'link' and a.get('rel') == 'stylesheet': self.files.append(a['href'])
+          with ZipFile(sys.argv[1]) as apk:
+              html = apk.read('assets/public/index.html').decode('utf-8')
+              assert '<title>다시, 플레이볼</title>' in html
+              entries = Entries()
+              entries.feed(html)
+              assert any(f.endswith('.js') for f in entries.files)
+              assert any(f.endswith('.css') for f in entries.files)
+              for f in entries.files:
+                  assert f.startswith('/assets/') and apk.getinfo('assets/public' + f).file_size > 0, f
+          PY
+      - name: Compile device instrumentation tests (not a device run)
+        working-directory: apps/web/android
+        run: sh ./gradlew :app:assembleDebugAndroidTest
