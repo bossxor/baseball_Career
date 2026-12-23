@@ -27,21 +27,33 @@ export function kboDepartureBlocksOffseason(c:engine.KboCareer):boolean{
 }
 function eligibleOptions(c:engine.KboCareer){
  if(c.phaseContext.phase!=='SEASON_REVIEW'||!c.seasonClose||!c.postseason?.championKey||
-  !c.freeAgents||!c.competitionSchedule||!c.days||kboDepartureBlocksOffseason(c))return {posting:false,overseas:false};
+  !c.freeAgents||!c.competitionSchedule||!c.days||kboDepartureBlocksOffseason(c))return {posting:false,overseas:false,eligibility:null};
+ const eligibility=engine.kboPostingEligibility(c);
  return {
-  posting:!c.events.some(e=>e.definitionId==='E62'&&e.seasonKey===c.world.seasonKey)&&engine.kboPostingEligibility(c).eligible,
-  overseas:!overseas(c)&&engine.kboOverseasFaEligibility(c).eligible,
+  posting:!c.events.some(e=>e.definitionId==='E62'&&e.seasonKey===c.world.seasonKey)&&eligibility.eligible,
+  overseas:!overseas(c)&&engine.kboOverseasFaEligibility(c).eligible,eligibility,
  };
 }
 function command(c:engine.KboCareer,id:string,label:string,name:string,payload:Record<string,unknown>={}):FlowCommand{
  return {id,label,type:prefix+name,payload:{careerRevision:c.revision,...payload}};
 }
-export function kboDepartureOptions(c:engine.KboCareer):FlowCommand[]{
- const allowed=eligibleOptions(c),out:FlowCommand[]=[];
- if(allowed.posting)out.push(command(c,'posting-invite','포스팅 요청 검토','POSTING_INVITE'));
- if(allowed.overseas)out.push(command(c,'overseas-open','해외 FA 제안 조회','OVERSEAS_OPEN'));
- return out;
+export function kboDepartureOffseasonSummary(c:engine.KboCareer){
+ const {posting,overseas,eligibility}=eligibleOptions(c),commands:FlowCommand[]=[],lines:FlowScreen['lines']=[];
+ if(posting)commands.push(command(c,'posting-invite','포스팅 요청 검토','POSTING_INVITE'));
+ if(overseas)commands.push(command(c,'overseas-open','해외 FA 제안 조회','OVERSEAS_OPEN'));
+ if(eligibility){
+  const {qualifiedSeasons,requiredRegisteredGames,registrationThresholds:t}=eligibility.service;
+  const progress=(threshold:{reached:boolean;requiredSeasons:number})=>threshold.reached?'충족':(threshold.requiredSeasons-qualifiedSeasons)+'시즌 남음';
+  lines.push({label:'1군 등록 연차',value:qualifiedSeasons+'시즌 (시즌당 '+requiredRegisteredGames+'경기 등록 기준)'},
+   {label:'등록 연차 기준',value:'포스팅 '+progress(t.posting)+' · 국내 FA '+progress(t.domesticFa)+' · 해외 FA '+progress(t.overseasFa)});
+  const unmet:string[]=[];
+  if(eligibility.reasons.includes('MILITARY_BLOCKED'))unmet.push('병역 요건 충족 필요');
+  if(eligibility.reasons.includes('CONTRACT_REQUIRED'))unmet.push('원구단 유효 계약 필요');
+  if(unmet.length)lines.push({label:'해외 진출 조건',value:unmet.join(' · ')});
+ }
+ return {commands,lines};
 }
+export function kboDepartureOptions(c:engine.KboCareer):FlowCommand[]{return kboDepartureOffseasonSummary(c).commands;}
 
 function activate(state:SaveState,departure:engine.KboCareer):SaveState{
  const roster=engine.createUsRosterWorld({worldKey:departure.world.worldKey,seasonKey:String(Number(departure.world.seasonKey)+1),

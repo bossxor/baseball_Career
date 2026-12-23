@@ -9,6 +9,7 @@ import type {FlowScreen} from '../src/career-flow-screen.js';
 import {UNITS_PER_POINT} from '@playball/rules';
 import {enteredKboCareer} from '../../../packages/engine/test/fixtures.js';
 import {applyEngineCommand} from '../src/engine-command.js';
+import {careerFlowScreen} from '../src/career-flow-screen.js';
 import {kboDepartureFlow,kboDepartureOptions} from '../src/career-kbo-departure-shell.js';
 import type {SaveState} from '../src/engine-command.js';
 
@@ -171,4 +172,20 @@ test('saved KBO departure: replaying the wait receipt after reload never consume
  assert.equal((await send('stale-day')).status,409);
  const [saved]=await storedSave(db,id);assert.equal(saved?.revision,1n);
  assert.deepEqual(await flow(),after);
+});
+
+
+test('season review distinguishes registered service from posting, domestic FA and overseas FA availability',()=>{
+ const c=completedReview(),firstQualified=Number(c.world.seasonKey)-5;
+ c.health.games=c.health.games.filter(row=>Number(row.evidence.seasonKey)>=firstQualified);
+ const short=careerFlowScreen({schemaVersion:1,career:c});
+ assert.ok(short.lines.some(row=>row.label==='1군 등록 연차'&&row.value.includes('6시즌')));
+ assert.ok(short.lines.some(row=>row.label==='등록 연차 기준'&&row.value==='포스팅 1시즌 남음 · 국내 FA 2시즌 남음 · 해외 FA 3시즌 남음'));
+ assert.equal(short.commands.some(command=>['posting-invite','overseas-open'].includes(command.id)),false);
+ const eligible=completedReview(),seasonReview=careerFlowScreen({schemaVersion:1,career:eligible});
+ assert.ok(seasonReview.lines.some(row=>row.label==='등록 연차 기준'&&row.value==='포스팅 충족 · 국내 FA 충족 · 해외 FA 충족'));
+ eligible.military={status:'UNRESOLVED',applications:[]};
+ const blocked=careerFlowScreen({schemaVersion:1,career:eligible});
+ assert.ok(blocked.lines.some(row=>row.label==='해외 진출 조건'&&row.value.includes('병역')));
+ assert.equal(blocked.commands.some(command=>['posting-invite','overseas-open'].includes(command.id)),false);
 });
