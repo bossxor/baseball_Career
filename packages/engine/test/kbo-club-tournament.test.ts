@@ -40,3 +40,12 @@ for(const [event,startYear,expectedGames] of [['AG',2030,16],['OLY',2028,10]] as
   auditCareerNationalDays({...game,national:{invitations:[],competitions:[],benefits:[],brackets:[bracket]}},true);
  });
 }
+
+test('a locked national tournament cannot be altered by domestic lineup controls on another screen',()=>{
+ const start=createKboClubGame({worldKey:'club-lock',seed:'midnight',difficulty:'REALISTIC',clubId:'LG',startYear:2030,calendarVersion:'calendar-2'});
+ const opening=kboClubScreen(start,'S13').commands.find(c=>c.type==='CLUB_NATIONAL')!;
+ const active=applyKboClubCommand(start,opening);
+ assert.ok(kboClubScreen(active,'S15').commands.length===0);
+ assert.throws(()=>applyKboClubCommand(active,{type:'CLUB_LINEUP',payload:{auto:true}}),/CLUB_NATIONAL_PENDING/);
+ assert.equal(kboClubScreen(active,'S14').lines.length,50);
+});

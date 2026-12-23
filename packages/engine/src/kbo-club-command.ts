@@ -81,7 +81,11 @@ export function kboClubScreen(game: KboClubGame, screenId: string, query: { play
       commands.push({ id: `release-${player.playerKey}`, label: `${player.name} 방출`, type: 'CLUB_ROSTER', payload: { actions: [{ playerKey: player.playerKey, action: 'RELEASE' }] } });
     }
   }
-  return { screenId, title: TITLES[screenId], lines: linesFor(game, home, screenId, query), links, commands };
+  // Keep the selected squad, injury replacements and domestic state stable across saved international game chunks.
+  const internationalLock=screenId!=='S13'&&!!currentClubTournament(game);
+  const lines=linesFor(game, home, screenId, query);
+  if(internationalLock&&commands.length)lines.unshift({label:'안내',value:'국제대회 중에는 조회만 가능합니다. 구단 홈에서 대회를 이어가세요.'});
+  return { screenId, title: TITLES[screenId], lines, links, commands:internationalLock?[]:commands };
 }
 
 function linesFor(game: KboClubGame, home: ReturnType<typeof kboClubHome>, screenId: ClubScreenId, query: { playerKey?: string; gameKey?: string }): ClubScreenLine[] {
@@ -168,7 +172,8 @@ export function applyKboClubCommand(game: KboClubGame | null, command: { type: s
   if (!game) fail('CLUB_NOT_CREATED');
   const revision = game.revision;
   if(command.type==='CLUB_NATIONAL_ADVANCE')return advanceClubTournament(game,(command.payload as {revision?:unknown}|null)?.revision);
-  if((currentClubTournament(game)||dueClubTournament(game))&&['CLUB_START','CLUB_ADVANCE','CLUB_POSTSEASON_START','CLUB_POSTSEASON_ADVANCE','CLUB_SEASON_CLOSE','CLUB_NEXT','CLUB_SANGMU','CLUB_SANGMU_RETURN'].includes(command.type))fail('CLUB_NATIONAL_PENDING');
+  if(currentClubTournament(game))fail('CLUB_NATIONAL_PENDING');
+  if(dueClubTournament(game)&&['CLUB_START','CLUB_ADVANCE','CLUB_POSTSEASON_START','CLUB_POSTSEASON_ADVANCE','CLUB_SEASON_CLOSE','CLUB_NEXT','CLUB_SANGMU','CLUB_SANGMU_RETURN'].includes(command.type))fail('CLUB_NATIONAL_PENDING');
   if (command.type === 'CLUB_START') return startKboClubSeason(game, revision);
   if (command.type === 'CLUB_LINEUP') {
     const body = command.payload as { auto?: unknown; clear?: unknown; draft?: ClubLineupDraft } | null;
