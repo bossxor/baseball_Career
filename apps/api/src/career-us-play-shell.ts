@@ -7,7 +7,7 @@ import type {AppliedCommand,CommandBody,SaveState} from './engine-command.js';
 const fields=new Map<string,readonly string[]>([
  ['ADVANCE_SPAN',['span']],['RESOLVE_CAMP',['eventKey','eventVersion','command','focus']],['CONFIRM_PRESEASON',[]],
  ['PUBLISH_SCHEDULE',[]],['START',[]],['ADVANCE',['maxDays']],['RESOLVE_HIDDEN',['eventKey','eventVersion','command']],
- ['RESOLVE_WINDOW',['eventKey','eventVersion','command']],['RESOLVE_LEVEL',['eventKey','eventVersion','command']],['TRAIN',['choice']],['CHANGE_STYLE',['archetype']],
+ ['RESOLVE_WINDOW',['eventKey','eventVersion','command']],['RESOLVE_LEVEL',['eventKey','eventVersion','command']],['OPTION_CHOICE',['reviewKey','choice']],['TRAIN',['choice']],['CHANGE_STYLE',['archetype']],
  ['NEXT_MINOR_YEAR',[]],['OPEN_MINOR_MARKET',[]],['RESOLVE_MINOR_MARKET',['eventKey','eventVersion','command']],['ACCEPT_MINOR_OFFER',['offerKey']],
  ['CONFIGURE_LEAGUES',[]],['START_POSTSEASON',[]],['ADVANCE_POSTSEASON',[]],
  ['OPEN_MAJOR_FA_WINDOW',[]],['RESOLVE_MAJOR_FA_WINDOW',['eventKey','eventVersion','command']],
@@ -70,6 +70,10 @@ export function applyUsPlay(state:SaveState,command:CommandBody):AppliedCommand 
     const action=string('command');
     if(!['ACK_EVENT','CHOOSE_FOCUS'].includes(action)||!string('eventKey')||number('eventVersion')<1||action==='ACK_EVENT'&&p.focus!==undefined||action==='CHOOSE_FOCUS'&&p.focus===undefined)fail('INVALID_PAYLOAD');
     next=engine.resolveUsFirstCampNotice(c,revision,{eventKey:string('eventKey'),eventVersion:number('eventVersion'),command:action,...(action==='CHOOSE_FOCUS'?{focus:p.focus as string[]}: {})});break;
+   }
+   case 'OPTION_CHOICE':{
+    const choice=string('choice');if(choice!=='STAY'&&choice!=='FA')fail('INVALID_PAYLOAD');
+    next=engine.decideUsMinorOptionReview(c,revision,string('reviewKey'),choice);break;
    }
    case 'CONFIRM_PRESEASON':next=engine.confirmUsPreseasonPlan(c,revision);break;
    case 'PUBLISH_SCHEDULE':next=engine.publishUsSeasonSchedule(c,revision);break;

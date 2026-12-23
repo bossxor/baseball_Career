@@ -12,3 +12,19 @@
 ```sh
 node --import tsx --test --test-concurrency=1 apps/api/test/us-level-flow.test.ts packages/engine/test/us-options-cap.test.ts
 ```
+
+## 옵션 3시즌 소진 뒤의 선택
+
+- 실제로 MLB 구단이 하위 레벨 재배치를 검토했고 그 검토가 옵션 동의 때문에 보류된 날짜에만 플레이를 멈춘다. 다른 날짜·이전 개정 번호로 결정할 수 없다.
+- **동의**: 같은 24경기 평가를 재사용해 E61을 제시한다. 동의 자체는 소속 변경이 아니다. E61을 별도로 확정해야 AAA로 이동한다.
+- **재배치 거부 · FA 의사 표시**: M2-DO의 기존 방식대로 의사만 기록한다. 즉시 계약 해지·타 구단 계약·보장 급여 포기·FA 자격 부여를 뜻하지 않는다. 현재 명단·계약·지급 이력은 유지한다.
+- 40인 보호 명단 가득 참, 포지션 불일치, 계약 예산 부족 등 최신 보류 사유를 일반 플레이 화면에 설명한다. 이미 날짜가 지난 구버전 검토를 되살리거나 일정을 되감지 않는다.
+
+검증: 보호 명단 보류 및 옵션 의사 선택 3건을 수정 전 실패로 확인했다. 과거 저장·검토키/개정 번호·일/월 건너뛰기·최종 배치 재확인 포함, 회귀와 기존 12개를 합쳐 다음 명령 21/21 통과. 테스트 타입 검사와 수정 파일 ESLint 통과.
+
+```sh
+npm run build --workspace @playball/engine
+NODE_OPTIONS=--max-old-space-size=512 node --import tsx --test --test-concurrency=1 apps/api/test/us-option-decision.test.ts apps/api/test/us-level-flow.test.ts packages/engine/test/us-options-cap.test.ts packages/engine/test/us-levels-windows.test.ts
+```
+
+로컬 Chromium에서 실제 Flow 컴포넌트와 테스트용 경력을 저장 엔진에 연결했다. 320px 동의→취소→키보드 재확인→AAA 이동, 1440px 거부→취소→재확인→MLB 유지가 각각 새로고침 후에도 유지됐으며 수평 넘침이 없었다. 로컬 메모리 저장소를 쓴 검사로, 운영 DB·물리 모바일 기기·브라우저 프로필 재시작을 검증한 것은 아니다.

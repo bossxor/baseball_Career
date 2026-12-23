@@ -73,6 +73,19 @@ export function usFlow(c:engine.UsCareer):FlowScreen{
  }
  if(phase.phase==='SEASON_PROGRESS'){
   if(c.season){const g=teamProgress(c.seasonSchedule?.leagues[c.registration.level]??[],c.registration.clubId,c.records.games);lines.push({label:'정규시즌',value:`${g.done}/${g.total}경기 · ${c.season.days.length}일 경과`});}
+  const pendingOption=engine.pendingUsMinorOptionReview(c);
+  if(pendingOption){
+   lines.push({label:'마이너 옵션',value:'3시즌 모두 사용'},{label:'현재 소속',value:'메이저리그 · 계약 유지'});
+   return out('마이너 재배치 동의 여부',[
+    cmd('option-stay','마이너 재배치에 동의','OPTION_CHOICE',{reviewKey:pendingOption.receiptKey,choice:'STAY'},'동의하고 이번 재배치 제안을 확인할까요?'),
+    cmd('option-fa','재배치 거부 · FA 의사 표시','OPTION_CHOICE',{reviewKey:pendingOption.receiptKey,choice:'FA'},'재배치를 거부하고 FA 의사를 기록할까요?')
+   ],'옵션을 모두 써서 구단이 동의 없이 마이너로 보낼 수 없습니다. FA 의사 표시만으로 현재 계약이 종료되거나 새 계약이 체결되지는 않습니다.');
+  }
+  const lastReview=c.season?.levelReviews?.at(-1);
+  if(lastReview?.outcome==='NO_SLOT'&&lastReview.reason){
+   const reasons:Record<string,string>={PROTECTED_40_FULL:'구단의 40인 보호 명단이 가득 찼습니다.',NO_COMPATIBLE_SLOT:'포지션이 맞는 교체 선수가 없습니다.',CONTRACT_BUDGET:'구단의 잔여 예산이 메이저 계약에 부족합니다.',OPTION_FA_ELECTED:'재배치 거부 · FA 의사를 기록했습니다. 현재 계약과 소속은 유지됩니다.'};
+   if(reasons[lastReview.reason])lines.push({label:'최근 레벨 평가',value:reasons[lastReview.reason]!});
+  }
   const styles:FlowCommand[]=[];
   if(!phase.pendingGame&&!c.styleUsedWindows.includes(JSON.stringify([c.world.seasonKey,'MID']))){
    const types:Record<string,{label:string}>=p.kind==='HITTER'?HITTER_TYPES:PITCHER_TYPES;

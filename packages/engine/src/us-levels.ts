@@ -45,4 +45,25 @@ export function recordUsMinorOptionChoice(c:UsCareer,revision:number,choice:'STA
  assertUsCareerRevision(c,revision);const current=c.season?.options?.[c.protagonistKey];if(c.registration.level!=='MLB'||!current||current.used<3)throw new RangeError('US_OPTION_CHOICE_NOT_REQUIRED');if(current.consent===choice)return c;if(current.consent)throw new RangeError('US_OPTION_CHOICE_CONFLICT');
  const next=structuredClone(c);next.season!.options![c.protagonistKey]!.consent=choice;next.revision++;return next;
 }
+/** Only the just-closed review can interrupt play. Old save receipts do not rewind the league clock. */
+export function pendingUsMinorOptionReview(c:UsCareer):UsLevelReview|null {
+ const phase=c.phaseContext,season=c.season,review=season?.levelReviews?.at(-1),rights=season?.options?.[c.protagonistKey];
+ if(phase.phase!=='SEASON_PROGRESS'||phase.pendingGame||c.registration.level!=='MLB'||!rights||rights.used<3||rights.consent||review?.level!=='MLB'||review.outcome!=='NO_SLOT'||review.reason!=='MINOR_CONSENT_REQUIRED'||review.day+1!==phase.nextWorldDay)return null;
+ return review;
+}
+/** Reopen the same 24-game review after consent, not another 24 games later. Choosing FA rejects this assignment;
+ * it neither signs a new contract nor forfeits existing guaranteed money (M2-DO). */
+export function decideUsMinorOptionReview(c:UsCareer,revision:number,reviewKey:string,choice:'STAY'|'FA'):UsCareer {
+ assertUsMilitaryPlayable(c);assertUsCareerRevision(c,revision);
+ const review=pendingUsMinorOptionReview(c),phase=c.phaseContext;
+ if(!review||review.receiptKey!==reviewKey||phase.phase!=='SEASON_PROGRESS')throw new RangeError('US_OPTION_REVIEW_CHANGED');
+ if(choice!=='STAY'&&choice!=='FA')throw new RangeError('INVALID_US_OPTION_CHOICE');
+ const before={...c,season:{...c.season!,levelReviews:c.season!.levelReviews!.slice(0,-1)}};
+ const original=reviewUsLevel(before,review.day,phase)?.season?.levelReviews?.at(-1);
+ if(!original||canonicalJson(original)!==canonicalJson(review))throw new RangeError('US_OPTION_REVIEW_CHANGED');
+ const chosen=recordUsMinorOptionChoice(before,revision,choice);
+ const updated=reviewUsLevel(chosen,review.day,phase),result=updated?.season?.levelReviews?.at(-1);
+ if(!updated||result?.receiptKey!==reviewKey||(choice==='STAY'?updated.events.at(-1)?.definitionId!=='E61'||result.outcome!=='OFFERED':result.reason!=='OPTION_FA_ELECTED'))throw new RangeError('US_OPTION_REVIEW_CHANGED');
+ return updated;
+}
 export function settleUsMinorOptions(c:UsCareer,day:number):void {const s=c.season!;if(!s.protectedRoster)return;s.options??={};for(const org of c.world.organizations)for(const key of s.protectedRoster[org.id]??[]){const level=LEVELS.slice(0,4).find(l=>org.levels[l]!.includes(key));if(!level||!c.seasonSchedule!.leagues[level].some(g=>g.worldDay===day&&(g.homeTeamKey===org.id||g.awayTeamKey===org.id)))continue;const o=s.options[key]??{used:0,seasons:[],minorGames:0};if(o.lastCountedDay===day)continue;if(o.lastCountedDay!==undefined&&o.lastCountedDay>day)throw new RangeError('US_OPTION_DATE_REVERSED');o.lastCountedDay=day;o.minorGames++;if(o.minorGames>=20&&o.used<3&&!o.seasons.includes(c.world.seasonKey)){o.used++;o.seasons=[...o.seasons,c.world.seasonKey];}s.options[key]=o;}}

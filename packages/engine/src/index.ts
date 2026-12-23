@@ -150,7 +150,7 @@ export * from './us-growth.js';
 
 export {usTeamGames,usProtagonistLeague,previewUsTraining,trainUsCareer,changeUsMidseasonArchetype,resolveUsWindowEvent} from './us-windows.js';
 
-export {usCompetitionScore,resolveUsLevelEvent,resolveUsLevelEventResult} from './us-levels.js';
+export {usCompetitionScore,resolveUsLevelEvent,resolveUsLevelEventResult,pendingUsMinorOptionReview,decideUsMinorOptionReview} from './us-levels.js';
 
 export * from './pitch-learning-progress.js';
 
