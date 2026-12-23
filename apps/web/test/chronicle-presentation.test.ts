@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { presentChronicle, type ChroniclePresenter } from '../src/chronicle-presentation.js';
+import { ChronicleTooLarge, presentChronicle, type ChroniclePresenter } from '../src/chronicle-presentation.js';
 
 const payload = '{"exportSchemaVersion":1,"kind":"CHRONICLE_JSON","notAGameBackup":true,"playerDisplayName":"오하늘"}\n';
 const file = { blob: new Blob([payload], { type: 'application/json;charset=utf-8' }), fileName: '오하늘.json' };
@@ -20,4 +20,11 @@ test('desktop keeps the existing browser download, without invoking the Android 
     browser: input => { assert.equal(input, file); calls++; } };
   assert.equal(await presentChronicle(file, deps), 'started');
   assert.equal(calls, 1);
+});
+
+test('a larger future native chronicle has an explicit failure and never opens the picker', async () => {
+  const large = new Blob([new Uint8Array(128 * 1024 + 1)]);
+  const deps: ChroniclePresenter = { platform: () => 'android', native: async () => assert.fail('picker should not open'),
+    browser: () => assert.fail('must not silently switch modes') };
+  await assert.rejects(presentChronicle({ ...file, blob: large }, deps), ChronicleTooLarge);
 });

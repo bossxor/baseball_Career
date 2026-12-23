@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
-import { presentChronicle } from './chronicle-presentation.js';
+import { ChronicleTooLarge, presentChronicle } from './chronicle-presentation.js';
 import type { PlayballApi } from './api.js';
 import { createFixtureApi } from './fixtures.js';
 import { ApiError, stateFromError } from './errors.js';
@@ -85,7 +85,7 @@ function observeConnection(notify: () => void) {
 function ChronicleDownload({ read, disabled }: {
   read: () => Promise<ChronicleFile>; disabled: boolean;
 }) {
-  const [status, setStatus] = useState<'idle' | 'saving' | 'started' | 'saved' | 'cancelled' | 'error'>('idle');
+  const [status, setStatus] = useState<'idle' | 'saving' | 'started' | 'saved' | 'cancelled' | 'too-large' | 'error'>('idle');
   const active = useRef(false);
   const downloading = useRef(false);
   useEffect(() => {
@@ -103,8 +103,8 @@ function ChronicleDownload({ read, disabled }: {
       if (!active.current || location.hash !== routeHash) return;
       const result = await presentChronicle({ blob, fileName });
       if (active.current && location.hash === routeHash) setStatus(result);
-    } catch {
-      if (active.current && location.hash === routeHash) setStatus('error');
+    } catch (error) {
+      if (active.current && location.hash === routeHash) setStatus(error instanceof ChronicleTooLarge ? 'too-large' : 'error');
     } finally {
       downloading.current = false;
     }
@@ -116,6 +116,7 @@ function ChronicleDownload({ read, disabled }: {
       {status === 'saving' ? ' 연대기 파일 준비 중' : status === 'started' ? ' 다운로드를 시작했습니다.' :
         status === 'saved' ? ' 선택한 위치에 저장했습니다.' : status === 'cancelled' ? ' 저장을 취소했습니다.' : ''}
     </span>
+    {status === 'too-large' ? <p role="alert">연대기가 Android 저장 한도(128KiB)보다 커서 저장할 수 없습니다. 게임 기록은 변경되지 않았습니다.</p> : null}
     {status === 'error' ? <p role="alert">연대기를 받지 못했습니다. 다시 시도하세요.</p> : null}
   </div>;
 }

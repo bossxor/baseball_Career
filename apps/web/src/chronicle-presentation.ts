@@ -1,5 +1,8 @@
 import { Capacitor, registerPlugin } from '@capacitor/core';
 
+export class ChronicleTooLarge extends Error {}
+const MAX_ANDROID_BYTES = 128 * 1024; // Keep in sync with ChronicleFiles.java (picker Activity state).
+
 type ChronicleFile = { blob: Blob; fileName: string };
 type PickerInput = { fileName: string; payload: string };
 export type ChroniclePresenter = {
@@ -23,6 +26,7 @@ const platform: ChroniclePresenter = {
 /** Web just starts a download. Android waits for a real user-selected document and completed write. */
 export async function presentChronicle(file: ChronicleFile, via = platform): Promise<'started' | 'saved' | 'cancelled'> {
   if (via.platform() !== 'android') { via.browser(file); return 'started'; }
+  if (file.blob.size > MAX_ANDROID_BYTES) throw new ChronicleTooLarge();
   const response = await via.native({ fileName: file.fileName, payload: await file.blob.text() });
   return response.saved ? 'saved' : 'cancelled';
 }
