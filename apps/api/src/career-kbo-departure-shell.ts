@@ -8,6 +8,7 @@ const commands=new Map<string,readonly string[]>([
  ['POSTING_INVITE',[]],['POSTING_REQUEST',['eventKey','eventVersion']],['POSTING_DECLINE',['eventKey','eventVersion']],
  ['POSTING_DECIDE',[]],['POSTING_ACK_DEFERRED',['eventKey','eventVersion']],['POSTING_OPEN_OFFERS',['eventKey','eventVersion']],
  ['POSTING_SIGN',['eventKey','eventVersion','offerKey']],['POSTING_REMAIN',['eventKey','eventVersion']],['POSTING_EXPIRE',[]],
+ ['POSTING_ADVANCE',['span']],['OVERSEAS_ADVANCE',['span']],
  ['OVERSEAS_OPEN',[]],['OVERSEAS_SIGN',['offerKey']],['OVERSEAS_REMAIN',[]],['OVERSEAS_EXPIRE',[]],
 ]);
 function fail(code:string):never{throw Object.assign(new Error(code),{code});}
@@ -17,8 +18,6 @@ function owner(state:SaveState):engine.KboCareer|null{
 }
 const posting=(c:engine.KboCareer)=>c.posting?.windows.find(w=>w.seasonKey===c.world.seasonKey);
 const overseas=(c:engine.KboCareer)=>c.overseasFa?.windows.find(w=>w.seasonKey===c.world.seasonKey);
-const worldDay=(c:engine.KboCareer)=>Math.max(c.days?.days.at(-1)?.day??0,
- ...(c.national?.brackets??[]).filter(b=>b.seasonKey===c.world.seasonKey).map(b=>b.dayReceipts?.at(-1)?.day??0));
 const departureEvent=(c:engine.KboCareer)=>c.events.find(e=>e.status==='OPEN'&&e.seasonKey===c.world.seasonKey&&
  ['E62','E63','E64'].includes(e.definitionId)&&e.evidence.fields.playerSimulationKey===c.protagonistKey);
 
@@ -72,13 +71,17 @@ export function applyKboDeparture(state:SaveState,body:CommandBody):AppliedComma
   if(!event||event.definitionId!==id||event.eventKey!==p.eventKey||event.version!==p.eventVersion)fail('INVALID_KBO_POSTING_EVENT');
   return {eventKey:event.eventKey,eventVersion:event.version};
  };
- const day=worldDay(c);
+ const day=engine.kboDepartureWorldDay(c);
  let nextState:SaveState;
  try{
   engine.assertKboCareerRevision(c,rev);
   if(c.phaseContext.phase!=='SEASON_REVIEW')fail('KBO_DEPARTURE_NOT_AVAILABLE');
   let next:engine.KboCareer;
   switch(name){
+   case 'POSTING_ADVANCE':
+   case 'OVERSEAS_ADVANCE':
+    if(p.span!=='DAY'&&p.span!=='DEADLINE')fail('INVALID_PAYLOAD');
+    next=engine.advanceKboDepartureClock(c,rev,name==='POSTING_ADVANCE'?'POSTING':'OVERSEAS',p.span);break;
    case 'POSTING_INVITE':
     if(!eligibleOptions(c).posting)fail('KBO_POSTING_NOT_ELIGIBLE');
     next=engine.openKboPostingInvite(c,rev);break;
@@ -144,7 +147,7 @@ export function kboDepartureFlow(state:SaveState):FlowScreen|null{
  }
  const isPosting=postingWindow?.status==='APPROVED',market=isPosting?postingWindow:overseasWindow;
  if(!market||!player)return null;
- const type=isPosting?'POSTING':'OVERSEAS',title=isPosting?'포스팅 제안 비교':'해외 FA 제안 비교',day=worldDay(c);
+ const type=isPosting?'POSTING':'OVERSEAS',title=isPosting?'포스팅 제안 비교':'해외 FA 제안 비교',day=engine.kboDepartureWorldDay(c);
  if(market.expiresWorldDay!==undefined){
   if(day>=market.expiresWorldDay)return out(title,[cmd('departure-expire','협상 마감 확인',type+'_EXPIRE')],'제안 기한이 끝났습니다.');
   lines.push({label:'협상 기한',value:(market.expiresWorldDay-day)+'게임일 남음'});
@@ -161,5 +164,12 @@ export function kboDepartureFlow(state:SaveState):FlowScreen|null{
    {label:'국내 복귀 보유권',value:isPosting?'원구단':'해제'},
   ],
  }));
- return out(title,[...choices,cmd('departure-remain','원구단 계약 유지',type+'_REMAIN',eventPayload)],offers.length?null:'조건에 맞는 제안이 없습니다.');
+ const actions:FlowCommand[]=[...choices,cmd('departure-remain','원구단 계약 유지',type+'_REMAIN',eventPayload)];
+ if(market.expiresWorldDay!==undefined){
+  const remaining=market.expiresWorldDay-day;
+  const confirm='기한이 끝나면 제안은 만료되고 원구단 계약은 유지됩니다. 마감일까지 보낼까요?';
+  actions.push({...cmd('departure-day','하루 보내기',type+'_ADVANCE',{span:'DAY'}),...(remaining===1?{confirm}:{})});
+  if(remaining>1)actions.push({...cmd('departure-deadline','마감일까지 보내기',type+'_ADVANCE',{span:'DEADLINE'}),confirm});
+ }
+ return out(title,actions,offers.length?null:'조건에 맞는 제안이 없습니다.');
 }

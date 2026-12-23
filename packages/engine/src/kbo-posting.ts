@@ -33,7 +33,7 @@ export interface KboPostingReturnRights {
 }
 export interface KboPostingWindow {
  postingId:string;seasonKey:string;requestedRevision:number;clubId:string;status:'REQUESTED'|'DEFERRED'|'APPROVED'|'EXPIRED'|'REJECTED'|'SIGNED';
- approvalScore?:number;decision?:'APPROVED'|'DEFERRED';offers?:readonly KboPostingOffer[];issuedWorldDay?:number;expiresWorldDay?:number;
+ approvalScore?:number;decision?:'APPROVED'|'DEFERRED';offers?:readonly KboPostingOffer[];issuedWorldDay?:number;expiresWorldDay?:number;negotiationDay?:number;
  signedOfferKey?:string;compensationWon?:number;returnRights?:KboPostingReturnRights;sealedPlayer?:DevelopmentPlayer;sealedContract?:KboInitialContract;sealedRepertoire?:Repertoire;
 }
 
@@ -187,7 +187,7 @@ export function kboPostingFeeWon(offer:Pick<KboPostingOffer,'annualSalaryUsd'|'y
 /** Ends the KBO contract, pays the club fee once, snapshots return rights. Does not create a US career root. */
 export function acceptKboPostingOffer(c:KboCareer,revision:number,offerKey:string,worldDay:number):KboCareer {
  assertKboCareerRevision(c,revision);offseason(c);const open=current(c);if(!open||open.status!=='APPROVED'||!open.offers||open.issuedWorldDay===undefined||open.expiresWorldDay===undefined)throw new RangeError('KBO_POSTING_OFFERS_NOT_AVAILABLE');
- if(!Number.isSafeInteger(worldDay)||worldDay<open.issuedWorldDay||worldDay>=open.expiresWorldDay)throw new RangeError('KBO_POSTING_OFFER_EXPIRED');
+ if(!Number.isSafeInteger(worldDay)||worldDay<(open.negotiationDay??open.issuedWorldDay)||worldDay>=open.expiresWorldDay)throw new RangeError('KBO_POSTING_OFFER_EXPIRED');
  const offer=open.offers.find(o=>o.offerKey===offerKey);if(!offer)throw new RangeError('KBO_POSTING_OFFER_NOT_FOUND');
  const expected=buildOffers(c,open.postingId).find(o=>o.offerKey===offerKey);if(!expected||JSON.stringify(expected)!==JSON.stringify(offer))throw new RangeError('KBO_POSTING_OFFER_CHANGED');
  const contract=activeContract(c),player=c.world.players[c.protagonistKey]!,compensationWon=kboPostingFeeWon(offer);

@@ -97,6 +97,7 @@ export * from './kbo-finance.js';
 export * from './kbo-service-time.js';
 export * from './kbo-posting.js';
 export * from './kbo-overseas-fa.js';
+export * from './kbo-departure-clock.js';
 export * from './kbo-return.js';
 export * from './kbo-us-activation.js';
 export * from './us-military-plan.js';

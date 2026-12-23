@@ -1,6 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as engine from '@playball/engine';
+import {createTestDb,seedAllowedSubject,seedSave} from '@playball/db';
+import {createApp} from '../src/app.js';
+import {json} from './json.js';
+import {storedSave} from './stored-save.js';
+import type {FlowScreen} from '../src/career-flow-screen.js';
 import {UNITS_PER_POINT} from '@playball/rules';
 import {enteredKboCareer} from '../../../packages/engine/test/fixtures.js';
 import {applyEngineCommand} from '../src/engine-command.js';
@@ -17,6 +22,7 @@ function completedReview():engine.KboCareer{
  })!;
  const season=String(year);
  c.world.seasonKey=season;
+ c.seasonGrowth={...c.seasonGrowth,seasonKey:season};
  c.world.calendar=engine.createSeasonCalendar(year,'calendar-2');
  for(const contract of Object.values(c.world.contracts))contract.seasonKey=season;
  for(const book of Object.values(c.world.repertoires))book.seasonId=season;
@@ -105,4 +111,64 @@ test('overseas FA sign commits the US registration and both domestic roots atomi
  assert.equal(us.inventory.clubs.find(org=>org.id===us.protagonistOrganizationId)?.availableBudgetUsd,80_000_000-us.contract.annualSalaryUsd);
  assert.equal(departure.world.clubs.find(club=>club.id===c.protagonistClubId)?.budgetWon,c.world.clubs.find(club=>club.id===c.protagonistClubId)?.budgetWon);
  assert.deepEqual(engine.usCareerView(JSON.parse(JSON.stringify(us))),engine.usCareerView(us));
+});
+test('a posting and overseas FA negotiation can actually pass one game day or reach the deadline without playing a game',()=>{
+ for(const kind of ['POSTING','OVERSEAS'] as const){
+  const c=completedReview(),key=c.protagonistKey;
+  const player=c.world.players[key]!;
+  player.abilities=Object.fromEntries(Object.keys(player.abilities).map(k=>[k,90*UNITS_PER_POINT]));
+  player.potential={...player.abilities};player.careerPeaks={...player.abilities};
+  let state:SaveState={schemaVersion:1,career:c};
+  const resolve=(name:string,stage:SaveState)=>{const option=kboDepartureFlow(stage)?.commands.find(x=>x.id===name);assert.ok(option,'missing '+name);return applyEngineCommand(stage,{...body('',option.payload),type:option.type}).nextState;};
+  if(kind==='POSTING'){
+   state=applyEngineCommand(state,body('POSTING_INVITE',{careerRevision:c.revision})).nextState;
+   for(const choice of ['posting-request','posting-decide','posting-offers'])state=resolve(choice,state);
+  }else state=applyEngineCommand(state,body('OVERSEAS_OPEN',{careerRevision:c.revision})).nextState;
+  const initial=state.career as engine.KboCareer;
+  const original=JSON.stringify(initial),day=kboDepartureFlow(state)!.commands.find(x=>x.id==='departure-day');
+  assert.ok(day,'the player must have a way to pass a negotiation day');
+  assert.match(kboDepartureFlow(state)!.lines.at(-1)!.value,/30게임일/);
+  state=resolve('departure-day',state);
+  assert.equal(JSON.stringify(initial),original);
+  assert.match(kboDepartureFlow(state)!.lines.at(-1)!.value,/29게임일/);
+  assert.throws(()=>applyEngineCommand(state,{...body('',day.payload),type:day.type}),/CAREER_REVISION_CHANGED/);
+  assert.throws(()=>applyEngineCommand(state,body(kind+'_ADVANCE',{careerRevision:(state.career as engine.KboCareer).revision,span:'DAY',worldDay:999})),/INVALID_PAYLOAD/);
+  const snapshot=JSON.parse(JSON.stringify(state)) as SaveState;
+  assert.deepEqual(kboDepartureFlow(snapshot),kboDepartureFlow(state));
+  assert.ok(kboDepartureFlow(state)!.commands.find(x=>x.id==='departure-deadline')?.confirm);
+  const final=resolve('departure-deadline',snapshot);
+  const expired=final.career as engine.KboCareer;
+  assert.equal((kind==='POSTING'?expired.posting?.windows:expired.overseasFa?.windows)?.at(-1)?.status,'EXPIRED');
+  assert.equal(expired.revision,initial.revision+2);
+  assert.equal(kboDepartureFlow(final),null);
+  assert.deepEqual(expired.world,c.world);assert.deepEqual(expired.records,c.records);assert.deepEqual(expired.days,c.days);
+  const nextKind=kind==='POSTING'?'OVERSEAS':'POSTING';
+  if(nextKind==='OVERSEAS'){
+   const option=kboDepartureOptions(expired).find(x=>x.id==='overseas-open');assert.ok(option);
+   const next=applyEngineCommand(final,{...body('',option.payload),type:option.type}).nextState.career as engine.KboCareer;
+   assert.equal(next.overseasFa!.windows.at(-1)!.issuedWorldDay,expired.posting!.windows.at(-1)!.expiresWorldDay);
+  }
+ }
+});
+
+
+test('saved KBO departure: replaying the wait receipt after reload never consumes another day',async t=>{
+ const {db,client}=await createTestDb();
+ t.after(()=>client.close());
+ const owner='negotiation-owner',id='negotiation-clock';
+ await seedAllowedSubject(db,owner);
+ const c=completedReview(),state=applyEngineCommand({schemaVersion:1,career:c},body('OVERSEAS_OPEN',{careerRevision:c.revision})).nextState;
+ await seedSave(db,{id,ownerId:owner,mode:'CAREER',revision:0n,phase:'SEASON_REVIEW',state});
+ const app=createApp({db,auth:{allowDevBearer:true}});
+ const headers={Authorization:'Bearer dev:'+owner,'Content-Type':'application/json'},path='/api/saves/'+id;
+ const flow=async()=>{const r=await app.request(path+'/screens/CAREER_FLOW',{headers});assert.equal(r.status,200,r.status===200?undefined:await r.text());return json<FlowScreen>(r);};
+ const first=await flow(),button=first.commands.find(x=>x.id==='departure-day');assert.ok(button);
+ const send=(commandId:string)=>app.request(path+'/commands',{method:'POST',headers,body:JSON.stringify({
+  commandId,expectedRevision:0,type:button.type,payload:button.payload})});
+ const changed=await send('one-day');assert.equal(changed.status,200);const receipt=await json(changed);
+ const after=await flow();assert.ok(after.lines.some(l=>l.value==='29게임일 남음'));
+ const replay=await send('one-day');assert.equal(replay.status,200);assert.deepEqual(await json(replay),receipt);
+ assert.equal((await send('stale-day')).status,409);
+ const [saved]=await storedSave(db,id);assert.equal(saved?.revision,1n);
+ assert.deepEqual(await flow(),after);
 });

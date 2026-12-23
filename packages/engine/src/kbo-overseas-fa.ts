@@ -20,7 +20,7 @@ export const KBO_OVERSEAS_FA_WINDOW_DAYS=30;
 
 export interface KboOverseasFaWindow {
  windowId:string;seasonKey:string;requestedRevision:number;status:'OPEN'|'EXPIRED'|'REJECTED'|'SIGNED';
- offers:readonly KboPostingOffer[];issuedWorldDay:number;expiresWorldDay:number;
+ offers:readonly KboPostingOffer[];issuedWorldDay:number;expiresWorldDay:number;negotiationDay?:number;
  signedOfferKey?:string;sealedPlayer?:DevelopmentPlayer;sealedContract?:KboInitialContract;sealedRepertoire?:Repertoire;domesticRights:'RELEASED';
 }
 
@@ -74,7 +74,7 @@ export function expireOrRejectKboOverseasFa(c:KboCareer,revision:number,reason:'
 /** Leaves KBO without a posting fee. Domestic return rights are released; later return is domestic FA. */
 export function acceptKboOverseasFaOffer(c:KboCareer,revision:number,offerKey:string,worldDay:number):KboCareer {
  assertKboCareerRevision(c,revision);offseason(c);const open=current(c);if(!open||open.status!=='OPEN')throw new RangeError('KBO_OVERSEAS_FA_NOT_AVAILABLE');
- if(!Number.isSafeInteger(worldDay)||worldDay<open.issuedWorldDay||worldDay>=open.expiresWorldDay)throw new RangeError('KBO_OVERSEAS_FA_OFFER_EXPIRED');
+ if(!Number.isSafeInteger(worldDay)||worldDay<(open.negotiationDay??open.issuedWorldDay)||worldDay>=open.expiresWorldDay)throw new RangeError('KBO_OVERSEAS_FA_OFFER_EXPIRED');
  const offer=open.offers.find(o=>o.offerKey===offerKey);if(!offer)throw new RangeError('KBO_OVERSEAS_FA_OFFER_NOT_FOUND');
  const expected=buildOffers(c,open.windowId).find(o=>o.offerKey===offerKey);if(!expected||JSON.stringify(expected)!==JSON.stringify(offer))throw new RangeError('KBO_OVERSEAS_FA_OFFER_CHANGED');
  const contract=c.world.contracts[c.protagonistKey]!,player=c.world.players[c.protagonistKey]!,next=structuredClone(c),club=next.world.clubs.find(x=>x.id===c.protagonistClubId)!;
