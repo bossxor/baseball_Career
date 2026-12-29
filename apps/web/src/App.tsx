@@ -6,11 +6,14 @@ import { Home } from './screens/Home.js';
 import { Create } from './screens/Create.js';
 import { Career } from './screens/Career.js';
 import { Decision } from './screens/Decision.js';
+import { Backup } from './screens/Backup.js';
+import { createBackupIntents } from './backup-model.js';
 import { ClubNew, ClubView } from './screens/Club.js';
 import { CREATION_STEPS, emptyDraft, firstInvalidStep, toCreationRequest, validateStep } from './creation.js';
 import type { CreationDraft, CreationStep, FieldErrors } from './creation.js';
 import type { CareerView, ClubScreen, ClubScreenId, DecisionView, HomeData, PlayScreenId, ProgressMode } from './model.js';
 import { isPlayScreen } from './screen-states.js';
+import { Settings } from './screens/Settings.js';
 import type { ScreenState } from './screen-states.js';
 
 const CLUB_SCREENS = new Set<string>(['S13', 'S14', 'S15', 'S16', 'S17', 'S18', 'S19']);
@@ -62,12 +65,13 @@ function useIntentIds() {
   const ids = useRef(new Map<string, string>());
   return {
     of: (key: string) => { let id = ids.current.get(key); if (!id) { id = newId(); ids.current.set(key, id); } return id; },
-    done: (key: string) => { ids.current.delete(key); },
+    peek: (key: string) => ids.current.get(key),
+    done: (key: string, expected?: string) => { if (expected === undefined || ids.current.get(key) === expected) ids.current.delete(key); },
   };
 }
 
 /** Hash-routed shell over `PlayballApi`. Failed calls map to error/conflict; conflict offers reload. */
-export function App({ api: injected, logo }: { api?: PlayballApi; logo?: string }) {
+export function App({ api: injected, logo, accountToolbar = false }: { api?: PlayballApi; logo?: string; accountToolbar?: boolean }) {
   const api = useMemo(() => injected ?? createFixtureApi(), [injected]);
   const [{ route, hash }, setRoute] = useState(readLocation);
   const routeGeneration = useRef(0);
@@ -89,6 +93,8 @@ export function App({ api: injected, logo }: { api?: PlayballApi; logo?: string 
   const [draft, setDraft] = useState<CreationDraft>(emptyDraft), [step, setStep] = useState<CreationStep>('NAME'), [errors, setErrors] = useState<FieldErrors>({});
   const creationId = useRef(newId());
   const intents = useIntentIds();
+  // S20 retries outlive route instances but not the authenticated API/session.
+  const backupIntents = useMemo(() => createBackupIntents(), [api]);
   const reload = () => { routeGeneration.current++; setTick(t => t + 1); };
 
   // An action can finish after the user leaves its view. Its result belongs
@@ -110,6 +116,7 @@ export function App({ api: injected, logo }: { api?: PlayballApi; logo?: string 
         const view = await api.career(target.saveId);
         if (ownsRead()) { setCareer(view); setMode(view.progress.mode); setState('ready'); }
       } else if (target.name === 'play') {
+        if (target.screenId === 'S21' || (target.screenId === 'S20' && api.privateFiles)) { if (ownsRead()) setState('ready'); return; }
         const view = await api.decision(target.saveId, target.screenId);
         if (ownsRead()) { setDecision(view); setState(view.options.length ? 'ready' : 'empty'); }
       } else if (target.name === 'club') {
@@ -179,6 +186,12 @@ export function App({ api: injected, logo }: { api?: PlayballApi; logo?: string 
   }
   if (route.name === 'play') {
     const saveId = route.saveId, screenId = route.screenId;
+    // Settings are account-level, not a decision for the resumed save.
+    // The preferences/account deletion flows are not implemented yet.
+    if (screenId === 'S21') return <Settings accountToolbar={accountToolbar} onBack={() => go('#/')} />;
+    if (screenId === 'S20' && api.privateFiles) return <Backup key={saveId} saveId={saveId} routeHash={hash} files={api.privateFiles} intents={backupIntents} blocked={pendingSaveIds.has(saveId)}
+      onBack={mode => go(mode === 'CLUB' ? `#/club/${encodeURIComponent(saveId)}/S13` : mode === 'CAREER' ? `#/career/${encodeURIComponent(saveId)}` : '#/')}
+      onOpen={save => go(save.mode === 'CLUB' ? `#/club/${encodeURIComponent(save.saveId)}/S13` : `#/career/${encodeURIComponent(save.saveId)}`)} />;
     const currentDecision = decision?.saveId === saveId && decision.screenId === screenId ? decision : null;
     return <Decision view={currentDecision} screenId={screenId} state={saveState(saveId)} selectedId={selected} onReload={reload}
       onSelect={setSelected} onBack={() => go(`#/career/${encodeURIComponent(saveId)}`)}
@@ -214,25 +227,18 @@ export function App({ api: injected, logo }: { api?: PlayballApi; logo?: string 
     const saveId = route.saveId, screenId = route.screenId;
     const currentClub = clubView?.saveId === saveId && clubView.screenId === screenId ? clubView.view : null;
     return <ClubView view={currentClub} state={saveState(saveId)} onBack={() => go('#/')} onReload={reload}
+      {...(api.privateFiles && currentClub ? { onSave: () => openPlay(saveId, 'S20') } : {})}
       onOpen={next => go(`#/club/${encodeURIComponent(saveId)}/${next}`)}
       onCommand={(type, payload) => {
         if (!currentClub) return;
         void runSave(saveId, async ownsView => {
           const key = JSON.stringify(['club', saveId, type, payload]);
-          await api.clubCommand(saveId, intents.of(key), type, payload);
-          // An acknowledged action is retired when ownership moves; the
-          // next route visit reads fresh data. A failed ACK still keeps its ID.
-          if (!ownsView()) { intents.done(key); return false; }
-          let view: ClubScreen;
-          try {
-            view = await api.club(saveId, screenId);
-          } catch (error) {
-            if (!ownsView()) intents.done(key);
-            throw error;
-          }
-          if (!ownsView()) { intents.done(key); return false; }
-          setClubView({ saveId, screenId, view });
+          const view = await api.clubCommand(saveId, intents.of(key), type, payload, screenId);
+          // The adapter returns the requested screen after the command, so there
+          // is only one readback and a failure keeps the same intent ID.
           intents.done(key);
+          if (!ownsView()) return false;
+          setClubView({ saveId, screenId, view });
           return true;
         });
       }} />;

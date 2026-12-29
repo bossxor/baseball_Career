@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updated": "2026-10-26",
+  "updated": "2026-12-29",
   "fonts": [
     {
       "file": "docs/design/assets/fonts/NotoSansKR-Variable.ttf",
@@ -23,5 +23,69 @@
   "apkSigning": {
     "debug": "Android default debug keystore (local assembleDebug)",
     "release": "store outside git; external backup required"
-  }
+  },
+  "shippedAssets": [
+    {
+      "file": "apps/web/public/art/home-hero-2026-v1.webp",
+      "kind": "generated-webp",
+      "bytes": 246316,
+      "sha256": "bb2a9b5a4a890e6f15eb31da0377b877ed9e04aca702872f9dca3f0f29efcd98",
+      "source": "docs/design/assets/art-lab/GENERATION-2026-12-29.json"
+    },
+    {
+      "file": "apps/web/public/art/home-hero-2026-v1-mobile.webp",
+      "kind": "generated-webp",
+      "bytes": 122536,
+      "sha256": "aa6d0d63ab39d5bfcb8ba40e53e351b958c09bd0b9ac0d385948bcd263a9fed2",
+      "source": "docs/design/assets/art-lab/GENERATION-2026-12-29.json"
+    },
+    {
+      "file": "apps/web/public/art/club-frontoffice-2026-v1.webp",
+      "kind": "generated-webp",
+      "bytes": 184828,
+      "sha256": "e4339ac3242b84df5af6d060aa1b90cc3899c3357fcbf7f76d6823aca80cd23a",
+      "source": "docs/design/assets/art-lab/GENERATION-2026-12-29.json"
+    },
+    {
+      "file": "apps/web/public/art/club-frontoffice-2026-v1-mobile.webp",
+      "kind": "generated-webp",
+      "bytes": 97052,
+      "sha256": "2bb607d401fdff913307c23a851e6d1c875ad59f99a608da283f65d9e267a993",
+      "source": "docs/design/assets/art-lab/GENERATION-2026-12-29.json"
+    },
+    {
+      "file": "apps/web/public/fonts/BlackHanSans-Regular.woff2",
+      "kind": "font-woff2",
+      "bytes": 190720,
+      "sha256": "d74df563d0af150c2bee16f157a59852eff2da56c572ae710680000ad6400b10",
+      "source": "docs/design/assets/fonts/BlackHanSans-Regular.ttf",
+      "licenseFile": "apps/web/public/fonts/BlackHanSans-OFL.txt",
+      "conversion": "WOFF2 compression of the retained TTF (no glyph subsetting)"
+    },
+    {
+      "file": "apps/web/public/fonts/BlackHanSans-OFL.txt",
+      "kind": "font-license",
+      "bytes": 4399,
+      "sha256": "c324192c8b3a988bae45a9a7e4ac1258b684739003bda114e0523423440457c9",
+      "source": "docs/design/assets/fonts/BlackHanSans-OFL.txt",
+      "license": "OFL-1.1"
+    },
+    {
+      "file": "apps/web/public/fonts/NotoSansKR-Variable.woff2",
+      "kind": "font-woff2",
+      "bytes": 3908716,
+      "sha256": "f484190a87503ac2af2cf9771ec35122128453fe0cd92f4368117562d99547e6",
+      "source": "docs/design/assets/fonts/NotoSansKR-Variable.ttf",
+      "licenseFile": "apps/web/public/fonts/NotoSansKR-OFL.txt",
+      "conversion": "WOFF2 compression of the retained TTF (no glyph subsetting)"
+    },
+    {
+      "file": "apps/web/public/fonts/NotoSansKR-OFL.txt",
+      "kind": "font-license",
+      "bytes": 4388,
+      "sha256": "1c05c68c34f9708415aada51f17e1b0092d2cea709bf4a94cd38114f9e73d7d9",
+      "source": "docs/design/assets/fonts/NotoSansKR-OFL.txt",
+      "license": "OFL-1.1"
+    }
+  ]
 }

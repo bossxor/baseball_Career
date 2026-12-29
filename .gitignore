@@ -8,6 +8,28 @@ coverage/
 .neon
 *.jks
 *.keystore
+
+# Private-key containers and conventional private SSH key names only.
+# Public .pub/.pem certificates and arbitrary JSON remain trackable.
+*.p12
+*.pfx
+*.pkcs8
+*.private.key
+*.private.pem
+*-private.key
+*-private.pem
+*_private.key
+*_private.pem
+private.key
+private.pem
+private-key.pem
+private_key.pem
+id_rsa
+id_dsa
+id_ecdsa
+id_ed25519
+id_ecdsa_sk
+id_ed25519_sk
 Thumbs.db
 .DS_Store
 
@@ -22,3 +44,9 @@ apps/web/android/local.properties
 apps/web/android/app/src/main/assets/public/
 *.apk
 *.aab
+
+# Disposable local Chromium/PGlite browser verification caches
+/.local-e2e-vite/
+/.local-large-backup-vite/
+/.local-path-vite/
+/.local-settings-vite/

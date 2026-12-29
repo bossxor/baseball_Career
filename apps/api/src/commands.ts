@@ -2,14 +2,19 @@ import { and, eq, sql } from 'drizzle-orm';
 import type { Context } from 'hono';
 import { commandReceipts, gameSaves } from '@playball/db';
 import type { AppVariables } from './auth.js';
+import { MAX_SAVE_ID_LENGTH } from './game-creations.js';
 import { requestHash } from './canonical-json.js';
+import { summaryAfterWrite } from './save-summary.js';
 import { applyEngineCommand, type CommandBody, type SaveState } from './engine-command.js';
 
+const MAX_DB_REVISION = 9223372036854775807n;
 function parseRevision(value: unknown): bigint | null {
-  if (typeof value === 'bigint') return value >= 0n ? value : null;
-  if (typeof value === 'number' && Number.isSafeInteger(value) && value >= 0) return BigInt(value);
-  if (typeof value === 'string' && /^\d+$/.test(value)) return BigInt(value);
-  return null;
+  let parsed: bigint;
+  if (typeof value === 'bigint') parsed = value;
+  else if (typeof value === 'number' && Number.isSafeInteger(value)) parsed = BigInt(value);
+  else if (typeof value === 'string' && /^\d{1,19}$/.test(value)) parsed = BigInt(value);
+  else return null;
+  return parsed >= 0n && parsed <= MAX_DB_REVISION ? parsed : null;
 }
 
 function errorBody(
@@ -37,7 +42,7 @@ function firstRow(locked: unknown): Record<string, unknown> | undefined {
 export async function postCommand(c: Context<{ Variables: AppVariables }>) {
   const db = c.get('db');
   const saveId = c.req.param('id');
-  if (!saveId || saveId.length > 128) return errorBody(c, 'INVALID_REQUEST', 400);
+  if (!saveId || saveId.length > MAX_SAVE_ID_LENGTH) return errorBody(c, 'INVALID_REQUEST', 400);
 
   let body: CommandBody;
   try {
@@ -46,9 +51,12 @@ export async function postCommand(c: Context<{ Variables: AppVariables }>) {
     return errorBody(c, 'INVALID_REQUEST', 400);
   }
   if (
+    !body ||
     typeof body.commandId !== 'string' ||
     body.commandId.length < 1 ||
     body.commandId.length > 128 ||
+    body.commandId.includes('\0') ||
+    Buffer.from(body.commandId, 'utf8').toString('utf8') !== body.commandId ||
     typeof body.type !== 'string' ||
     body.type.length < 1 ||
     body.type.length > 64 ||
@@ -59,13 +67,18 @@ export async function postCommand(c: Context<{ Variables: AppVariables }>) {
   const expectedRevision = parseRevision(body.expectedRevision);
   if (expectedRevision === null) return errorBody(c, 'INVALID_REQUEST', 400);
 
-  const hash = requestHash({ type: body.type, payload: body.payload, expectedRevision });
+  let hash: string;
+  try {
+    hash = requestHash({ type: body.type, payload: body.payload, expectedRevision });
+  } catch {
+    return errorBody(c, 'INVALID_REQUEST', 400);
+  }
   const subject = c.get('subject');
 
   try {
     return await db.transaction(async tx => {
       const locked = await tx.execute(
-        sql`SELECT id, owner_id, revision, state, deleted_at FROM game_saves WHERE id = ${saveId} FOR UPDATE`,
+        sql`SELECT id, owner_id, mode, revision, state, summary, deleted_at FROM game_saves WHERE id = ${saveId} AND owner_id = ${subject} AND deleted_at IS NULL FOR UPDATE`,
       );
       const row = firstRow(locked);
       if (!row || row.deleted_at) return errorBody(c, 'SAVE_NOT_FOUND', 404);
@@ -85,6 +98,13 @@ export async function postCommand(c: Context<{ Variables: AppVariables }>) {
       if (currentRevision !== expectedRevision) {
         return errorBody(c, 'REVISION_CONFLICT', 409, { currentRevision: currentRevision.toString() });
       }
+
+      // Commands can only change their save's persisted mode, never introduce another game's state.
+      if ((row.mode === 'CLUB' && !body.type.startsWith('CLUB_')) ||
+          (row.mode === 'CAREER' && body.type.startsWith('CLUB_'))) {
+        return errorBody(c, 'INVALID_REQUEST', 400);
+      }
+      if (currentRevision === MAX_DB_REVISION) return errorBody(c, 'REVISION_LIMIT_REACHED', 409);
 
       let applied;
       try {
@@ -113,7 +133,7 @@ export async function postCommand(c: Context<{ Variables: AppVariables }>) {
           revision: nextRevision,
           phase: applied.phase,
           state: applied.nextState,
-          summary: applied.summary,
+          summary: summaryAfterWrite(row.mode === 'CLUB' ? 'CLUB' : 'CAREER', applied.summary, applied.nextState, row.summary),
           updatedAt: new Date(),
         })
         .where(eq(gameSaves.id, saveId));
@@ -127,7 +147,7 @@ export async function postCommand(c: Context<{ Variables: AppVariables }>) {
       });
 
       return c.json(result, 200);
-    });
+    }, { isolationLevel: 'read committed' });
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err);
     if (msg.includes('unique') || msg.includes('duplicate') || msg.includes('UNIQUE')) {
@@ -147,7 +167,7 @@ export async function getCommand(c: Context<{ Variables: AppVariables }>) {
   const db = c.get('db');
   const saveId = c.req.param('id');
   const commandId = c.req.param('commandId');
-  if (!saveId || !commandId) return errorBody(c, 'INVALID_REQUEST', 400);
+  if (!saveId || saveId.length > MAX_SAVE_ID_LENGTH || !commandId || commandId.length > 128) return errorBody(c, 'INVALID_REQUEST', 400);
   const subject = c.get('subject');
 
   const [save] = await db

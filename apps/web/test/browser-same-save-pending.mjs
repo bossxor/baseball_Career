@@ -53,7 +53,7 @@ try {
   const a=p.getByRole("heading",{name:"합성 선수 알파"}), b=p.getByRole("heading",{name:"합성 선수 베타"});
   const advance=p.getByRole("button",{name:"진행",exact:true});
   const week=p.locator('input[name="progress-mode"][value="ONE_WEEK"]');
-  const stage=p.locator('[aria-label="선수"] .muted');
+  const stage=p.locator('[aria-label="선수"]');
   const go=id=>p.evaluate(id=>{location.hash="#/career/"+window.routeFixture[id];},id);
   await a.waitFor();await week.check();
   await p.evaluate(()=>window.routeFixture.arm("act"));

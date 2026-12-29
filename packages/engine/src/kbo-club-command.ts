@@ -4,7 +4,7 @@ import type { KboClubGame, ClubLineupDraft } from './kbo-club-game.js';
 import {
   applyKboClubLineup, autoClubLineup, clearKboClubLineup, createKboClubGame, kboClubHome, kboClubRoster,
 } from './kbo-club-game.js';
-import { advanceKboClubGame, startKboClubSeason } from './kbo-club-progress.js';
+import { advanceKboClubGame, startKboClubSeason, type KboClubProgressResult } from './kbo-club-progress.js';
 import { startNextKboClubSeason } from './kbo-club-year.js';
 import { clubInternationalWindows, clubMilitaryWatch, clubStrategyReport, enlistClubMilitary, returnClubMilitary } from './kbo-club-labels.js';
 import { saveClubNationalRoster, type NationalEvent } from './kbo-club-national.js';
@@ -51,8 +51,9 @@ export function kboClubScreen(game: KboClubGame, screenId: string, query: { play
   for (const window of screenId === 'S13' ? clubInternationalWindows(game) : []) {
     if (!game.national?.some(roster => roster.seasonKey === game.world.seasonKey && roster.type === window.type)) commands.push({ id: `nat-${window.type}`, label: `${window.type} 선발`, type: 'CLUB_NATIONAL', payload: { type: window.type } });
   }
-  if (screenId === 'S15') {
-    commands.push({ id: 'auto', label: '자동 편성', type: 'CLUB_LINEUP', payload: { auto: true } });
+  const lineup = screenId === 'S15' ? lineupLines(game) : undefined;
+  if (lineup) {
+    if (!lineup.autoUnavailable) commands.push({ id: 'auto', label: '자동 편성', type: 'CLUB_LINEUP', payload: { auto: true } });
     if (game.lineup) commands.push({ id: 'clear', label: '라인업 해제', type: 'CLUB_LINEUP', payload: { clear: true } });
     if (game.phase !== 'SEASON_REVIEW') {
       commands.push({ id: 'pen', label: '불펜 자동', type: 'CLUB_BULLPEN', payload: { auto: true } });
@@ -72,7 +73,7 @@ export function kboClubScreen(game: KboClubGame, screenId: string, query: { play
       commands.push({ id: `release-${player.playerKey}`, label: `${player.name} 방출`, type: 'CLUB_ROSTER', payload: { actions: [{ playerKey: player.playerKey, action: 'RELEASE' }] } });
     }
   }
-  return { screenId, title: TITLES[screenId], lines: linesFor(game, home, screenId, query), links, commands };
+  return { screenId, title: TITLES[screenId], lines: lineup?.lines ?? linesFor(game, home, screenId, query), links, commands };
 }
 
 function linesFor(game: KboClubGame, home: ReturnType<typeof kboClubHome>, screenId: ClubScreenId, query: { playerKey?: string; gameKey?: string }): ClubScreenLine[] {
@@ -91,22 +92,57 @@ function linesFor(game: KboClubGame, home: ReturnType<typeof kboClubHome>, scree
     ];
   }
   if (screenId === 'S14') return kboClubRoster(game).map(p => ({ label: p.tier === 'FIRST' ? '1군' : '2군', value: `${p.name} · ${p.position} · ${p.overall}${p.injured ? ' · 부상' : ''}` }));
-  if (screenId === 'S15') {
-    const draft = game.lineup?.draft ?? autoClubLineup(game);
-    return [
-      { label: game.lineup ? '저장된 선발' : '자동 선발', value: nameOf(game, draft.startingPitcher) },
-      { label: '타순', value: draft.battingOrder.map(key => nameOf(game, key)).join(', ') },
-      { label: '불펜', value: game.bullpen ? Object.values(game.bullpen.slots).join(',') : '없음' },
-    ];
-  }
   if (screenId === 'S16') return playerLines(game, query.playerKey);
   if (screenId === 'S17') return kboClubFreeAgents(game).map(p => ({ label: p.origin, value: `${p.name} · ${p.position} · ${won(p.desiredAnnualSalaryWon)} · ${p.desiredYears}년` }));
   if (screenId === 'S18') return home.standings.map(s => ({ label: `${s.rank}위`, value: `${s.name} ${s.W}승 ${s.L}패${s.mine ? ' · 내 구단' : ''}` }));
   return gameLines(game, query.gameKey);
 }
 
-function nameOf(game: KboClubGame, key: string): string {
-  return game.world.players[key]?.name ?? key;
+const BULLPEN_ROLE_LABELS: Readonly<Record<BullpenRole, string>> = {
+  CP: '마무리', SU: '셋업', MR: '중간계투', LR: '롱릴리프',
+};
+const BULLPEN_ROLE_ORDER = Object.keys(BULLPEN_ROLE_LABELS);
+
+/** S15 read projection uses a saved draft (or the existing automatic preview).
+ * Insufficient healthy players make only the automatic preview unavailable, not the screen. */
+function lineupLines(game: KboClubGame): { lines: ClubScreenLine[]; autoUnavailable: boolean } {
+  let draft = game.lineup?.draft;
+  let blocker: string | undefined;
+  if (!draft) {
+    try {
+      draft = autoClubLineup(game);
+    } catch (error) {
+      if (!(error instanceof RangeError)) throw error;
+      if (error.message === 'ROSTER_INVALID: no legal field lineup') {
+        blocker = '출전 가능한 1군 타자로 유효한 라인업을 구성할 수 없습니다. 선수단을 확인하세요.';
+      } else if (error.message === 'NO_HEALTHY_KBO_PITCHER') {
+        blocker = '출전 가능한 1군 투수가 없습니다. 선수단을 확인하세요.';
+      } else throw error;
+    }
+  }
+  const playerName = (key: string): string => {
+    const name = Object.hasOwn(game.world.players, key) ? game.world.players[key]?.name : undefined;
+    return typeof name === 'string' && name ? name : '선수명 확인 불가';
+  };
+  const bullpen = Object.entries(game.bullpen?.slots ?? {}).sort(([keyA, roleA], [keyB, roleB]) => {
+    const rank = (role: BullpenRole) => {
+      const index = BULLPEN_ROLE_ORDER.indexOf(role);
+      return index < 0 ? BULLPEN_ROLE_ORDER.length : index;
+    };
+    return rank(roleA) - rank(roleB) || (keyA < keyB ? -1 : keyA > keyB ? 1 : 0);
+  });
+  const lines: ClubScreenLine[] = draft ? [
+    { label: game.lineup ? '저장된 선발' : '자동 선발', value: playerName(draft.startingPitcher) },
+    ...draft.battingOrder.map((key, index) => ({ label: `타순 ${index + 1}번`, value: playerName(key) })),
+  ] : [{ label: '라인업 구성 불가', value: blocker! }];
+  return {
+    autoUnavailable: !!blocker,
+    lines: [
+      ...lines,
+      ...(bullpen.length ? bullpen.map(([key, role]) => ({ label: `불펜 · ${BULLPEN_ROLE_LABELS[role] ?? '역할 확인 불가'}`, value: playerName(key) }))
+        : [{ label: '불펜', value: '편성 없음' }]),
+    ],
+  };
 }
 
 function playerLines(game: KboClubGame, playerKey: string | undefined): ClubScreenLine[] {
@@ -142,6 +178,15 @@ function gameLines(game: KboClubGame, gameKey: string | undefined): ClubScreenLi
 
 const DIFFICULTY = new Set<Difficulty>(['GROWTH', 'REALISTIC', 'SECRET_CHEAT']);
 
+/** Same bounded advance as CLUB_ADVANCE, with the authoritative completion/stop result.
+ * The HTTP save shell needs this receipt; no cap or simulation behavior is changed. */
+export function applyKboClubAdvanceCommand(game: KboClubGame | null, payload: unknown): KboClubProgressResult {
+  if (!game) fail('CLUB_NOT_CREATED');
+  const maxDays = (payload as { maxDays?: unknown } | null)?.maxDays ?? 1;
+  if (typeof maxDays !== 'number') fail('INVALID_ADVANCE_DAYS');
+  return advanceKboClubGame(game, game.revision, maxDays);
+}
+
 /** CREATE makes the game. START, LINEUP, FIRST_TEAM and ADVANCE call the existing club functions. */
 export function applyKboClubCommand(game: KboClubGame | null, command: { type: string; payload: unknown }): KboClubGame {
   if (command.type === 'CLUB_CREATE') {
@@ -167,11 +212,7 @@ export function applyKboClubCommand(game: KboClubGame | null, command: { type: s
     if (!Array.isArray(keys) || !keys.every((key): key is string => typeof key === 'string')) fail('INVALID_CLUB_FIRST_TEAM');
     return setKboClubFirstTeam(game, revision, keys);
   }
-  if (command.type === 'CLUB_ADVANCE') {
-    const maxDays = (command.payload as { maxDays?: unknown } | null)?.maxDays ?? 1;
-    if (typeof maxDays !== 'number') fail('INVALID_ADVANCE_DAYS');
-    return advanceKboClubGame(game, revision, maxDays).game;
-  }
+  if (command.type === 'CLUB_ADVANCE') return applyKboClubAdvanceCommand(game, command.payload).game;
   if (command.type === 'CLUB_BULLPEN') return applyBullpen(game, revision, command.payload);
   if (command.type === 'CLUB_OFFERS') return planKboClubOffers(game, revision, parseOffers(command.payload));
   if (command.type === 'CLUB_ROSTER') return planKboClubRoster(game, revision, parseRoster(command.payload));

@@ -34,8 +34,9 @@ test('M5 UI shell: S21 stub GET + CHOICE back; S34 via college', async () => {
 
   const screen = await app.request(`/api/saves/${saveId}/screens/S21`, { headers: auth });
   assert.equal(screen.status, 200);
-  const d = await json<{ screenId: string; notice: string | null }>(screen);
+  const d = await json<{ screenId: string; notice: string | null; revision: string }>(screen);
   assert.equal(d.screenId, 'S21');
+  assert.equal(d.revision, '1', 'decision view exposes the revision for direct links');
   assert.match(d.notice ?? '', /M5 셸/);
 
   const choose = await app.request(`/api/saves/${saveId}/commands`, {
@@ -73,7 +74,9 @@ test('M5 UI shell: S21 stub GET + CHOICE back; S34 via college', async () => {
 
   const s34 = await app.request(`/api/saves/${saveId}/screens/S34`, { headers: auth });
   assert.equal(s34.status, 200);
-  assert.equal((await json<{ screenId: string }>(s34)).screenId, 'S34');
+  const s34View = await json<{ screenId: string; revision: string }>(s34);
+  assert.equal(s34View.screenId, 'S34');
+  assert.equal(s34View.revision, '7');
 
   await client.close();
 });

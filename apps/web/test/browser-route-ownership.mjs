@@ -59,8 +59,8 @@ try {
     await p.evaluate(()=>window.routeFixture.arm("get"));
     await go("A");
    } else if (trial==="choose"){
-    await go("A","S21");
-    await p.locator('main[data-screen="S21"] input[type="radio"]').first().check();
+    await go("A","S22");
+    await p.locator('main[data-screen="S22"] input[type="radio"]').first().check();
     await p.evaluate(()=>window.routeFixture.arm("choose"));
     await p.getByRole("button",{name:"확정",exact:true}).click();
    } else {

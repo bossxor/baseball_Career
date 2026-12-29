@@ -11,9 +11,9 @@
     "android:add": "cap add android"
   },
   "dependencies": {
-    "@capacitor/android": "^8.5.3",
-    "@capacitor/cli": "^8.5.3",
-    "@capacitor/core": "^8.5.3",
+    "@capacitor/android": "^8.7.1",
+    "@capacitor/cli": "^8.7.1",
+    "@capacitor/core": "^8.7.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },

@@ -1,7 +1,5 @@
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
-import { existsSync, readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
 import test from 'node:test';
 import { eq } from 'drizzle-orm';
 import {
@@ -15,34 +13,25 @@ import { createApp } from '../src/app.js';
 import { json } from './json.js';
 import { neonFetchJwt, neonSignUp } from '../src/neon-auth-client.js';
 
-function loadEnvFile(): void {
-  const path = resolve(process.cwd(), '.env');
-  if (!existsSync(path)) return;
-  for (const line of readFileSync(path, 'utf8').split(/\r?\n/)) {
-    const m = /^([A-Z0-9_]+)=(.*)$/.exec(line.trim());
-    if (!m) continue;
-    if (!process.env[m[1]!]) process.env[m[1]!] = m[2]!;
-  }
-}
+import { neonTestConfig } from './neon-test-env.js';
 
-loadEnvFile();
+const config = neonTestConfig(true);
+// This opt-in test creates provider accounts; use a disposable auth branch.
 
-const databaseUrl = process.env.DATABASE_URL_DIRECT ?? process.env.DATABASE_URL;
-const authBase =
-  process.env.NEON_AUTH_BASE_URL ??
-  'https://ep-nameless-hall-a14ttl1e.neonauth.ap-southeast-1.aws.neon.tech/Baseball_DB/auth';
-const ready = Boolean(databaseUrl);
-
-test('V02 Managed Auth JWT + allowlist + owner isolation', { skip: !ready }, async () => {
-  const { pool, db } = createDbFromUrl(databaseUrl!);
+test('V02 Managed Auth JWT + allowlist + owner isolation', { skip: !config }, async () => {
+  const { pool, db } = createDbFromUrl(config!.databaseUrl);
+  const authBase = config!.authBase!;
+  const testSubjects: string[] = [];
   try {
     await pool.query(M3_CORE_SQL);
-    const password = 'TestPass-m3-2026!';
+    const password = `${randomUUID()}!Aa9`;
     const emailA = `m3-a-${randomUUID()}@example.com`;
     const emailB = `m3-b-${randomUUID()}@example.com`;
 
     const a = await neonSignUp({ baseUrl: authBase, email: emailA, password, name: 'A' });
+    testSubjects.push(a.user.id);
     const b = await neonSignUp({ baseUrl: authBase, email: emailB, password, name: 'B' });
+    testSubjects.push(b.user.id);
     const jwtA = await neonFetchJwt({ baseUrl: authBase, cookie: a.cookie });
     const jwtB = await neonFetchJwt({ baseUrl: authBase, cookie: b.cookie });
 
@@ -72,6 +61,7 @@ test('V02 Managed Auth JWT + allowlist + owner isolation', { skip: !ready }, asy
       password,
       name: 'X',
     });
+    testSubjects.push(notAllowed.user.id);
     const jwtX = await neonFetchJwt({ baseUrl: authBase, cookie: notAllowed.cookie });
     const forbidden = await app.request('/api/saves', {
       headers: { Authorization: `Bearer ${jwtX}` },
@@ -111,12 +101,15 @@ test('V02 Managed Auth JWT + allowlist + owner isolation', { skip: !ready }, asy
     });
     assert.equal(cmd.status, 200);
 
-    await db.delete(gameSaves).where(eq(gameSaves.ownerId, a.user.id));
-    await db.delete(authAllowedSubjects).where(eq(authAllowedSubjects.subject, a.user.id));
-    await db.delete(authAllowedSubjects).where(eq(authAllowedSubjects.subject, b.user.id));
-    await db.delete(profiles).where(eq(profiles.id, a.user.id));
-    await db.delete(profiles).where(eq(profiles.id, b.user.id));
   } finally {
-    await pool.end();
+    try {
+      for (const subject of testSubjects) {
+        await db.delete(gameSaves).where(eq(gameSaves.ownerId, subject));
+        await db.delete(authAllowedSubjects).where(eq(authAllowedSubjects.subject, subject));
+        await db.delete(profiles).where(eq(profiles.id, subject));
+      }
+    } finally {
+      await pool.end();
+    }
   }
 });

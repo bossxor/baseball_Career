@@ -1,0 +1,87 @@
+{
+  "date": "2026-12-29",
+  "generator": "built-in OpenAI ImageGen",
+  "status": "LOCAL_IMPLEMENTATION_CANDIDATE_PENDING_REVIEW_AND_REMOTE_APPROVAL",
+  "sourcePolicy": "Original fictional illustration generated from text-only prompts. No external photographs, assets, team trademarks, named-artist imitation, or external image input supplied. Existing approved art was visually reviewed solely to match project art direction. Confirm release rights per project's V12 before public distribution; no copyright exclusivity or registration claim.",
+  "directionRefs": [
+    "docs/design/111-ANIMATION-MAIN-ART-DIRECTION.md",
+    "docs/design/124-IMAGE-PRODUCTION-BRIEF.md",
+    "docs/design/screen-image-slots.json"
+  ],
+  "processing": "Uncropped PNG preserved. WebP RGB derivatives resized with Lanczos from 1672×941 to 1440×810, quality 88, method 6; mobile 960×540, quality 86, method 6. Slight resampling to exact 16:9, no content edit.",
+  "records": [
+    {
+      "key": "home-hero-2026-v1",
+      "prompt": "Create a brand-new original, premium 2D young-adult baseball sports-anime landscape game illustration for the Korean indie game '다시, 플레이볼' (do not put any words in the artwork). Use case: optional home screen opening hero candidate, a hopeful neutral beginning to any career or club, not a plot event, no outcome implied. Composition: one wide panoramic 16:9 landscape, from an eye-level angle along the edge of home plate toward the mound and outfield in a modest Korean-style neighborhood baseball stadium on a crisp clear early morning, distant green hills, fresh natural blue sky with white cumulus clouds, emerald grass, carefully rendered brown clay and white chalk baseline. One fictional anonymous young adult baseball athlete viewed mostly from the back, medium-small full/three-quarter figure placed off-center right, looking toward the beautiful empty field, a plain deep navy cap and deep navy undershirt/piping (#172c50), unmarked clean white jersey and trousers, one well-formed realistic tan leather baseball glove held naturally at the side, relaxed motivated body language. Keep his face not identifiable, no posed player portrait. A few discreet equipment details—a baseball resting near the painted chalk line if composition permits—do not clutter. Draw with beautifully polished contemporary cel-shaded youth sports anime line work, crisp fine contours, natural skin and fabric folds, lively sunlight with cool navy contrast, believable hand anatomy and baseball field geometry; warm highlights but not sunset, calm aspirational cinematic key art, high quality matte anime production background. Full-bleed edge-to-edge imagery; design for object-fit contain, ensure visual focal point and figure have safe margin from edges; no cropped vital elements. Restrained left and lower-left visual complexity, but do not overlay any text or UI. No real team branding, trademarks, sponsors, player likeness, cap emblems, jersey text or numbers, advertisements, scoreboard lettering, overprinted letters, watermark, UI, trophies, medals, victory celebration or other game results. No logo anywhere. Do not imitate any named artist or specific franchise. Produce one clean original wide illustration suitable for responsive mobile/desktop game use.",
+      "screenIds": [
+        "S01"
+      ],
+      "suggestedPlacement": "apps/web/public/art/home-hero-2026-v1.webp; optional heroArt prop on Home. Preserve prior approved hero in docs. Full frame with decorative alt='', explicit width=1440 height=810; mobile srcSet/sizes optionally; keep title/game controls in HTML, use dark scrim only if overlay needed.",
+      "visualReview": "PASS visual content check: anonymous fictional player from back, unmarked navy/white kit, morning daylight, empty field and no text/branding/results. Lower legs extend to frame edge; face/equipment clear, no crop required. Visual check only, browser/device actual rendering not executed.",
+      "files": [
+        {
+          "name": "home-hero-2026-v1.png",
+          "role": "original",
+          "bytes": 2588792,
+          "width": 1672,
+          "height": 941,
+          "sha256": "8e35d6a51d6935346bc17daf733289fe806843e0fd176813afb4d6e147330582"
+        },
+        {
+          "name": "home-hero-2026-v1.webp",
+          "role": "desktop",
+          "bytes": 246316,
+          "width": 1440,
+          "height": 810,
+          "sha256": "bb2a9b5a4a890e6f15eb31da0377b877ed9e04aca702872f9dca3f0f29efcd98"
+        },
+        {
+          "name": "home-hero-2026-v1-mobile.webp",
+          "role": "mobile",
+          "bytes": 122536,
+          "width": 960,
+          "height": 540,
+          "sha256": "aa6d0d63ab39d5bfcb8ba40e53e351b958c09bd0b9ac0d385948bcd263a9fed2"
+        }
+      ],
+      "originalStorage": "Original PNG preserved in baseball_Career-2026-original-art.zip; optimized WebP derivatives under apps/web/public/art."
+    },
+    {
+      "key": "club-frontoffice-2026-v1",
+      "prompt": "Generate one ORIGINAL wide 16:9 polished illustration for an upcoming contemporary Korean baseball career/club simulation game released in 2026. It will be optional decorative key art on the club creation / club operating home screens (S12/S13), and MUST be a neutral establishing scene, not a victory, result, signing, actual roster, or named person. Match premium modern 2D youth sports anime style: crisp confident fine linework, beautiful cel-shading, realistic architectural perspective, controlled daylight highlights, ink navy accents #172c50, cool slate and clean wood, natural emerald grass and sky; sophisticated light art direction rather than retro sepia or excessive orange. Scene: a bright contemporary professional baseball club's operations room looking through a large window down onto an empty meticulously maintained baseball diamond on a crisp day. In the foreground/right, a single fictional anonymous adult baseball operations coach/manager is in tasteful navy jacket or unmarked navy team polo, seen in three-quarter back view examining the empty ballfield and a clean abstract magnetic baseball diamond strategy board with simple circles (not actual names/letters/numbers). Left side has balanced architectural space: broad window, subtle reflections, morning light. On desk a closed plain navy notebook, unmarked white baseball and understated brown glove, simple closed laptop or tablet with no interface content. Restrained premium atmosphere, sense of planning and possibility. Vivid clear daylight, no sunset casts, no cinematic orange filter, no photographic real people. All elements generous safe margins, wide landscape, full-bleed; no UI or text of any kind baked in, no visible letters, numbers, team logos, sponsors, real brand marks, recognizable faces, watermarks, medals, trophies, signing gestures, celebrations or symbols of outcome. The job is visual ambience only: budget/roster/calendar come from code outside the image. Beautiful crisp, fresh 2026 mobile/desktop game banner, naturally composed at 16:9, original visuals, no named-artist imitation.",
+      "screenIds": [
+        "S12",
+        "S13"
+      ],
+      "suggestedPlacement": "apps/web/public/art/club-frontoffice-2026-v1.webp; optional club creation/operations art. Keep finances, current roster, date and operations actions above or next to compact decorative art. Treat magnetic board only as generic ambiance, never as actual roster/position diagram. Full frame, decorative alt='', width=1440 height=810, mobile srcSet optional and lazy-load.",
+      "visualReview": "PASS visual content check: anonymous manager from back, neutral empty stadium and office, no readable text or marks, no results; decorative board lacks authoritative player names/numbers. Visual check only, browser/device actual rendering not executed.",
+      "files": [
+        {
+          "name": "club-frontoffice-2026-v1.png",
+          "role": "original",
+          "bytes": 2194512,
+          "width": 1672,
+          "height": 941,
+          "sha256": "e0737b2d0b49c3f31f651a8ffca285ffbfeeceba313044b1e79a233f173d1806"
+        },
+        {
+          "name": "club-frontoffice-2026-v1.webp",
+          "role": "desktop",
+          "bytes": 184828,
+          "width": 1440,
+          "height": 810,
+          "sha256": "e4339ac3242b84df5af6d060aa1b90cc3899c3357fcbf7f76d6823aca80cd23a"
+        },
+        {
+          "name": "club-frontoffice-2026-v1-mobile.webp",
+          "role": "mobile",
+          "bytes": 97052,
+          "width": 960,
+          "height": 540,
+          "sha256": "2bb607d401fdff913307c23a851e6d1c875ad59f99a608da283f65d9e267a993"
+        }
+      ],
+      "originalStorage": "Original PNG preserved in baseball_Career-2026-original-art.zip; optimized WebP derivatives under apps/web/public/art."
+    }
+  ]
+}

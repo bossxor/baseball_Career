@@ -31,4 +31,4 @@
 
 - Neon `baseball_career` · branch `m3-dev`
 - `.env`: `DATABASE_URL`, `DATABASE_URL_DIRECT`, `NEON_AUTH_BASE_URL`
-- 스키마: `node scripts/m3-apply-schema.mjs`
+- 스키마 적용: [명시적 승인·대상 확인 안전 절차](DB-SCHEMA-SAFETY.md) 참조 (자동 `.env` 읽기 및 런타임 URL 대체 금지).

@@ -1,0 +1,219 @@
+{
+  "method": "WCAG relative luminance; worst known gradient endpoint; 7.1% white overlay on darkest/lightest scoreboard stops conservatively covers record cards. Automated gradient checks remain incomplete and these are manual palette-bound calculations, not a formal WCAG certification.",
+  "rows": [
+    {
+      "group": "light ink",
+      "foreground": "#142d45",
+      "background_candidates": [
+        "#e2eddf",
+        "#f8f9f5",
+        "#f2f4ef",
+        "#e8f4e2",
+        "#ffffff"
+      ],
+      "worst_ratio": 11.68,
+      "threshold": 4.5,
+      "within_threshold": true
+    },
+    {
+      "group": "light muted",
+      "foreground": "#526360",
+      "background_candidates": [
+        "#e2eddf",
+        "#f8f9f5",
+        "#f2f4ef",
+        "#e8f4e2",
+        "#ffffff"
+      ],
+      "worst_ratio": 5.26,
+      "threshold": 4.5,
+      "within_threshold": true
+    },
+    {
+      "group": "light eyebrow",
+      "foreground": "#11683f",
+      "background_candidates": [
+        "#e2eddf",
+        "#f8f9f5",
+        "#f2f4ef",
+        "#e8f4e2",
+        "#ffffff"
+      ],
+      "worst_ratio": 5.66,
+      "threshold": 4.5,
+      "within_threshold": true
+    },
+    {
+      "group": "home headline",
+      "foreground": "#ffffff",
+      "background_candidates": [
+        "#102c36",
+        "#173f43",
+        "#215647"
+      ],
+      "worst_ratio": 8.44,
+      "threshold": 4.5,
+      "within_threshold": true
+    },
+    {
+      "group": "lime eyebrow",
+      "foreground": "#d5f26b",
+      "background_candidates": [
+        "#102c36",
+        "#173f43",
+        "#215647"
+      ],
+      "worst_ratio": 6.73,
+      "threshold": 4.5,
+      "within_threshold": true
+    },
+    {
+      "group": "hero description",
+      "foreground": "#d9ebe3",
+      "background_candidates": [
+        "#102c36",
+        "#173f43",
+        "#215647"
+      ],
+      "worst_ratio": 6.81,
+      "threshold": 4.5,
+      "within_threshold": true
+    },
+    {
+      "group": "club description",
+      "foreground": "#d7e9df",
+      "background_candidates": [
+        "#102c36",
+        "#173f43",
+        "#215647"
+      ],
+      "worst_ratio": 6.68,
+      "threshold": 4.5,
+      "within_threshold": true
+    },
+    {
+      "group": "dark muted",
+      "foreground": "#d5e8de",
+      "background_candidates": [
+        "#102c36",
+        "#173f43",
+        "#215647"
+      ],
+      "worst_ratio": 6.61,
+      "threshold": 4.5,
+      "within_threshold": true
+    },
+    {
+      "group": "scoreboard label",
+      "foreground": "#cfe6d9",
+      "background_candidates": [
+        [
+          33,
+          59,
+          68
+        ],
+        [
+          39,
+          77,
+          80
+        ],
+        [
+          49,
+          98,
+          84
+        ]
+      ],
+      "worst_ratio": 5.31,
+      "threshold": 4.5,
+      "within_threshold": true
+    },
+    {
+      "group": "club report label",
+      "foreground": "#cee4da",
+      "background_candidates": [
+        [
+          33,
+          59,
+          68
+        ],
+        [
+          39,
+          77,
+          80
+        ],
+        [
+          49,
+          98,
+          84
+        ]
+      ],
+      "worst_ratio": 5.23,
+      "threshold": 4.5,
+      "within_threshold": true
+    },
+    {
+      "group": "record value",
+      "foreground": "#ffffff",
+      "background_candidates": [
+        [
+          33,
+          59,
+          68
+        ],
+        [
+          39,
+          77,
+          80
+        ],
+        [
+          49,
+          98,
+          84
+        ]
+      ],
+      "worst_ratio": 6.99,
+      "threshold": 4.5,
+      "within_threshold": true
+    },
+    {
+      "group": "input/outline boundary",
+      "foreground": "#71887d",
+      "background_candidates": [
+        "#e2eddf",
+        "#f8f9f5",
+        "#f2f4ef",
+        "#e8f4e2",
+        "#ffffff"
+      ],
+      "worst_ratio": 3.15,
+      "threshold": 3,
+      "within_threshold": true
+    },
+    {
+      "group": "blue focus",
+      "foreground": "#005bc3",
+      "background_candidates": [
+        "#e2eddf",
+        "#f8f9f5",
+        "#f2f4ef",
+        "#e8f4e2",
+        "#ffffff"
+      ],
+      "worst_ratio": 5.3,
+      "threshold": 3,
+      "within_threshold": true
+    },
+    {
+      "group": "dark lime focus",
+      "foreground": "#d5f26b",
+      "background_candidates": [
+        "#102c36",
+        "#173f43",
+        "#215647"
+      ],
+      "worst_ratio": 6.73,
+      "threshold": 3,
+      "within_threshold": true
+    }
+  ]
+}

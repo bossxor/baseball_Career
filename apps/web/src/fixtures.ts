@@ -248,9 +248,9 @@ export function createFixtureApi(): PlayballApi {
           : screenId === 'S15' ? [{ id: 'auto', label: '자동 편성', type: 'CLUB_LINEUP', payload: { auto: true } }] : [],
       };
     },
-    async clubCommand(saveId: string, commandId: string, type: string, payload: Record<string, unknown>): Promise<ClubScreen> {
+    async clubCommand(saveId: string, commandId: string, type: string, payload: Record<string, unknown>, screenId: ClubScreenId = 'S13'): Promise<ClubScreen> {
       const prior = clubCommands.get(commandId);
-      if (prior) return prior;
+      if (prior) return this.club(saveId, screenId);
       const row = clubs.get(saveId);
       if (!row) throw new Error('NOT_FOUND');
       if (type === 'CLUB_START') row.started = true;
@@ -258,7 +258,7 @@ export function createFixtureApi(): PlayballApi {
       if (type === 'CLUB_LINEUP' && payload.clear === true) row.lineup = false;
       if (type === 'CLUB_ADVANCE' && !row.started) throw new Error('INVALID_CLUB_PHASE');
       row.summary = { ...row.summary, revision: row.summary.revision + 1, phaseLabel: row.started ? 'SEASON_PROGRESS' : row.summary.phaseLabel };
-      const screen = await this.club(saveId, 'S13');
+      const screen = await this.club(saveId, screenId);
       clubCommands.set(commandId, screen);
       return screen;
     },

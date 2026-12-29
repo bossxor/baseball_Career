@@ -57,14 +57,23 @@ try{
   assert.equal(actions,0,"missing career may not leave stale actions");
   await p.evaluate(hash=>location.hash=hash,new URL(success).hash);
   await p.getByRole("heading",{name:"첫시즌 선수"}).waitFor();
+  // S21 is an account settings notice, not a save decision.
   await p.getByRole("button",{name:"설정",exact:true}).click();
-  await p.locator('main[data-screen="S21"] input[type="radio"]').first().waitFor();
+  await p.getByRole("region",{name:"설정 안내"}).waitFor();
+  assert.equal(await p.locator('main[data-screen="S21"] input[type="radio"]').count(),0);
+  assert.equal(await p.getByText(/계정 관리 메뉴/).count(),0,"demo has no authenticated toolbar");
+  await p.getByRole("button",{name:"홈으로 돌아가기"}).click();
+  await p.getByRole("button",{name:"이어하기",exact:true}).click();
+  await p.getByRole("heading",{name:"첫시즌 선수"}).waitFor();
+  // S22 remains an available real fixture decision; preserve the stale-route test.
+  await p.getByRole("button",{name:"유형 변경",exact:true}).click();
+  await p.locator('main[data-screen="S22"] input[type="radio"]').first().waitFor();
   const decisionHash=await p.evaluate(()=>location.hash);
-  await p.evaluate(()=>location.hash="#/play/expired-local-bookmark/S21");
-  await p.locator('main[data-screen="S21"][data-state="error"]').waitFor();
-  assert.equal(await p.locator('main[data-screen="S21"] input[type="radio"]').count(),0,"missing decision may not leave previous options");
+  await p.evaluate(()=>location.hash="#/play/expired-local-bookmark/S22");
+  await p.locator('main[data-screen="S22"][data-state="error"]').waitFor();
+  assert.equal(await p.locator('main[data-screen="S22"] input[type="radio"]').count(),0,"missing decision may not leave previous options");
   await p.evaluate(hash=>location.hash=hash,decisionHash);
-  await p.locator('main[data-screen="S21"] input[type="radio"]').first().waitFor();
+  await p.locator('main[data-screen="S22"] input[type="radio"]').first().waitFor();
   await p.evaluate(hash=>location.hash=hash,new URL(success).hash);
   await p.getByRole("heading",{name:"첫시즌 선수"}).waitFor();
   await p.getByRole("button",{name:"뒤로"}).click();
@@ -82,7 +91,7 @@ try{
   assert.equal(await p.locator('ul[aria-label="내용"]').count(),0);
   await p.evaluate(hash=>location.hash=hash,clubHash);
   assert.equal(await p.locator('ul[aria-label="내용"]').innerText(),beforeClub);
-  for (const malformed of ["#/career/%ZZ", "#/play/%ZZ/S21", "#/club/%ZZ/S13"]) {
+  for (const malformed of ["#/career/%ZZ", "#/play/%ZZ/S22", "#/club/%ZZ/S13"]) {
    await p.evaluate(hash=>location.hash=hash,malformed);
    await p.getByRole("button",{name:"새 커리어"}).waitFor();
    assert.equal(await p.getByRole("heading",{name:"첫시즌 선수"}).count(),0);

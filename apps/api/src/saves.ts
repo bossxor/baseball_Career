@@ -2,6 +2,7 @@ import { and, desc, eq, isNull, sql } from 'drizzle-orm';
 import type { Context } from 'hono';
 import { gameSaves } from '@playball/db';
 import type { AppVariables } from './auth.js';
+import { legacySummaryColumns, summaryForRead } from './save-summary.js';
 
 function errorBody(
   c: Context<{ Variables: AppVariables }>,
@@ -29,7 +30,14 @@ export async function listSaves(c: Context<{ Variables: AppVariables }>) {
   let where = and(eq(gameSaves.ownerId, subject), isNull(gameSaves.deletedAt));
   if (cursor) {
     const m = CURSOR.exec(cursor);
-    if (!m) return errorBody(c, 'INVALID_REQUEST', 400);
+    if (!m || !m[1] || !m[2]) return errorBody(c, 'INVALID_REQUEST', 400);
+    // JS Date truncates microseconds only for validation; pass the full timestamp to PG.
+    const ms = m[1].slice(0, 23) + 'Z';
+    const parsed = new Date(ms);
+    // Date can normalize impossible calendar dates (e.g. Feb 30); do not send them to PG.
+    if (m[1].startsWith('0000') || !Number.isFinite(parsed.getTime()) || parsed.toISOString() !== ms) {
+      return errorBody(c, 'INVALID_REQUEST', 400);
+    }
     where = and(where, sql`(${gameSaves.updatedAt}, ${gameSaves.id}) < (${m[1]}::timestamptz, ${m[2]})`);
   }
   const rows = await db
@@ -39,6 +47,7 @@ export async function listSaves(c: Context<{ Variables: AppVariables }>) {
       revision: gameSaves.revision,
       phase: gameSaves.phase,
       summary: gameSaves.summary,
+      ...legacySummaryColumns,
       updatedAt: gameSaves.updatedAt,
       stamp,
     })
@@ -57,7 +66,7 @@ export async function listSaves(c: Context<{ Variables: AppVariables }>) {
       mode: row.mode,
       revision: row.revision.toString(),
       phase: row.phase,
-      summary: row.summary,
+      summary: summaryForRead(row.mode, row.summary, row),
       updatedAt: row.updatedAt.toISOString(),
     })),
     nextCursor,
@@ -77,12 +86,13 @@ export async function getSaveSummary(c: Context<{ Variables: AppVariables }>) {
       revision: gameSaves.revision,
       phase: gameSaves.phase,
       summary: gameSaves.summary,
+      ...legacySummaryColumns,
       updatedAt: gameSaves.updatedAt,
       ownerId: gameSaves.ownerId,
       deletedAt: gameSaves.deletedAt,
     })
     .from(gameSaves)
-    .where(eq(gameSaves.id, id))
+    .where(and(eq(gameSaves.id, id), eq(gameSaves.ownerId, subject), isNull(gameSaves.deletedAt)))
     .limit(1);
 
   if (!row || row.deletedAt || row.ownerId !== subject) return errorBody(c, 'SAVE_NOT_FOUND', 404);
@@ -92,7 +102,7 @@ export async function getSaveSummary(c: Context<{ Variables: AppVariables }>) {
     mode: row.mode,
     revision: row.revision.toString(),
     phase: row.phase,
-    summary: row.summary,
+    summary: summaryForRead(row.mode, row.summary, row),
     updatedAt: row.updatedAt.toISOString(),
   });
 }

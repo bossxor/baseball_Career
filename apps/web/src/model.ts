@@ -49,9 +49,13 @@ export interface ChooseReceipt { next: ChooseNext }
 
 /** S13–S19 club shell. The server fills lines, links and commands; the web does not import the engine. */
 export type ClubScreenId = 'S13' | 'S14' | 'S15' | 'S16' | 'S17' | 'S18' | 'S19';
+export type ClubAdvanceStop = 'CHUNK_LIMIT' | 'ENGINE_LIMIT' | 'DAY_CLOSED' | 'HEALTH_CHANGE' | 'SEASON_REVIEW' | 'LINEUP_INVALID' | 'BULLPEN_INVALID' | 'ROSTER_BLOCKED' | 'CONTRACT_EXPIRED';
+export type ClubAdvanceProgress = { stopReason: ClubAdvanceStop; daysClosed: number; plateAppearances: number; completedInnings: number; nextWorldDay: number | null; gameRevision: number };
 export interface ClubScreen {
   screenId: ClubScreenId;
   title: string;
+  advanceProgress?: ClubAdvanceProgress;
+  advanceBlocked?: 'ENGINE_LIMIT';
   lines: readonly { label: string; value: string }[];
   links: readonly { screenId: ClubScreenId; label: string }[];
   commands: readonly { id: string; label: string; type: string; payload: Record<string, unknown> }[];

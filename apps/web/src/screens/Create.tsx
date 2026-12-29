@@ -16,10 +16,10 @@ export interface CreateProps {
 }
 const hand = (v: 'R' | 'L') => (v === 'R' ? '우' : '좌');
 
-function Radio<T extends string>({ name, value, current, label, onPick, describedBy }: { name: string; value: T; current: T | null; label: string; onPick?: (v: T) => void; describedBy?: string }) {
+function Radio<T extends string>({ name, value, current, label, onPick }: { name: string; value: T; current: T | null; label: string; onPick?: (v: T) => void }) {
   return (
     <label className={current === value ? 'choice on' : 'choice'}>
-      <input type="radio" name={name} value={value} checked={current === value} onChange={() => onPick?.(value)} aria-describedby={describedBy} />
+      <input type="radio" name={name} value={value} checked={current === value} onChange={() => onPick?.(value)} />
       <span>{label}</span>
     </label>
   );
@@ -80,36 +80,36 @@ export function Create({ draft, step, state = 'ready', errors, onDraft, onStep, 
               onCompositionEnd={e => { setComposing(false); set({ name: e.currentTarget.value }); }}
               onChange={e => set({ name: e.target.value })}
               aria-invalid={!composing && err.name ? true : undefined}
-              aria-describedby="name-help name-error" />
+              aria-describedby={!composing && err.name ? 'name-help name-error' : 'name-help'} />
             <p id="name-help" className="muted">1~12글자. 공백은 앞뒤에서 지워집니다.</p>
             <FieldError id="name-error" message={composing ? undefined : err.name} />
           </div>
         ) : null}
         {step === 'KIND' ? (
-          <fieldset tabIndex={-1} disabled={busy}><legend>타자 또는 투수</legend>
+          <fieldset tabIndex={-1} disabled={busy} aria-describedby={err.kind ? 'kind-error' : undefined}><legend>타자 또는 투수</legend>
             <Radio name="kind" value="HITTER" current={kind} label="타자" onPick={() => updateDraft(setKind(draft, 'HITTER'))} />
             <Radio name="kind" value="PITCHER" current={kind} label="투수" onPick={() => updateDraft(setKind(draft, 'PITCHER'))} />
             <FieldError id="kind-error" message={err.kind} />
           </fieldset>
         ) : null}
         {step === 'POSITION' && kind ? (
-          <fieldset tabIndex={-1} disabled={busy}><legend>{kind === 'HITTER' ? '포지션' : '보직'}</legend>
+          <fieldset tabIndex={-1} disabled={busy} aria-describedby={err.position ? 'position-error' : undefined}><legend>{kind === 'HITTER' ? '포지션' : '보직'}</legend>
             {POSITIONS[kind].map(p => <Radio key={p} name="position" value={p} current={draft.position} label={POSITION_LABELS[p] ?? p} onPick={v => set({ position: v })} />)}
             <FieldError id="position-error" message={err.position} />
           </fieldset>
         ) : null}
         {step === 'HANDS' ? (
           <>
-            <fieldset tabIndex={-1} disabled={busy}><legend>던지는 손</legend>
-              {(['R', 'L'] as const).map(v => <Radio key={v} name="throws" value={v} current={draft.throws} label={`${hand(v)}투`} onPick={x => set({ throws: x })} describedBy="throws-error" />)}
+            <fieldset tabIndex={-1} disabled={busy} aria-describedby={err.throws ? 'throws-error' : undefined}><legend>던지는 손</legend>
+              {(['R', 'L'] as const).map(v => <Radio key={v} name="throws" value={v} current={draft.throws} label={`${hand(v)}투`} onPick={x => set({ throws: x })} />)}
               <FieldError id="throws-error" message={err.throws} />
             </fieldset>
-            <fieldset tabIndex={-1} disabled={busy}><legend>치는 쪽</legend>
+            <fieldset tabIndex={-1} disabled={busy} aria-describedby={err.bats ? 'bats-error' : undefined}><legend>치는 쪽</legend>
               {(['R', 'L', 'S'] as const).map(v => <Radio key={v} name="bats" value={v} current={draft.bats} label={v === 'S' ? '양타' : `${hand(v)}타`} onPick={x => set({ bats: x })} />)}
               <FieldError id="bats-error" message={err.bats} />
             </fieldset>
             {kind === 'PITCHER' ? (
-              <fieldset tabIndex={-1} disabled={busy}><legend>투구폼</legend>
+              <fieldset tabIndex={-1} disabled={busy} aria-describedby={err.pitchForm ? 'form-error' : undefined}><legend>투구폼</legend>
                 {PITCH_FORM_LIST.map((f: PitchForm) => <Radio key={f} name="form" value={f} current={draft.pitchForm} label={FORM_LABELS[f]} onPick={x => set({ pitchForm: x })} />)}
                 <FieldError id="form-error" message={err.pitchForm} />
               </fieldset>
@@ -117,13 +117,13 @@ export function Create({ draft, step, state = 'ready', errors, onDraft, onStep, 
           </>
         ) : null}
         {step === 'TYPE' && kind ? (
-          <fieldset tabIndex={-1} disabled={busy}><legend>유형</legend>
+          <fieldset tabIndex={-1} disabled={busy} aria-describedby={err.archetype ? 'archetype-error' : undefined}><legend>유형</legend>
             {Object.entries(typesFor(kind)).map(([key, t]) => <Radio key={key} name="archetype" value={key} current={draft.archetype} label={t.label} onPick={v => set({ archetype: v })} />)}
             <FieldError id="archetype-error" message={err.archetype} />
           </fieldset>
         ) : null}
         {step === 'FOCUS' && kind ? (
-          <fieldset tabIndex={-1} disabled={busy}><legend>집중 육성 {FOCUS_COUNT}개 ({draft.focus.length}/{FOCUS_COUNT})</legend>
+          <fieldset tabIndex={-1} disabled={busy} aria-describedby={err.focus ? 'focus-error' : undefined}><legend>집중 육성 {FOCUS_COUNT}개 ({draft.focus.length}/{FOCUS_COUNT})</legend>
             {abilitiesFor(kind).map(k => (
               <label key={k} className={draft.focus.includes(k) ? 'choice on' : 'choice'}>
                 <input type="checkbox" name="focus" value={k} checked={draft.focus.includes(k)} disabled={!draft.focus.includes(k) && draft.focus.length >= FOCUS_COUNT} onChange={() => updateDraft(toggleFocus(draft, k))} />

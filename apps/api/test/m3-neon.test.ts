@@ -1,7 +1,5 @@
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
-import { readFileSync, existsSync } from 'node:fs';
-import { resolve } from 'node:path';
 import test from 'node:test';
 import { and, eq } from 'drizzle-orm';
 import {
@@ -15,29 +13,18 @@ import {
 import { createApp } from '../src/app.js';
 import { json } from './json.js';
 
-function loadEnvFile(): void {
-  const path = resolve(process.cwd(), '.env');
-  if (!existsSync(path)) return;
-  for (const line of readFileSync(path, 'utf8').split(/\r?\n/)) {
-    const m = /^([A-Z0-9_]+)=(.*)$/.exec(line.trim());
-    if (!m) continue;
-    const key = m[1]!;
-    if (process.env[key]) continue;
-    process.env[key] = m[2]!;
-  }
-}
+import { neonTestConfig } from './neon-test-env.js';
 
-loadEnvFile();
+const config = neonTestConfig(false);
 
-const databaseUrl = process.env.DATABASE_URL_DIRECT ?? process.env.DATABASE_URL;
-const neonReady = Boolean(databaseUrl);
-
-test('Neon V03 unique/rollback/F08 on m3-dev', { skip: !neonReady }, async () => {
-  const { pool, db } = createDbFromUrl(databaseUrl!);
+test('Neon V03 unique/rollback/F08 on m3-dev', { skip: !config }, async () => {
+  const { pool, db } = createDbFromUrl(config!.databaseUrl);
+  const subject = `neon-${randomUUID()}`;
+  const saveId = `save-${randomUUID()}`;
+  let schemaReady = false;
   try {
     await pool.query(M3_CORE_SQL);
-    const subject = `neon-${randomUUID()}`;
-    const saveId = `save-${randomUUID()}`;
+    schemaReady = true;
     await db.insert(profiles).values({ id: subject, displayName: 'Neon Tester' });
     await db.insert(authAllowedSubjects).values({ subject, status: 'ACTIVE' });
     await db.insert(gameSaves).values({
@@ -107,11 +94,16 @@ test('Neon V03 unique/rollback/F08 on m3-dev', { skip: !neonReady }, async () =>
     ]);
     assert.deepEqual([a.status, b.status].sort(), [200, 409]);
 
-    await db.delete(commandReceipts).where(eq(commandReceipts.saveId, saveId));
-    await db.delete(gameSaves).where(eq(gameSaves.id, saveId));
-    await db.delete(authAllowedSubjects).where(eq(authAllowedSubjects.subject, subject));
-    await db.delete(profiles).where(and(eq(profiles.id, subject)));
   } finally {
-    await pool.end();
+    try {
+      if (schemaReady) {
+        await db.delete(commandReceipts).where(eq(commandReceipts.saveId, saveId));
+        await db.delete(gameSaves).where(eq(gameSaves.id, saveId));
+        await db.delete(authAllowedSubjects).where(eq(authAllowedSubjects.subject, subject));
+        await db.delete(profiles).where(and(eq(profiles.id, subject)));
+      }
+    } finally {
+      await pool.end();
+    }
   }
 });

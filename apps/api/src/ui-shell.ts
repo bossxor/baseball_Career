@@ -178,7 +178,12 @@ export function decisionView(saveId: string, state: UiShellState, screenId: stri
   let options = base.options;
   if (id === 'S22' && ui.styleLeft <= 0) options = [];
   if (id === 'S23' && ui.boostLeft <= 0) options = [];
-  return { screenId: id, saveId, summary: base.summary, options, notice: base.notice ?? null };
+  // Old/bookmarked decision routes remain readable, but must not advertise
+  // commands which the server would refuse in the current phase.
+  const blockedPhase = !phaseAllowsChoiceScreen(ui, id);
+  if (blockedPhase) options = options.map(option => ({ ...option, disabledReason: option.disabledReason ?? STALE_DECISION_REASON }));
+  return { screenId: id, saveId, summary: base.summary, options,
+    notice: blockedPhase ? '현재 진행 단계에서는 선택할 수 없습니다. 커리어 화면에서 최신 진행을 확인하세요.' : base.notice ?? null };
 }
 
 const POSITIONS = { HITTER: ['C', '1B', '2B', '3B', 'SS', 'LF', 'CF', 'RF', 'DH'], PITCHER: ['SP', 'RP', 'CP'] } as const;
@@ -241,16 +246,19 @@ export function applyUiAdvance(
 const PHASE_SCREENS: Record<UiPhase, readonly string[]> = {
   season: ['S22', 'S23'], settle: ['S04'], path: ['S28'], draft: ['S05'], contract: ['S08', 'S07'], retired: ['S09'],
 };
+const STALE_DECISION_REASON = '현재 진행 단계에서는 선택할 수 없습니다.';
+/** Read options and command writes share the same phase rule. M5 back-only stubs are unchanged. */
+function phaseAllowsChoiceScreen(ui: NonNullable<UiShellState['ui']>, screenId: PlayScreenId): boolean {
+  if ((M5_IDS as readonly string[]).includes(screenId)) return true;
+  const event = screenId === 'S06' && ui.phase === 'season' && ui.pendingEvent;
+  const open = !ui.pendingEvent && !!PHASE_SCREENS[ui.phase]?.includes(screenId);
+  return event || open;
+}
 /** A choice is valid only on the screen of the current phase, for an offered (enabled) option, and while its chance remains. */
 function assertChoiceAllowed(ui: NonNullable<UiShellState['ui']>, screenId: PlayScreenId, optionId: string): void {
-  const stub = (M5_IDS as readonly string[]).includes(screenId);
-  if (!stub) {
-    const event = screenId === 'S06' && ui.phase === 'season' && ui.pendingEvent;
-    const open = !ui.pendingEvent && PHASE_SCREENS[ui.phase].includes(screenId);
-    if (!event && !open) bad('CHOICE_NOT_AVAILABLE');
-    if (screenId === 'S22' && ui.styleLeft <= 0) bad('CHOICE_NOT_AVAILABLE');
-    if (screenId === 'S23' && ui.boostLeft <= 0) bad('CHOICE_NOT_AVAILABLE');
-  }
+  if (!phaseAllowsChoiceScreen(ui, screenId)) bad('CHOICE_NOT_AVAILABLE');
+  if (screenId === 'S22' && ui.styleLeft <= 0) bad('CHOICE_NOT_AVAILABLE');
+  if (screenId === 'S23' && ui.boostLeft <= 0) bad('CHOICE_NOT_AVAILABLE');
   const offered = catalogFor(screenId).options.find(o => o.id === optionId);
   if (!offered || offered.disabledReason) bad('CHOICE_NOT_AVAILABLE');
 }

@@ -20,7 +20,7 @@ Neon `m3-dev` 브랜치(project baseball_career): apps/api/test/m3-neon.test.ts 
 - F08 동시 expectedRevision → 200 + 409(+currentRevision)
 - Neon 실 DB에서 unique/rollback/경합 동일 통과
 
-스키마 적용: `node scripts/m3-apply-schema.mjs` (`.env`의 `DATABASE_URL_DIRECT` 사용)
+스키마 적용: [명시적 승인·대상 확인 안전 절차](DB-SCHEMA-SAFETY.md) 참조 (자동 `.env` 읽기 및 런타임 URL 대체 금지).
 
 ## 한계
 

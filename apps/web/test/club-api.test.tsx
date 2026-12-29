@@ -15,6 +15,7 @@ test('fixture club creation is idempotent and the picker lists a club', async ()
   const after = await api.clubCommand(first.saveId, 'start-1', 'CLUB_START', {});
   const replay = await api.clubCommand(first.saveId, 'start-1', 'CLUB_START', {});
   assert.equal(replay.lines[0]?.value, after.lines[0]?.value);
+  assert.equal((await api.clubCommand(first.saveId, 'start-1', 'CLUB_START', {}, 'S15')).screenId, 'S15', 'a retry reads the requested screen without repeating the command');
   assert.notEqual(before.lines[0]?.value, after.lines[0]?.value);
   assert.deepEqual(parseRoute('#/club/new'), { name: 'club-new' });
   assert.equal(parseRoute('#/club/save_1/S15').name, 'club');
@@ -32,7 +33,7 @@ test('http createClub posts a club creation and CLUB_CREATE', async () => {
     if (url.includes('/screens/S13')) return new Response(JSON.stringify({ screenId: 'S13', title: '구단 홈', lines: [], links: [], commands: [] }), { status: 200 });
     return new Response(JSON.stringify({ code: 'NOT_FOUND' }), { status: 404 });
   }) as typeof fetch;
-  const api = createHttpApi({ baseUrl: 'http://api.test', getToken: () => 't' });
+  const api = createHttpApi({ baseUrl: 'https://api.test', getToken: () => 't' });
   assert.equal((await api.createClub({ commandId: 'c1', clubId: 'LG' })).saveId, 'save_c');
   assert.ok(calls.some(call => call.includes('"mode":"CLUB"')));
   assert.ok(calls.some(call => call.includes('CLUB_CREATE') && call.includes('"clubId":"LG"')));

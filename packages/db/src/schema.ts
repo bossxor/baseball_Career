@@ -1,3 +1,4 @@
+import { sql } from 'drizzle-orm';
 import {
   bigint,
   index,
@@ -36,7 +37,8 @@ export const gameSaves = pgTable(
       .notNull()
       .references(() => profiles.id),
     mode: saveModeEnum('mode').notNull(),
-    revision: bigint('revision', { mode: 'bigint' }).notNull().default(0n),
+    // Preserve SQL DEFAULT 0 without a JS bigint literal that Kit cannot serialize.
+    revision: bigint('revision', { mode: 'bigint' }).notNull().default(sql`0`),
     versions: integer('versions').notNull().default(1),
     phase: text('phase').notNull().default('BOOT'),
     summary: jsonb('summary').notNull().default({}),

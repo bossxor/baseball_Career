@@ -1,12 +1,14 @@
 import { createHash, randomUUID } from 'node:crypto';
-import { and, count, eq, isNull } from 'drizzle-orm';
+import { and, count, eq, isNull, sql } from 'drizzle-orm';
 import type { Context } from 'hono';
 import { gameSaves, profiles } from '@playball/db';
-import type { AppVariables } from './auth.js';
+import type { AppVariables, AuthDb } from './auth.js';
 
 /** 70: one owner keeps at most this many active saves (creation and restore share the cap). */
 export const ACTIVE_SAVE_CAP = 10;
 const ID_PATTERN = /^[A-Za-z0-9._:-]{1,128}$/;
+/** Longest server-generated save id: restore prefix, owner tag, separator, client id. */
+export const MAX_SAVE_ID_LENGTH = 'save_restore_'.length + 12 + 1 + 128;
 
 /** Save ids are scoped by owner: the same client-chosen id from two users can never name one row. */
 export function ownerTag(subject: string): string {
@@ -26,8 +28,8 @@ function errorBody(
   );
 }
 
-export async function activeSaveCount(c: Context<{ Variables: AppVariables }>): Promise<number> {
-  const [row] = await c.get('db')
+export async function activeSaveCount(c: Context<{ Variables: AppVariables }>, db: Pick<AuthDb, 'select'> = c.get('db')): Promise<number> {
+  const [row] = await db
     .select({ n: count() })
     .from(gameSaves)
     .where(and(eq(gameSaves.ownerId, c.get('subject')), isNull(gameSaves.deletedAt)));
@@ -49,7 +51,7 @@ export async function postGameCreation(c: Context<{ Variables: AppVariables }>) 
     return errorBody(c, 'INVALID_REQUEST', 400);
   }
 
-  if (typeof body.creationId !== 'string' || !ID_PATTERN.test(body.creationId)) {
+  if (!body || typeof body.creationId !== 'string' || !ID_PATTERN.test(body.creationId)) {
     return errorBody(c, 'INVALID_REQUEST', 400);
   }
   const mode = body.mode === 'CLUB' ? 'CLUB' : body.mode === 'CAREER' ? 'CAREER' : null;
@@ -63,38 +65,42 @@ export async function postGameCreation(c: Context<{ Variables: AppVariables }>) 
     phase: row.phase,
     mode: row.mode,
   });
-  const find = async () => (await db
-    .select({ id: gameSaves.id, revision: gameSaves.revision, mode: gameSaves.mode, phase: gameSaves.phase })
-    .from(gameSaves)
-    .where(and(eq(gameSaves.id, saveId), eq(gameSaves.ownerId, subject)))
-    .limit(1))[0];
+  // Explicit READ COMMITTED ensures a fresh snapshot after waiting for the owner-row lock.
+  return db.transaction(async tx => {
+    // Share the same owner lock with restores to serialize active slot allocation.
+    await tx.insert(profiles).values({ id: subject, displayName: subject }).onConflictDoNothing();
+    await tx.execute(sql`SELECT id FROM profiles WHERE id = ${subject} FOR UPDATE`);
+    const find = async () => (await tx
+      .select({ id: gameSaves.id, revision: gameSaves.revision, mode: gameSaves.mode, phase: gameSaves.phase })
+      .from(gameSaves)
+      .where(and(eq(gameSaves.id, saveId), eq(gameSaves.ownerId, subject)))
+      .limit(1))[0];
 
-  const existing = await find();
-  if (existing) {
-    if (existing.mode !== mode) return errorBody(c, 'COMMAND_ID_REUSED', 409);
-    return c.json(view(existing));
-  }
-  if ((await activeSaveCount(c)) >= ACTIVE_SAVE_CAP) return errorBody(c, 'SAVE_SLOT_REQUIRED', 422);
+    const existing = await find();
+    if (existing) {
+      if (existing.mode !== mode) return errorBody(c, 'COMMAND_ID_REUSED', 409);
+      return c.json(view(existing));
+    }
+    if ((await activeSaveCount(c, tx)) >= ACTIVE_SAVE_CAP) return errorBody(c, 'SAVE_SLOT_REQUIRED', 422);
 
-  await db.insert(profiles).values({ id: subject, displayName: subject }).onConflictDoNothing();
-  await db.insert(gameSaves).values({
-    id: saveId,
-    ownerId: subject,
-    mode,
-    revision: 0n,
-    phase: 'BOOT',
-    summary: { creationId: body.creationId },
-    state: {
-      schemaVersion: 1,
-      stampCount: 0,
-      creationId: body.creationId,
-      createdWith: 'M3_SHELL',
-      nonce: randomUUID(),
-    },
-  }).onConflictDoNothing();
+    await tx.insert(gameSaves).values({
+      id: saveId,
+      ownerId: subject,
+      mode,
+      revision: 0n,
+      phase: 'BOOT',
+      summary: { creationId: body.creationId },
+      state: {
+        schemaVersion: 1,
+        stampCount: 0,
+        creationId: body.creationId,
+        createdWith: 'M3_SHELL',
+        nonce: randomUUID(),
+      },
+    }).onConflictDoNothing();
 
-  // A concurrent identical request may have inserted first: both callers read the one row.
-  const saved = await find();
-  if (!saved || saved.mode !== mode) return errorBody(c, 'COMMAND_ID_REUSED', 409);
-  return c.json(view(saved));
+    const saved = await find();
+    if (!saved || saved.mode !== mode) return errorBody(c, 'COMMAND_ID_REUSED', 409);
+    return c.json(view(saved));
+  }, { isolationLevel: 'read committed' });
 }
